@@ -1,12 +1,13 @@
 // Deterministic scoring and local career mastery; no network or real-money rewards.
 import {scoreArt} from './workshop.js';
 import {hexRgb} from './engine.js';
+import {THEME_KEYS} from './themes.js';
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,Number.isFinite(v)?v:a));
 const whole=(v)=>Math.round(clamp(v,0,100));
 const arr=x=>Array.isArray(x)?x:[];
 const count=x=>Math.max(0,Math.floor(Number.isFinite(x)?x:0));
 const keyOf=x=>typeof x==='string'&&x.length>0&&x.length<160?x:null;
-const themes=['osmanli','iran','cin','japon','hint','arabic'];
+const themes=THEME_KEYS;
 const toolNames=['drop','spray','needle','comb','swirl','stir','air','dispersant','mask','pressure'];
 const normalizeQuality=(v,fallback)=>Number.isFinite(v)?clamp(v):Number.isFinite(v?.score)?clamp(v.score):Number.isFinite(v?.quality)?clamp(v.quality):fallback;
 export const STARS=(score)=>score>=90?5:score>=75?4:score>=55?3:score>=35?2:score>0?1:0;
@@ -80,6 +81,7 @@ export const ACHIEVEMENTS=[
  {id:'paper-master',title:'Kâğıt Ustası',detail:'Kariyerde 90 ve üzeri baskı bütünlüğüyle teslim et.'},
  {id:'silk-road',title:'İpek Yolu',detail:'Üç farklı bölgede kariyer siparişi tamamla.'},
  {id:'world-atlas',title:'Altı Kültür Ustası',detail:'Altı farklı bölgede kariyer siparişi tamamla.'},
+ {id:'world-master-10',title:'Dünya Sanat Ustası',detail:'On farklı atölyenin tamamında kariyer siparişi tamamla.'},
  {id:'first-show',title:'İlk Sergi',detail:'Kabul edilmiş bir kariyer eserini sergiye ekle.'},
  {id:'collector',title:'Sergi Sahibi',detail:'Üç farklı eseri sergiye ekle.'},
  {id:'master-xp',title:'Ustalık Yolunda',detail:'1000 deneyim puanına ulaş.'}
@@ -100,7 +102,7 @@ const nowDate=()=>new Date().toISOString().slice(0,10);
 const rankFor=xp=>RANKS.reduce((current,r)=>xp>=r.xp?r:current,RANKS[0]);
 export class Mastery{
  constructor(raw,legacy){this.state=normalizeMastery(raw,legacy);}
- get progress(){const {xp,deliveries,achievements,exhibits,legacyCompleted}=this.state;const rank=rankFor(xp),index=RANKS.indexOf(rank),next=RANKS[index+1]||null;return {xp,rank:rank.name,next:next?.name||null,nextXP:next?.xp??xp,percent:next?Math.round(100*(xp-rank.xp)/(next.xp-rank.xp)):100,delivered:Object.keys(deliveries).length+legacyCompleted,regions:new Set(Object.values(deliveries).map(x=>x.theme)).size,achievements:achievements.length,totalAchievements:ACHIEVEMENTS.length,exhibits:exhibits.length};}
+ get progress(){const {xp,deliveries,achievements,exhibits,legacyCompleted}=this.state;const rank=rankFor(xp),index=RANKS.indexOf(rank),next=RANKS[index+1]||null;return {xp,rank:rank.name,next:next?.name||null,nextXP:next?.xp??xp,percent:next?Math.round(100*(xp-rank.xp)/(next.xp-rank.xp)):100,delivered:Object.keys(deliveries).length+legacyCompleted,regions:new Set(Object.values(deliveries).map(x=>x.theme)).size,totalRegions:themes.length,achievements:achievements.length,totalAchievements:ACHIEVEMENTS.length,exhibits:exhibits.length};}
  unlock(id){if(!this.state.achievements.includes(id))this.state.achievements.push(id);}
  recordDelivery({orderKey,theme,evaluation,mode}={}){
   if(mode!=='career'||!keyOf(orderKey)||!themes.includes(theme)||!evaluation?.eligible)return {ok:false,gain:0,reason:'Yalnız kabul edilmiş kariyer siparişleri deneyim kazandırır.'};
@@ -109,7 +111,7 @@ export class Mastery{
   this.state.deliveries[orderKey]={theme,score,stars,fingerprint:keyOf(evaluation.fingerprint)||'',date:nowDate()};
   this.state.xp+=gain;this.unlock('first-order');if(arr(evaluation.criteria).length===5&&evaluation.criteria.every(c=>c.stars>=4))this.unlock('five-stars');
   if(evaluation.criteria?.find(c=>c.id==='print')?.score>=90)this.unlock('paper-master');
-  if(this.progress.regions>=3)this.unlock('silk-road');if(this.progress.regions>=6)this.unlock('world-atlas');if(this.state.xp>=1000)this.unlock('master-xp');
+  if(this.progress.regions>=3)this.unlock('silk-road');if(this.progress.regions>=6)this.unlock('world-atlas');if(this.progress.regions>=10)this.unlock('world-master-10');if(this.state.xp>=1000)this.unlock('master-xp');
   return {ok:true,gain,unlocked:this.state.achievements.filter(x=>!before.includes(x)),rank:this.progress.rank,reason:'+'+gain+' deneyim puanı'};
  }
  recordExhibition({id,theme,title,galleryId,evaluation,mode,orderKey}={}){

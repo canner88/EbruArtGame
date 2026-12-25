@@ -1,7 +1,7 @@
 # Ebru Atlası — web development guide
 
 - Modify `web/` only; the original Unity sources are historical and remain untouched.
-- Preserve a clean drawing surface and all controls inside Ayarlar. Six current themed studios; do not add rooms without an explicit scope change.
+- Preserve a clean drawing surface and all controls inside Ayarlar. Ten current themed studios; do not add rooms without an explicit scope change. Keep four art-inspired fictional regions explicitly labeled; preserve the existing six heritage-inspired profiles.
 - Keep the existing GPU pigment solver, actual drawing operations, regional material/tool profiles, separate practice/career state, and no-real-money economy. Do not copy proprietary game assets, photographs, protected music or closed engines.
 - Module boundaries: `fluid.js`, `film-flow.js`, `surface-wave.js`, `water-optics.js` physics/optics; `atelier.js`, `regional-ateliers.js`, `studio-materials.js` presentation; `held-tool.js`, `hand-rig.js`, `brush-motion.js`, `tool-control.js` hand/brush; `prep*`, `paper*`, `academy*`, `mastery*`, `culture*`, `studio-media.js`, `draft-vault.js` independent systems; `app.js` orchestrates existing UI and state.
 - Run targeted tests, then `node verify.mjs` and isolated Electron QA through the real entry point. A successful build is not a visual acceptance. Verify HD and Ultra, report measured FPS and display scale separately from physics or batch benchmarks.

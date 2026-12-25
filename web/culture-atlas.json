@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "status": "research-and-design",
   "sources": {
     "unesco": {
@@ -111,6 +111,46 @@
     "arabicArtist": {
       "title": "Met – Abdullah ibn al-Fadl, 1224 Arabic manuscript",
       "url": "https://www.metmuseum.org/es/learn/educators/curriculum-resources/art-of-the-islamic-world/unit-four",
+      "type": "museum"
+    },
+    "veniceGlass": {
+      "title": "Met – Millefiori bowl (Venedik, Murano; cam sanatı esini)",
+      "url": "https://www.metmuseum.org/art/collection/search/186160",
+      "type": "museum"
+    },
+    "bindingPaper": {
+      "title": "Met – Decorated Paper Techniques (kitap ciltleme ve kâğıt bezeme)",
+      "url": "https://www.metmuseum.org/it/perspectives/decorated-paper",
+      "type": "museum"
+    },
+    "mexAlebrije": {
+      "title": "Meksika Kültür Bakanlığı – Pedro Linares ve alebrijes (karton heykel)",
+      "url": "https://www.gob.mx/cultura/prensa/el-museo-nacional-de-culturas-populares-rinde-homenaje-a-pedro-linares-creador-de-los-alebrijes-por-su-119-aniversario?idiom=es-MX",
+      "type": "institution"
+    },
+    "mexSmithsonian": {
+      "title": "Smithsonian – Dragon Figure: Alebrije (çok renkli figür)",
+      "url": "https://www.si.edu/object/dragon-figure-alebrije%3Anmnhanthropology_8455854",
+      "type": "museum"
+    },
+    "ghanaKente": {
+      "title": "UNESCO – Ghana, Craftsmanship of traditional woven textile Kente",
+      "url": "https://ich.unesco.org/en/RL/craftsmanship-of-traditional-woven-textile-kente-02130",
+      "type": "institution"
+    },
+    "maliBogolan": {
+      "title": "Smithsonian National Museum of African Art – Cloth, Mali (toprak renkli bogolan)",
+      "url": "https://africa.si.edu/collection/object/nmafa_2012-9-1",
+      "type": "museum"
+    },
+    "usAbstract": {
+      "title": "MoMA – A distinctly American style: Abstract Expressionism",
+      "url": "https://www.moma.org/collection/terms/abstract-expressionism/a-distinctly-american-style",
+      "type": "museum"
+    },
+    "usGestures": {
+      "title": "MoMA – The Processes and Materials of Abstract Expressionist Painting",
+      "url": "https://www.moma.org/collection/terms/abstract-expressionism/the-processes-and-materials-of-abstract-expressionist-painting",
       "type": "museum"
     }
   },
@@ -531,6 +571,254 @@
         "arabicGeometry",
         "arabicTools",
         "arabicArtist",
+        "fluid"
+      ]
+    },
+    "italya": {
+      "title": "İtalya / Venedik Cam ve Cilt Atölyesi (kurmaca)",
+      "fictional": true,
+      "tradition": "Kurmaca çağdaş oyun atölyesi: Murano millefiori camındaki kesit renkleri ve bezemeli kitap ciltlerinden esinlenen özgün su sanatı. Cam işçiliği, ciltleme ve ebru ayrı disiplinlerdir; oyun Venedik'e özgü tarihsel bir ebru okulu ya da sanatçı atfetmez.",
+      "bath": "Açık, fildişi baz; turkuaz ve kobaltla parlak, katmanlı pigment adaları. Simülasyonun yumuşak çekiş ve orta yayılma ayarları görsel oyun tercihidir, cam üretimi veya tarihî atölye reçetesi değildir.",
+      "materials": [
+        "Fildişi kâğıt ve mavi/mercan oyun pigmenti",
+        "Cam kesiti esinli renk paleti",
+        "Pastel altın ve kobalt kontrastı",
+        "Cilt tasarımı için emici kâğıt"
+      ],
+      "tools": [
+        [
+          "Cam kesiti damlalığı (oyun)",
+          "Aynı odağa az miktarda dönüşümlü renk bırak; cam biçiminde pigment halkaları oluştur."
+        ],
+        [
+          "Bordür biz (oyun)",
+          "Kenar çizgileri boyunca ince, tutarlı çekiş."
+        ],
+        [
+          "İnce tarak",
+          "Paralel akış ritmini düzenle. Cam veya cilt aleti olarak gerçek tarihî karşılığı yok."
+        ]
+      ],
+      "artists": [
+        [
+          "Met — Murano cam koleksiyonu",
+          "Millefiori cam örneği; ebru eseri veya ebru sanatçısı referansı değil.",
+          "veniceGlass"
+        ],
+        [
+          "Met — Watson Library bezemeli kâğıtlar",
+          "Cilt ve kâğıt sanatının görsel bağlamı; bu kurgusal tekniğin tarifi değil.",
+          "bindingPaper"
+        ]
+      ],
+      "styles": [
+        "Renkli kesit halkaları",
+        "Özgün küçük rozet hücreleri",
+        "Fildişi negatif alanlı cilt bordürü",
+        "Kobalt ve mercan damarları"
+      ],
+      "steps": [
+        "Açık yüzeyi hazırla, mavi ve sıcak tonlarla paleti kur.",
+        "Ayrı odaklara renk halkaları bırak, damlalar arasında boşluk koru.",
+        "Bordür boyunca bizle yumuşak çekiş, hücrelerde az tarama yap.",
+        "Özgün düzeni kâğıda aktar; baskıyı bir cilt tasarımı fikri olarak değerlendir."
+      ],
+      "environment": "Kurgusal çağdaş tasarım stüdyosu: cam örneklerinin soyut renkleri, sıcak ahşap, pirinç ayrıntı, cilt kâğıdı rafları; gerçek Murano atölyesinin rekonstrüksiyonu veya cam eritme simülasyonu değildir.",
+      "challenge": "Cam kesiti bahçesi: üç renkli halkaları ayrı odaklarda düzenle, bir cilt bordürü için sakin merkez bırak ve temiz baskı al.",
+      "planned": [
+        "Özgün kitap cildi kompozisyonu ve sergi siparişi",
+        "Damlalık boyutunun katman ritmi üzerindeki etkisini ölçen görev",
+        "Cam işçiliği simülasyonu yapılmaz."
+      ],
+      "sources": [
+        "veniceGlass",
+        "bindingPaper",
+        "fluid"
+      ]
+    },
+    "meksika": {
+      "title": "Meksika / Renk Feneri ve Alebrije Atölyesi (kurmaca)",
+      "fictional": true,
+      "tradition": "Kurmaca çağdaş oyun atölyesi: Meksika'nın renkli alebrije figürleri ve karton heykellerinin hayal gücünden esinlenen özgün su sanatı. Alebrijes su baskısı değildir; ulusal tek bir ebru geleneği veya tarihsel ebru sanatçısı iddiası yoktur.",
+      "bath": "Parlak mercan, limon, turkuaz ve mor adalarıyla canlı su yüzeyi; boya dağılımı ve kıvamı oyunun ayarlarıdır, karton, ahşap veya gerçek pigment üretimi simülasyonu değildir.",
+      "materials": [
+        "Yoğun turkuaz, mercan ve sarı oyun pigmenti",
+        "Koyu kontrast katmanı",
+        "Emici kâğıt",
+        "Yaratıcı çizim için geometrik yerleşim kılavuzu"
+      ],
+      "tools": [
+        [
+          "Renk serpici (oyun)",
+          "Farklı büyüklükte damlaları aralıklı bırak; canlı adalar ve küçük vurgu noktaları."
+        ],
+        [
+          "İnce kontur biz",
+          "Damlaların kenarından çizgiler çekip özgün hayalî figür yerleşimini geliştir."
+        ],
+        [
+          "Ritim tarağı",
+          "Aralıklı çizgilerle renk kümelerini akıta akıta bağla. Heykel boyama tekniğinin kopyası değildir."
+        ]
+      ],
+      "artists": [
+        [
+          "Meksika Kültür Bakanlığı — alebrije kültürü",
+          "Pedro Linares'in karton ve kâğıt figürlerine ilişkin bilgilendirme; ebru sanatçısı atfı değil.",
+          "mexAlebrije"
+        ],
+        [
+          "Smithsonian — alebrije koleksiyon örneği",
+          "Çok renkli figür yüzeyi, yalnız renk ve hayal gücü esini; oyun motifi özgündür.",
+          "mexSmithsonian"
+        ]
+      ],
+      "styles": [
+        "Mercan-turkuaz renk festivali",
+        "Özgün kanat ve kıvrım kompozisyonu",
+        "Nokta, zigzag ve serbest renk adaları",
+        "Koyu açık alan ritmi"
+      ],
+      "steps": [
+        "Yüksek kontrastlı bir palet oluştur.",
+        "Kanat biçimli özgün yerleşim işaretlerine farklı boyutlarda damla bırak.",
+        "Bizle akıcı çizgiler, tarakla kısa çapraz geçişler ekle.",
+        "Kendi soyut figür fikrini kâğıda aktar; hazır alebrije eseri basılmaz."
+      ],
+      "environment": "Kurgusal renk stüdyosu: canlı boya rafları, çizim panosu ve kâğıt heykel esintili özgün dekor; Meksika'nın bütün sanat geleneklerini temsil etmez.",
+      "challenge": "Renk feneri: en az üç kontrast rengi özgün kanat yerleşiminde dengele; canlı odakları kaybetmeden temiz baskı oluştur.",
+      "planned": [
+        "Kullanıcıya ait özgün soyut figür temalı sipariş",
+        "Küçük ve geniş pigment adalarının karşılaştırıldığı alıştırmalar",
+        "Gerçek kartonería veya ahşap heykel yapımı ayrı simülasyon değildir."
+      ],
+      "sources": [
+        "mexAlebrije",
+        "mexSmithsonian",
+        "fluid"
+      ]
+    },
+    "afrika": {
+      "title": "Afrika / Batı Afrika Dokuma ve Toprak Ritimleri Atölyesi (kurmaca)",
+      "fictional": true,
+      "tradition": "Kurmaca çağdaş oyun atölyesi: Ghana'nın Kente şerit dokuması ile Mali'nin toprakla desenlenen bogolan tekstilindeki farklı görsel yaklaşımlardan seçilmiş esinler. Afrika çok sayıda ülke ve kültürden oluşur; bu iki örnek kıtanın tüm sanatını temsil etmez. Dokuma ve boyama su ebrusu değildir; tarihsel bir Afrika ebru geleneği iddiası yoktur.",
+      "bath": "Toprak, indigo ve altın tonlu dijital pigmentler, açık baz ve düzenlenebilir kontrast. Simülasyondaki akışkan banyo bir oyun tercihidir; Kente dokuma veya bogolan boyama reçetesi değildir.",
+      "materials": [
+        "Toprak, koyu kahve, indigo ve sıcak sarı oyun renkleri",
+        "Açık lifli kâğıt",
+        "Izgara ve şerit yerleşim rehberi",
+        "Dijital renk kapları"
+      ],
+      "tools": [
+        [
+          "Şerit tarağı (oyun)",
+          "Paralel pigment çekişleriyle geniş şeritler düzenle; fiziksel dokuma tezgâhı değildir."
+        ],
+        [
+          "Toprak tonu damlalığı (oyun)",
+          "Koyu ve açık pigment adalarını dengeli aralıklarla bırak."
+        ],
+        [
+          "Ritim biz (oyun)",
+          "Zikzak ve kısa kırık çizgi akışlarını özelleştir. Kutsal veya toplumsal anlam taşıyan gerçek işaretler kopyalanmaz."
+        ]
+      ],
+      "artists": [
+        [
+          "UNESCO — Ghana Kente dokuma zanaatı",
+          "Ghana'ya ait şerit dokuma örneği; bu oyun su deseninin tarihî kaynağı olarak sunulmaz.",
+          "ghanaKente"
+        ],
+        [
+          "Smithsonian — Mali bogolan kumaş koleksiyonu",
+          "Toprak renkli tekstil bağlamı; gerçek kumaş işaretleri ve eser desenleri kopyalanmaz.",
+          "maliBogolan"
+        ]
+      ],
+      "styles": [
+        "Özgün şerit ve örgü ritmi",
+        "Toprak ve indigo kontrastı",
+        "Aralıklı geometrik bloklar",
+        "Açık-koyu dengesinde soyut çizgiler"
+      ],
+      "steps": [
+        "Toprak ve indigo tonlarından küçük palet seç.",
+        "Şerit kılavuzuna farklı renk adaları yerleştir.",
+        "Tarakla ritim, bizle kısa çizgi geçişi yap; kendi soyut desenini geliştir.",
+        "Kâğıda aktar; su baskısı ile tekstil boyama/dokuma farkını not et."
+      ],
+      "environment": "Kurgusal çağdaş stüdyo: doğal tonlar, soyut kumaş ritimleri, ahşap ve renk rafları. Ghana ve Mali örneklerinin ayrı kültürel bağlamları korunur; kıtanın tek tip atölyesi gibi sunulmaz.",
+      "challenge": "Toprak ve şerit: sıcak bir ton ve indigo ile özgün bir şerit düzeni oluştur, yatay-dikey akış ritmini koru; temiz baskı al.",
+      "planned": [
+        "Kullanıcıya ait soyut şerit kompozisyonları için görev",
+        "Boya dağılımı ve paralel tarak tepkisi değerlendirmesi",
+        "Gerçek dokuma ve bogolan işaretlerinin kültürel anlamları oyuna otomatik aktarılmaz."
+      ],
+      "sources": [
+        "ghanaKente",
+        "maliBogolan",
+        "fluid"
+      ]
+    },
+    "amerika": {
+      "title": "Amerika (ABD) / Neon Akış ve Soyut Atölye (kurmaca)",
+      "fictional": true,
+      "tradition": "Kurmaca çağdaş oyun atölyesi: ABD soyut dışavurumculuğundaki farklı ölçek ve jest anlayışları ile geliştiricinin özgün neon akış hayalinin birleşimi. Soyut dışavurumculuk bir ebru okulu değildir; neon döküm adı ve su yüzeyi uygulaması oyun tasarımıdır. Belirli sanatçı tablosunu, üslup taklidini ya da tarihî ebru geleneğini vaat etmez.",
+      "bath": "Koyu dijital yüzeyde parlak magenta, camgöbeği, limon ve mavi adaları; serbest damla ve geniş çekişler. Neon adı renk paleti estetiğidir; ışık yayımı, akrilik döküm kimyası ve gerçek boya reçetesi simüle edilmez.",
+      "materials": [
+        "Magenta, camgöbeği, limon ve mavi oyun pigmentleri",
+        "Koyu kontrast baz",
+        "Emici kâğıt",
+        "Özgün soyut kompozisyon kılavuzu"
+      ],
+      "tools": [
+        [
+          "Jest serpici (oyun)",
+          "Geniş yay biçiminde renk kümelerini yerleştir; tuval üstü resim hareketi ile su akışı farklıdır."
+        ],
+        [
+          "Neon akış biz (oyun)",
+          "Çapraz uzun çekişlerde parlak kıvrımlar oluştur."
+        ],
+        [
+          "Alan tarağı (oyun)",
+          "Geniş negatif alan ile küçük renk vurgularının sınırlarını düzenle."
+        ]
+      ],
+      "artists": [
+        [
+          "MoMA — Soyut Dışavurumculuk koleksiyonu",
+          "ABD modern resim akımı ve soyut anlatım bağlamı; ebru sanatçısı veya neon döküm geleneği atfı değil.",
+          "usAbstract"
+        ],
+        [
+          "MoMA — Resim süreçleri ve malzemeleri",
+          "Farklı resim süreçleri için bağlam; su üstü fizik veya kurgusal neon tekniğinin tarifi değil.",
+          "usGestures"
+        ]
+      ],
+      "styles": [
+        "Özgün geniş jest eğrileri",
+        "Koyu üstünde parlak renk adaları",
+        "Serbest çapraz damarlar",
+        "Negatif boşluklu soyut alanlar"
+      ],
+      "steps": [
+        "Koyu baz ve parlak karşıt renkten palet oluştur.",
+        "Geniş yay boyunca küçük-orta renk kümeleri bırak.",
+        "Bizle çapraz çekiş ve kontrollü helezon yap; özgün akışını koru.",
+        "Kâğıda aktar ve soyut renk dengesi bakımından kendi çalışmanı değerlendir."
+      ],
+      "environment": "Kurgusal çağdaş galeri stüdyosu: nötr beton, aydınlatma rayları, renk numunesi duvarı ve soyut neon esintileri. Belirli müze veya sanatçı atölyesi kopyası değildir.",
+      "challenge": "Neon akış: üç parlak rengi koyu zemin üzerinde farklı boyutlu alanlara dağıt; serbest bir kıvrım üret ve temiz aktar.",
+      "planned": [
+        "Özgün büyük alan soyut kompozisyon görevleri",
+        "Neon renk kontrastını farklı kamera ve ekranlarda değerlendirme",
+        "Gerçek akrilik döküm veya elektriksel ışık yayımı modeline dair iddia yok."
+      ],
+      "sources": [
+        "usAbstract",
+        "usGestures",
         "fluid"
       ]
     }

@@ -41,6 +41,56 @@ export const MOTIFS={
  arabic:[
  motif('arabesque-rosette','Koyu suda sekizli rozet','Koyu zemini koruyan özgün geometrik rozet ve altın/lapis odakları.','Sekiz uç civarında açık pigment adaları oluştur, helezon ve tarakla aradaki akışı biçimlendir. Yazı veya ibadet deseni değildir.',[P('outline',rosette(.50,.50,.27,8)),P('trace',rosette(.50,.50,.17,8)),...Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return mark(.50+.23*Math.cos(a),.50+.34*Math.sin(a));}).flat(),...mark(.50,.50)],['arabicGeometry','rumi']),
  motif('arabesque-negative','Negatif alanlı kıvrım','İki simetrik kıvrım ve koyu merkez; çağdaş anlatı ebrusu ve geometrik bezeme esini.','Sağ/sol kıvrımlar çevresine açık pigment bırak; merkezde koyu alanı koru. Helezon ile iki yanda karşıt hareket yap.',[P('outline',ellipse(.50,.50,.13,.21,40)),P('trace',bez([.19,.17],[.43,.24],[.06,.69],[.35,.80])),P('trace',bez([.81,.17],[.57,.24],[.94,.69],[.65,.80])),...[[.19,.17],[.81,.17],[.35,.80],[.65,.80]].flatMap(([x,y])=>mark(x,y))],['arabicGeometry','rumi'])]
+,
+ italya:[
+ motif('venice-glass-garden','Cam kesiti bahçesi (kurmaca)','Venedik/Murano cam renk kesitlerinden esinlenen altı özgün hücre; su deseni oyun icadıdır.','Açık ve koyu halkaları altı odakta damlat, bizle küçük sınır kıvrımları çek. Cam işleme veya tarihî ebru taklidi değildir.',[
+  ...[[.22,.29],[.5,.29],[.78,.29],[.22,.70],[.5,.70],[.78,.70]].flatMap(([x,y])=>[P('outline',rosette(x,y,.10,6)),P('trace',ellipse(x,y,.046,.071,32)),...mark(x,y)])
+ ],['veniceGlass']),
+ motif('venice-binding-border','Cilt kenarında akış (kurmaca)','Özgün çift çerçeve ve dört kıvrımlı bant; bezemeli kitap bağlama fikrinin su yüzeyine oyun uyarlaması.','Merkezi açık bırak, dört kenarda renk adaları bırakıp ince bizle yumuşak kıvrımlar çek. Rehber maske veya gerçek cilt tekniği değildir.',[
+  P('outline',box(.13,.15,.87,.85)),P('outline',box(.27,.30,.73,.70)),
+  P('trace',wave(.17,.83,.23,.035,3)),P('trace',wave(.17,.83,.77,.035,3)),
+  ...[.205,.795].map(x=>P('trace',Array.from({length:55},(_,i)=>[x+.023*Math.sin(i/54*Math.PI*6),.19+i/54*.62]))),
+  ...[[.13,.15],[.87,.15],[.13,.85],[.87,.85]].flatMap(([x,y])=>mark(x,y))
+ ],['bindingPaper'])],
+ meksika:[
+ motif('mex-imaginary-wings','Hayalî renk kanatları (kurmaca)','Alebrije figürlerinin canlı renk ve hayal gücünden esinlenen yeni, soyut çift kanat iskeleti; mevcut eser kopyası değildir.','İki farklı kanada parlak renk adaları serp, özgün kıvrımları bizle çek. Yalnız sanat yerleşimi rehberidir; heykel yapmaz.',[
+  P('outline',join(bez([.49,.47],[.40,.11],[.13,.07],[.12,.40]),bez([.12,.40],[.14,.72],[.34,.86],[.49,.56]),bez([.49,.56],[.48,.51],[.47,.49],[.49,.47]))),
+  P('outline',join(bez([.51,.48],[.66,.07],[.91,.22],[.88,.48]),bez([.88,.48],[.83,.81],[.68,.83],[.51,.55]),bez([.51,.55],[.52,.53],[.53,.50],[.51,.48]))),
+  P('trace',bez([.48,.50],[.32,.18],[.23,.39],[.29,.70])),
+  P('trace',bez([.52,.51],[.65,.20],[.79,.31],[.73,.69])),
+  ...[[.22,.32],[.32,.48],[.72,.32],[.68,.55],[.50,.48]].flatMap(([x,y])=>mark(x,y))
+ ],['mexAlebrije','mexSmithsonian']),
+ motif('mex-color-festival','Renk feneri adaları (kurmaca)','Küçük ve geniş parlak boya kümeleri için özgün festival ritmi; kurgusal su alıştırması.','Üç karşıt renkten geniş ve küçük damlalar bırak. Zigzag izleri takip ederek kümeleri bağla; gerçek karton veya ahşap figür yapma tekniği değildir.',[
+ ...[[.16,.26,.074],[.39,.33,.046],[.68,.21,.103],[.83,.43,.069],[.55,.64,.080],[.25,.70,.090],[.77,.79,.047]].flatMap(([x,y,r])=>[P('outline',ellipse(x,y,r,r*1.35,32)),...mark(x,y)]),
+ P('trace',[[.10,.46],[.24,.39],[.37,.51],[.51,.42],[.63,.54],[.76,.47],[.91,.60]]),
+ P('trace',wave(.09,.91,.88,.026,4.3))
+ ],['mexAlebrije'])],
+ afrika:[
+ motif('west-africa-strip-rhythm','Şerit ve blok ritmi (kurmaca)','Ghana Kente şerit dokumasından renk ve ritim esiniyle yeni geometrik su yerleşimi. Tekstil deseni veya tarihî işaret kopyası değildir.','Dönüşümlü tonları paralel şeritlerde ayır, tarakla ritimli akış yap. Oyun rehberi fiziksel dokuma üretmez ve tüm Afrika sanatını temsil etmez.',[
+  ...Array.from({length:5},(_,i)=>P('outline',box(.10+i*.16,.16,.22+i*.16,.84))),
+  ...Array.from({length:4},(_,i)=>P('trace',[[.11+i*.16,.29],[.16+i*.16,.39],[.21+i*.16,.29],[.21+i*.16,.52],[.16+i*.16,.62],[.11+i*.16,.52]])),
+  ...[[.16,.20],[.32,.47],[.48,.20],[.64,.47],[.80,.20]].flatMap(([x,y])=>mark(x,y))
+ ],['ghanaKente']),
+ motif('west-africa-earth-flow','Toprak ve indigo akışı (kurmaca)','Mali bogolan kumaşının farklı toprak renklerinden esinlenen özgün soyut su ritmi; geleneksel semboller veya gerçek eser kopyalanmaz.','Açık bazda iki toprak/indigo tonu kullan, çapraz kırık çizgilere yakın yavaş çekişler yap. Bu, çamurla tekstil boyama işlemi değildir.',[
+  P('outline',box(.09,.13,.91,.87)),
+  ...Array.from({length:4},(_,i)=>P('trace',[[.14,.23+i*.17],[.28,.29+i*.17],[.43,.23+i*.17],[.58,.29+i*.17],[.74,.23+i*.17],[.86,.29+i*.17]])),
+  ...[[.22,.36],[.46,.48],[.73,.65],[.33,.77]].flatMap(([x,y])=>[P('outline',ellipse(x,y,.047,.060,24)),...mark(x,y)])
+ ],['maliBogolan'])],
+ amerika:[
+ motif('us-neon-gesture','Neon jest koridoru (kurmaca)','ABD soyut resmindeki jest fikrinden esinlenen yeni uzun hareket eğrileri ve parlak dijital renk adaları. Neon döküm kurgusal oyun adıdır.','Parlak iki-üç rengi koyu zeminde bırak, geniş eğri boyunca kontrollü sürükle ve kendi özgün akışını oluştur. Bir sanatçının eseri taklit edilmez.',[
+  P('outline',join(bez([.08,.73],[.25,.09],[.42,.90],[.57,.36]),bez([.57,.36],[.72,.03],[.85,.75],[.93,.22]))),
+  P('trace',join(bez([.10,.83],[.29,.15],[.40,.95],[.62,.44]),bez([.62,.44],[.74,.11],[.88,.80],[.94,.31]))),
+  P('trace',bez([.12,.17],[.40,.22],[.54,.56],[.88,.81])),
+  ...[[.16,.64],[.37,.54],[.63,.33],[.85,.56]].flatMap(([x,y])=>mark(x,y))
+ ],['usAbstract','usGestures']),
+ motif('us-color-field-current','Soyut renk alanları (kurmaca)','Özgün asimetrik büyük alanlar ve ince su damarları; ABD soyut sanatından genel alan esini, belirli tablo kopyası değil.','Büyük renk odakları arasına koyu veya açık negatif boşluk bırak. İki uzun biz çekişiyle ayrık alanları özgün biçimde düzenle; kılavuz fiziksel sınır değildir.',[
+  P('outline',[[.09,.18],[.41,.12],[.47,.54],[.16,.61],[.09,.18]]),
+  P('outline',[[.54,.23],[.89,.15],[.93,.52],[.61,.60],[.54,.23]]),
+  P('outline',[[.26,.68],[.68,.59],[.86,.84],[.33,.91],[.26,.68]]),
+  P('trace',bez([.08,.64],[.37,.41],[.61,.79],[.95,.59])),
+  P('trace',bez([.29,.10],[.58,.23],[.39,.64],[.73,.90])),
+  ...[[.25,.35],[.73,.38],[.56,.77]].flatMap(([x,y])=>mark(x,y))
+ ],['usAbstract'])]
 };
 export const GUIDE_ROLE_COLORS={outline:'#f5d8a0',trace:'#84efe1',anchor:'#fff3d2'};
 export function findMotif(key,id){return MOTIFS[key]?.find(m=>m.id===id)||null;}

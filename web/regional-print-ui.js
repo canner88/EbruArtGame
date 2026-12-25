@@ -1,0 +1,73 @@
+import {REGIONAL_PRINT_THEMES,PRINT_FRAME_COLORS,applyRegionalPrint,createRegionalPrintState,normalizeRegionalPrint,normalizePrintShape,regionalPrintInfo} from './regional-print.js';
+const CSS=`
+.regional-print-dialog{border:1px solid #b69a6680;border-radius:11px;padding:16px;width:min(820px,calc(100vw - 22px));max-height:94dvh;overflow:auto;color:#f2e3ca;background:#162b30;box-shadow:0 20px 70px #000a}.regional-print-dialog::backdrop{background:#071014b8;backdrop-filter:blur(3px)}.regional-print-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.regional-print-head p{font-size:10px;color:#d6bd83;letter-spacing:.12em;margin:0}.regional-print-head h2{font:400 23px Georgia,serif;margin:6px 0}.regional-print-dialog button{font:inherit;font-size:12px;color:#f1dfb9;background:#233b3f;border:1px solid #a7906b88;border-radius:6px;padding:7px 10px;cursor:pointer}.regional-print-dialog button[aria-pressed=true],.regional-print-dialog .regional-print-apply{background:#d9b87d;color:#1c292b;font-weight:700}.regional-print-dialog button:disabled{opacity:.45;cursor:not-allowed}.regional-print-dialog .regional-print-close{font-size:22px;padding:0 10px}.regional-print-body{display:grid;gap:7px}.regional-print-guide{font-size:12px;color:#d8c9ae;line-height:1.5;margin:2px 0 5px}.regional-print-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.regional-print-canvas{display:block;width:100%;height:auto;max-height:50dvh;object-fit:contain;background:#0d2024;border:1px solid #c9ac6c77;border-radius:7px;touch-action:none;cursor:crosshair}.regional-print-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.regional-print-options label{border:1px solid #ffffff1b;background:#ffffff06;border-radius:5px;padding:6px 8px;color:#e3d6bc;display:grid;gap:4px;font-size:12px}.regional-print-options label select{min-width:0;max-width:100%;background:#213a40;color:inherit;border:1px solid #a18b6570;padding:5px;border-radius:4px}.regional-print-options input{width:100%;accent-color:#d7b47c}.regional-print-status{color:#d4bf98;font-size:11px;line-height:1.5;min-height:18px}.regional-print-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}.regional-print-footer label{font-size:12px;color:#dccaaa;display:flex;align-items:center;gap:5px}.regional-print-footer input{accent-color:#d4b47d}.regional-print-dialog [hidden]{display:none!important}@media(max-width:560px){.regional-print-dialog{padding:9px}.regional-print-options{grid-template-columns:1fr}.regional-print-head h2{font-size:19px}}`;
+const STORAGE='ebru-regional-print-v1';
+const key=(theme,mode)=>String(mode??'career')+'|'+String(theme);
+const copy=v=>JSON.parse(JSON.stringify(v));
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function sourcePreview(source){
+ let pixels,width,height;
+ if(source?.pixels){({pixels,width,height}=source);}else if(source?.getContext){width=source.width;height=source.height;pixels=source.getContext('2d').getImageData(0,0,width,height).data;}else throw new Error('Teknenin önizlemesi alınamadı.');
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||pixels.length!==width*height*4)throw new Error('Geçersiz tekne görüntüsü.');
+ const scale=Math.min(1,720/width,460/height),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale)),out=new Uint8ClampedArray(w*h*4);
+ for(let y=0;y<h;y++){const sy=Math.min(height-1,Math.floor((y+.5)*height/h));for(let x=0;x<w;x++){const sx=Math.min(width-1,Math.floor((x+.5)*width/w)),si=(sy*width+sx)*4,di=(y*w+x)*4;out[di]=pixels[si];out[di+1]=pixels[si+1];out[di+2]=pixels[si+2];out[di+3]=pixels[si+3];}}return {pixels:out,width:w,height:h};
+}
+export function mountRegionalPrint({getTheme,getMode=()=> 'career',getCanvas,host,onChange,storage=typeof localStorage!=='undefined'?localStorage:null}={}){
+ if(typeof getTheme!=='function'||typeof getCanvas!=='function')throw new TypeError('Bölgesel baskı için tema ve tekne gerekiyor.');
+ const states=new Map();let mounted=null,button=null;
+ function restore(snapshot,{persist=true}={}){if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))return;states.clear();for(const value of Object.values(snapshot)){if(value&&REGIONAL_PRINT_THEMES.includes(value.theme)){const mode=typeof value.mode==='string'?value.mode:'career';states.set(key(value.theme,mode),normalizeRegionalPrint(value,value.theme,mode));}}if(persist)save();render();}
+ try{restore(JSON.parse(storage?.getItem(STORAGE)??'{}'),{persist:false});}catch{}
+ function snapshot(){return Object.fromEntries([...states].map(([k,v])=>[k,copy(v)]));}
+ function save(){try{storage?.setItem(STORAGE,JSON.stringify(snapshot()));}catch{}}
+ function getState(theme=getTheme(),mode=getMode()){return copy(states.get(key(theme,mode))??createRegionalPrintState(theme,mode));}
+ function setState(value,theme=value?.theme??getTheme(),mode=value?.mode??getMode()){const state=normalizeRegionalPrint(value,theme,mode);
+  if(REGIONAL_PRINT_THEMES.includes(theme)){states.set(key(theme,mode),state);save();}render();onChange?.(copy(state));return copy(state);}
+ function render(){if(!button)return;const theme=getTheme(),state=getState();button.hidden=!REGIONAL_PRINT_THEMES.includes(theme);button.textContent=theme==='hint'?'Deccan rezerv / maske':theme==='iran'?'İran albüm / bordür':'Bölgesel baskı';button.classList.toggle('active',!!regionalPrintInfo(state));button.title=state.enabled?'Bölgesel baskı etkin':'Bölgesel baskı tekniğini düzenle';}
+ if(host){button=el('button','button regional-print-btn');button.type='button';button.id='regionalPrintBtn';button.addEventListener('click',()=>open());host.append(button);render();}
+ function open(){
+  if(mounted?.open)return mounted;
+  const theme=getTheme(),mode=getMode();if(!REGIONAL_PRINT_THEMES.includes(theme))return null;const original=getState(theme,mode),draft=copy(original);const source=sourcePreview(getCanvas());
+  const dialog=el('dialog','regional-print-dialog');dialog.dataset.theme=theme;dialog.setAttribute('aria-label',theme==='hint'?'Deccan rezerv baskısı':'İran albüm kenarı');const style=el('style');style.textContent=CSS;dialog.append(style);
+  const header=el('div','regional-print-head'),title=el('div'),close=el('button','regional-print-close','×');close.type='button';close.setAttribute('aria-label','Bölgesel baskıyı kapat');
+  title.append(el('p','',theme==='hint'?'DECCAN · REZERV BASKISI':'İRAN · EBRULU ALBÜM'),el('h2','',theme==='hint'?'Korunacak alanları kendin çiz':'Kitap sayfası ve albüm düzeni'));header.append(title,close);
+  const body=el('div','regional-print-body'),guide=el('p','regional-print-guide',theme==='hint'?'Deccan kitap ve minyatürlerinde seçili figür ve zemin alanlarında desen kullanımı belgelenmiştir. Serbest bir şablon çiz; korunan alanlar boya almadan açık kalacak. Tarihsel bir tarif değil, oynanabilir rezerv tekniği uyarlaması.':'İran kitap sanatındaki ebrulu kenar ve albüm kompozisyonlarından esinlenen oyun uyarlaması. Albümde merkezdeki ebruyu koru; hat sayfasında ise ebruyu bordüre taşı ve merkezde yazı alanı bırak.'),
+  canvas=el('canvas','regional-print-canvas'),status=el('p','regional-print-status');canvas.width=source.width;canvas.height=source.height;canvas.setAttribute('aria-label','Gerçek tekne pikselleri üzerinde bölgesel baskı önizlemesi');canvas.tabIndex=0;status.setAttribute('role','status');const ctx=canvas.getContext('2d');
+  const footer=el('div','regional-print-footer'),label=el('label',''),enabled=el('input','');enabled.type='checkbox';enabled.checked=draft.enabled;label.append(enabled,document.createTextNode('Bölgesel baskıyı etkinleştir'));
+  const commit=el('button','regional-print-apply','Uygula ve atölyeye dön');commit.type='button';footer.append(label,commit);
+  let selection='rect',gesture=null,polygon=[],pending=null,raf=0,ended=false;let message='';const controls=el('div',theme==='hint'?'regional-print-actions':'regional-print-options');
+  const makeButton=(label,fn)=>{const b=el('button','',label);b.type='button';b.addEventListener('click',fn);controls.append(b);return b;};
+  const selectedButtons=[];
+  function selectTool(kind){selection=kind;gesture=null;pending=null;polygon=[];selectedButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===kind)));update();}
+  if(theme==='hint'){for(const [kind,name] of [['rect','Dikdörtgen'],['ellipse','Oval'],['polygon','Serbest çokgen']]){const b=makeButton(name,()=>selectTool(kind));b.dataset.tool=kind;b.setAttribute('aria-pressed',String(kind===selection));selectedButtons.push(b);}
+   makeButton('Çokgeni kapat',()=>{if(polygon.length<3){message='En az üç köşe seç.';update();return;}const shape=normalizePrintShape({kind:'polygon',points:polygon});if(shape&&draft.shapes.length<24){draft.shapes.push(shape);polygon=[];activate();message='Çokgen rezerv alanı eklendi.';}else message='Şekil çok küçük veya 24 alan sınırına ulaşıldı.';update();});
+   makeButton('Son noktayı / alanı sil',()=>{if(polygon.length)polygon.pop();else draft.shapes.pop();update();});
+   makeButton('Maske alanlarını temizle',()=>{draft.shapes=[];polygon=[];pending=null;update();});
+  }else{
+   function select(label,values,value,callback){const box=el('label',''),caption=el('span','',label),control=el('select','');for(const [v,name] of values){const opt=el('option','',name);opt.value=v;control.append(opt);}control.value=value;control.addEventListener('change',()=>{callback(control.value);activate();update();});box.append(caption,control);controls.append(box);}
+   function range(label,k,min,max){const box=el('label',''),caption=el('span','',label+' · '+Math.round(draft[k]*100)+'%'),control=el('input','');control.type='range';control.min=min;control.max=max;control.step=1;control.value=Math.round(draft[k]*100);control.addEventListener('input',()=>{draft[k]=Number(control.value)/100;caption.textContent=label+' · '+control.value+'%';activate();update();});box.append(caption,control);controls.append(box);}
+   select('Düzen',[['center','Albüm · desen merkezde'],['border','Hat sayfası · desen bordürde']],draft.layout,v=>draft.layout=v);
+   select('Çerçeve',[['none','Çizgisiz'],['fine','İnce cetvel'],['double','Çift cetvel']],draft.frame,v=>draft.frame=v);
+   range('Kenar genişliği','margin',5,26);range('Ara boşluk','gap',2,12);
+   select('Cetvel rengi',[['gold','Altın ton'],['ink','Mürekkep'],['red','Kızıl']],draft.frameColor,v=>draft.frameColor=v);
+  }
+  function activate(){draft.enabled=true;enabled.checked=true;}
+  function coords(e){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return null;return {x:clamp((e.clientX-r.left)/r.width),y:clamp((e.clientY-r.top)/r.height)};}
+  function path(shape){ctx.beginPath();const w=canvas.width,h=canvas.height;if(shape.kind==='polygon'){shape.points.forEach((p,i)=>i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h));ctx.closePath();}else if(shape.kind==='ellipse'){ctx.ellipse((shape.x0+shape.x1)*.5*w,(shape.y0+shape.y1)*.5*h,Math.abs(shape.x1-shape.x0)*.5*w,Math.abs(shape.y1-shape.y0)*.5*h,0,0,Math.PI*2);}else ctx.rect(Math.min(shape.x0,shape.x1)*w,Math.min(shape.y0,shape.y1)*h,Math.abs(shape.x1-shape.x0)*w,Math.abs(shape.y1-shape.y0)*h);}
+  function draw(){if(ended)return;const shown={...draft,shapes:[...draft.shapes,...(pending?[pending]:[])]};const output=applyRegionalPrint(source.pixels,source.width,source.height,shown);ctx.putImageData(new ImageData(new Uint8ClampedArray(output),source.width,source.height),0,0);
+   if(theme==='hint'){ctx.save();ctx.lineWidth=1.7;ctx.setLineDash([5,4]);ctx.strokeStyle='#d1a14d';for(const shape of [...draft.shapes,...(pending?[pending]:[])]){path(shape);ctx.stroke();}if(polygon.length){ctx.beginPath();polygon.forEach((p,i)=>i?ctx.lineTo(p.x*canvas.width,p.y*canvas.height):ctx.moveTo(p.x*canvas.width,p.y*canvas.height));ctx.stroke();for(const p of polygon){ctx.fillStyle='#ddbd79';ctx.fillRect(p.x*canvas.width-2,p.y*canvas.height-2,4,4);}}ctx.restore();}
+  }
+  function update(){if(ended)return;const info=regionalPrintInfo(draft);status.textContent=(message?message+' ':'')+(theme==='hint'?(draft.shapes.length+' / 24 rezerv bölgesi. '+(selection==='polygon'?'Köşeleri tıkla, sonra çokgeni kapat.':'Önizlemede, istediğin alanı sürükleyerek seç.')):(info?.detail??'Düzeni etkinleştirerek hedef alanı gör.'));message='';if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();});}
+  function release(e){if(!gesture||e?.pointerId!==undefined&&e.pointerId!==gesture.id)return;const id=gesture.id;gesture=null;try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch{}}
+  canvas.addEventListener('pointerdown',e=>{if(theme!=='hint'||ended||gesture||e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();const p=coords(e);if(!p)return;if(selection==='polygon'){if(polygon.length<64)polygon.push(p);else message='64 köşe sınırı.';update();return;}if(draft.shapes.length>=24){message='24 alan sınırı.';update();return;}gesture={id:e.pointerId,start:p};try{canvas.setPointerCapture(e.pointerId);}catch{}activate();update();});
+  canvas.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;e.preventDefault();const p=coords(e);if(!p)return;const a=gesture.start;pending=normalizePrintShape({kind:selection,x0:a.x,y0:a.y,x1:p.x,y1:p.y});activate();update();});
+  canvas.addEventListener('pointerup',e=>{if(!gesture||e.pointerId!==gesture.id)return;const p=coords(e),a=gesture.start,shape=p&&normalizePrintShape({kind:selection,x0:a.x,y0:a.y,x1:p.x,y1:p.y});release(e);pending=null;if(shape){draft.shapes.push(shape);activate();}update();});
+  for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(gesture?.id!==e.pointerId)return;release(e);pending=null;update();});
+  enabled.addEventListener('change',()=>{draft.enabled=enabled.checked;update();});
+  function dispose(){if(ended)return;ended=true;if(raf)cancelAnimationFrame(raf);release({});try{if(dialog.open)dialog.close();}finally{dialog.remove();if(mounted===dialog)mounted=null;}}
+  close.addEventListener('click',dispose);dialog.addEventListener('cancel',e=>{e.preventDefault();dispose();});dialog.addEventListener('close',dispose);
+  commit.addEventListener('click',()=>{if(ended)return;setState(draft,theme,mode);dispose();});body.append(guide,controls,canvas,status,footer);dialog.append(header,body);document.body.append(dialog);mounted=dialog;
+  try{dialog.showModal();update();canvas.focus();}catch(error){dispose();throw error;}return dialog;
+ }
+ return {open,render,getState,setState,snapshot,restore,button};
+}

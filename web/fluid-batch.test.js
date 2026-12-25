@@ -11,7 +11,7 @@ function mock(){
  const calls=[];
  const f={calls,params:bathProperties(),physics:{...PHYSICS_DEFAULT},mixAmount:.4,w:2880,h:1920,gw:384,gh:256,cell:{},dyeCell:{},
  seconds:0,v:pair(),wave:pair(),dye:pair(),dropBase:{texture:{id:'base'}},
- batch(fn){return fn();},pass(name,frag,values,dst){calls.push({name,frag,values,dst});},
+ motion:FluidSurface.prototype.motion,regionalTheme:'osmanli',batch(fn){return fn();},pass(name,frag,values,dst){calls.push({name,frag,values,dst});},
  splat(...args){calls.push({name:'single',args});},
  deposit(...args){calls.push({name:'fullDeposit',args});this.dye.swap();this.dirty=true;},
  depositValues:FluidSurface.prototype.depositValues,depositMaterial:FluidSurface.prototype.depositMaterial,depositMaterialBatch:FluidSurface.prototype.depositMaterialBatch,materialFilm:pair(),materialActive:false

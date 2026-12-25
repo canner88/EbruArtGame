@@ -4,6 +4,7 @@ import { PAVEL_TRANSPORT } from './pavel-advection.js';
 import { normalizeFlowMode } from './flow-clock.js';
 import {surfaceMotion,normalizePhysics,filmTraits,PHYSICS_DEFAULT,PHYSICS_PRESETS} from './film-flow.js';
 import {waveParameters,waveImpulse,WAVE_LIMIT} from './surface-wave.js';
+import {regionalPhysics} from './regional-physics.js';
 
 const VERT=`varying vec2 uv0; void main(){uv0=uv;gl_Position=vec4(position.xy,0.0,1.0);}`;
 const HEAD=`precision highp float; varying vec2 uv0; uniform vec2 cell;`;
@@ -152,7 +153,7 @@ function target(w,h,type){return new THREE.WebGLRenderTarget(w,h,{type,format:TH
 function pair(w,h,type){return {read:target(w,h,type),write:target(w,h,type),swap(){let q=this.read;this.read=this.write;this.write=q;}};}
 export class FluidSurface{
  constructor(renderer,w,h){
-  this.renderer=renderer;this.w=w;this.h=h;this.gw=w>=2880?384:w>=1920?288:240;this.gh=Math.round(this.gw*h/w);this.mixAmount=.12;this.cell=new THREE.Vector2(1/this.gw,1/this.gh);this.dyeCell=new THREE.Vector2(1/w,1/h);this.params=bathProperties();this.physics=normalizePhysics(PHYSICS_DEFAULT);this.flowMode='auto';this.iterations=38;this.seconds=0;this.dirty=false;this.steps=0;this.slowFrames=0;this.fast=false;
+  this.renderer=renderer;this.w=w;this.h=h;this.gw=w>=2880?384:w>=1920?288:240;this.gh=Math.round(this.gw*h/w);this.mixAmount=.12;this.cell=new THREE.Vector2(1/this.gw,1/this.gh);this.dyeCell=new THREE.Vector2(1/w,1/h);this.params=bathProperties();this.physics=normalizePhysics(PHYSICS_DEFAULT);this.flowMode='auto';this.regionalTheme='osmanli';this.iterations=38;this.seconds=0;this.dirty=false;this.steps=0;this.slowFrames=0;this.fast=false;
   const gl=renderer.getContext();if(!gl.getExtension('EXT_color_buffer_float'))throw new Error('Float render target unavailable');
   this.v=pair(this.gw,this.gh,THREE.HalfFloatType);this.vForward=target(this.gw,this.gh,THREE.HalfFloatType);this.vBackward=target(this.gw,this.gh,THREE.HalfFloatType);this.pressure=pair(this.gw,this.gh,THREE.HalfFloatType);this.curl=target(this.gw,this.gh,THREE.HalfFloatType);this.div=target(this.gw,this.gh,THREE.HalfFloatType);
   this.materialFilm=pair(this.gw,this.gh,THREE.HalfFloatType);this.materialActive=false;this.wave=pair(this.gw,this.gh,THREE.HalfFloatType);if(gl.getExtension('OES_texture_float_linear'))for(const t of [this.wave.read,this.wave.write]){t.texture.minFilter=THREE.LinearFilter;t.texture.magFilter=THREE.LinearFilter;}this.levels=[{pressure:this.pressure,div:this.div,cell:this.cell,residual:target(this.gw,this.gh,THREE.HalfFloatType)}];for(let i=1;i<5;i++){const x=this.gw>>i,y=this.gh>>i;this.levels.push({pressure:pair(x,y,THREE.HalfFloatType),div:target(x,y,THREE.HalfFloatType),cell:new THREE.Vector2(1/x,1/y),residual:target(x,y,THREE.HalfFloatType)});}
@@ -207,11 +208,12 @@ export class FluidSurface{
  get transportMode(){return this.flowMode==='pavel'||(this.flowMode==='auto'&&this.fast)?'pavel':'detail';}
  setFlowMode(value){this.flowMode=normalizeFlowMode(value);this.fast=false;this.slowFrames=0;}
  get waveTexture(){return this.wave.read.texture;}
+ samplePigment(px,py){if(!Number.isFinite(px)||!Number.isFinite(py))return null;const x=Math.max(0,Math.min(this.w-1,Math.round(px))),y=this.h-1-Math.max(0,Math.min(this.h-1,Math.round(py)));const b=new Uint8Array(4);try{this.renderer.readRenderTargetPixels(this.dye.read,x,y,1,1,b);return '#'+Array.from(b.slice(0,3),v=>v.toString(16).padStart(2,'0')).join('');}catch{return null;}}
  async sampleSurfaceHeight(px,py){if(typeof this.renderer.readRenderTargetPixelsAsync!=='function'||!Number.isFinite(px)||!Number.isFinite(py))return null;const x=Math.max(0,Math.min(this.gw-1,Math.round(px/Math.max(1,this.w-1)*(this.gw-1)))),y=Math.max(0,Math.min(this.gh-1,Math.round((1-py/Math.max(1,this.h-1))*(this.gh-1))));try{const b=new Uint16Array(4);await this.renderer.readRenderTargetPixelsAsync(this.wave.read,x,y,1,1,b);const h=THREE.DataUtils.fromHalfFloat(b[0]);return Number.isFinite(h)?h:null;}catch{return null;}}
  get backend(){return this.runner?'WebGL2 batch':'Three.js passes';}
  dispose(){this.runner?.dispose();this.runner=null;const all=[this.v.read,this.v.write,this.vForward,this.vBackward,this.pressure.read,this.pressure.write,this.curl,this.div,this.wave.read,this.wave.write,this.materialFilm.read,this.materialFilm.write,this.dye.read,this.dye.write,this.forward,this.backward,this.dropBase,...this.levels.flatMap(l=>[l.pressure.read,l.pressure.write,l.div,l.residual])];for(const t of new Set(all))t.dispose();this.uploadTexture.dispose();for(const m of this.materials.values())m.dispose();this.qMesh.geometry.dispose();this.qMesh.material?.dispose();}
  batch(fn){const q=this.runner;if(!q||q.active)return fn();q.begin();try{return fn();}finally{if(q.active)q.end();}}
- setBath(k,o){this.params=bathProperties(k,o);} setPhysics(v){this.physics=normalizePhysics(v);} setMix(v){this.mixAmount=Math.min(1,Math.max(0,Number(v)||0));}
+ setBath(k,o){this.params=bathProperties(k,o);} setRegionalTheme(theme){this.regionalTheme=theme;} motion(){return regionalPhysics(this.regionalTheme,surfaceMotion(this.params,this.mixAmount,this.physics));} setPhysics(v){this.physics=normalizePhysics(v);} setMix(v){this.mixAmount=Math.min(1,Math.max(0,Number(v)||0));}
  pass(name,fragment,values,dst){
   if(this.runner){try{this.runner.draw(name,fragment,{cell:this.cell,...values},dst);return;}catch(e){console.warn('Fast pass fallback',e.message);this.runner.dispose();this.runner=null;}}
   let mat=this.materials.get(name);if(!mat){const uniforms={cell:{value:this.cell}};for(const [k,v] of Object.entries(values))uniforms[k]={value:v};mat=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:fragment,uniforms,depthWrite:false,depthTest:false,toneMapped:false});this.materials.set(name,mat);}else for(const [k,v] of Object.entries(values))mat.uniforms[k].value=v;
@@ -220,12 +222,12 @@ export class FluidSurface{
  clearMotion(){this.batch(()=>{for(const t of [this.v.read,this.v.write,this.vForward,this.vBackward,this.pressure.read,this.pressure.write,this.curl,this.div,this.wave.read,this.wave.write])this.pass('zero',ZERO,{},t);});this.seconds=0;}
  upload(pixels,clear=false){this.uploadTexture.image.data.set(pixels);this.uploadTexture.needsUpdate=true;if(this.runner)this.renderer.initTexture(this.uploadTexture);if(clear){this.clearMotion();this.resetMaterial();}this.pass('copy',COPY,{src:this.uploadTexture},this.dye.read);this.dirty=false;}
  read(pixels){if(!this.dirty)return false;this.renderer.readRenderTargetPixels(this.dye.read,0,0,this.w,this.h,this.readback);const n=this.w*4;for(let y=0;y<this.h;y++)pixels.set(this.readback.subarray((this.h-y-1)*n,(this.h-y)*n),y*n);this.dirty=false;return true;}
- splat(px,py,dx,dy,radius,radial=0,swirl=0){return this.batch(()=>{const p=this.params,m=surfaceMotion(p,this.mixAmount,this.physics);const force=new THREE.Vector2(dx*this.gw/this.w*23*m.impulse,-dy*this.gh/this.h*23*m.impulse);force.clampLength(0,220);
+ splat(px,py,dx,dy,radius,radial=0,swirl=0){return this.batch(()=>{const p=this.params,m=this.motion();const force=new THREE.Vector2(dx*this.gw/this.w*23*m.impulse,-dy*this.gh/this.h*23*m.impulse);force.clampLength(0,220);
   this.pass('splat',SPLAT,{src:this.v.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),force,aspect:this.w/this.h,rad:Math.max(.013,radius/this.h),radial,swirl:swirl*m.impulse*filmTraits(this.physics).swirlGain},this.v.write);this.v.swap();const amp=waveImpulse(dx,dy,radius,this.h,radial,p.kitre,this.trayWaveGain??1,filmTraits(this.physics));this.pass('waveSplat',WAVE_SPLAT,{src:this.wave.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),aspect:this.w/this.h,rad:Math.max(.014,radius/this.h*.55),amplitude:amp},this.wave.write);this.wave.swap();this.seconds=Math.max(this.seconds,m.settle);});
  }
  splatMany(list){
   if(!Array.isArray(list)||!list.length)return {count:0,groups:0,draws:0};
-  const p=this.params,m=surfaceMotion(p,this.mixAmount,this.physics),traits=filmTraits(this.physics);
+  const p=this.params,m=this.motion(),traits=filmTraits(this.physics);
   return this.batch(()=>{let count=0,groups=0;
    for(let offset=0;offset<list.length;offset+=MAX_SPLATS){
     const batch=packSplats(list,this.w,this.h,this.gw,this.gh,m,traits,p.kitre,this.trayWaveGain??1,offset);
@@ -251,7 +253,7 @@ export class FluidSurface{
   this.pass('grad',GRAD,{pressure:this.pressure.read.texture,src:this.v.read.texture},this.v.write);this.v.swap();}});
  }
  advanceWave(dt){const p=waveParameters(this.gw,this.gh,this.trayScale??1,this.params.kitre,filmTraits(this.physics),dt);for(let i=0;i<p.substeps;i++){this.pass('waveStep',WAVE_STEP,{src:this.wave.read.texture,dt:p.dt,coeffX:p.coeffX,coeffY:p.coeffY,damping:p.damping},this.wave.write);this.wave.swap();}return p;}
- step(dt,observedDt=dt){if(this.seconds<=0)return false;return this.batch(()=>{this.slowFrames=Math.max(0,Math.min(10,this.slowFrames+(observedDt>.026?1:-1)));if(this.slowFrames>=5)this.fast=true;else if(this.slowFrames<=1)this.fast=false;dt=Math.min(.05,Math.max(.009,dt));const p=this.params,m=surfaceMotion(p,this.mixAmount,this.physics);this.seconds-=dt;const life=Math.max(0,Math.min(1,this.seconds/m.settle)),decay=m.damping+3.8*(1-life)*(1-life);
+ step(dt,observedDt=dt){if(this.seconds<=0)return false;return this.batch(()=>{this.slowFrames=Math.max(0,Math.min(10,this.slowFrames+(observedDt>.026?1:-1)));if(this.slowFrames>=5)this.fast=true;else if(this.slowFrames<=1)this.fast=false;dt=Math.min(.05,Math.max(.009,dt));const p=this.params,m=this.motion();this.seconds-=dt;const life=Math.max(0,Math.min(1,this.seconds/m.settle)),decay=m.damping+3.8*(1-life)*(1-life);
   this.advanceWave(dt);
   const vis=Math.min(.29,m.visc*dt*30),vel={flow:this.v.read.texture,src:this.v.read.texture,srcCell:this.cell,dt,damp:1,mobility:1};
   if(this.transportMode==='pavel')this.pass('pavelVelocity',PAVEL_TRANSPORT,{...vel,dissipation:decay},this.v.write);

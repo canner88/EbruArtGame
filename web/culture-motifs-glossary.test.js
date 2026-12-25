@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import {MOTIFS,findMotif,createMotifGuide,GUIDE_ROLE_COLORS} from './culture-motifs.js';
 import {GLOSSARY,REGIONS,CATEGORIES,filterGlossary,compareGlossary} from './culture-glossary.js';
 const db=JSON.parse(fs.readFileSync(new URL('./culture-atlas.json',import.meta.url),'utf8'));
-test('12 distinct original normalized placement guides with valid atlas sources',()=>{
+test('20 distinct original normalized placement guides with valid atlas sources',()=>{
  assert.deepEqual(Object.keys(MOTIFS).sort(),Object.keys(db.profiles).sort());
  const ids=new Set();
  for(const [region,items] of Object.entries(MOTIFS)){assert.equal(items.length,2);for(const m of items){assert(!ids.has(m.id));ids.add(m.id);assert.equal(findMotif(region,m.id),m);assert(m.instructions.length>50);assert(m.paths.length>=3);for(const p of m.paths){assert(p.role in GUIDE_ROLE_COLORS);assert(p.points.length>=2);assert(p.points.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=1&&y>=0&&y<=1));}assert(m.sources.every(id=>db.sources[id]));}}
- assert.equal(ids.size,12);
+ assert.equal(ids.size,20);
 });
 test('optional guide renders only two non-interactive translucent geometry layers on water; no texture changes',()=>{
  const texture=new THREE.Texture(),water=new THREE.Mesh(new THREE.PlaneGeometry(9.03,6.06),new THREE.MeshBasicMaterial({map:texture}));water.rotation.x=-Math.PI/2;water.position.y=.258;const a=createMotifGuide(water);
@@ -23,4 +23,30 @@ test('glossary contains sourced cards in all regions, Turkish tolerant search, r
  for(const k of Object.keys(db.profiles))assert(filterGlossary({region:k}).length>=4,k);
  assert(filterGlossary({query:'KITRE',region:'osmanli'}).some(c=>c.id==='kitre'));assert(filterGlossary({query:'ABRI',region:'iran'}).some(c=>c.id==='abri'));assert(filterGlossary({region:'japon',type:'material'}).every(c=>c.region==='japon'&&c.type==='material'));assert.equal(filterGlossary({query:'zqxnotfound'}).length,0);
  assert.deepEqual(compareGlossary(['kitre','kitre','washi','inkstone','od','unknown']).map(c=>c.id),['kitre','washi','inkstone']);
+});
+test('four added contemporary fiction profiles are distinct and sourced without invented ebru traditions',()=>{
+ const existing=['osmanli','iran','cin','japon','hint','arabic'];
+ const fiction=['italya','meksika','afrika','amerika'];
+ assert.deepEqual(Object.keys(db.profiles),[...existing,...fiction]);
+ assert(!db.profiles.kore&&!db.profiles.izlanda&&!db.profiles.irlanda);
+ for(const key of fiction){
+   const p=db.profiles[key];assert.equal(p.fictional,true);
+   assert(/kurmaca/i.test(p.tradition));assert(/kurmaca/i.test(p.title));
+   assert(p.sources.length>=2&&p.sources.every(id=>db.sources[id]));
+   assert(p.artists.every(row=>row.length===3&&!!db.sources[row[2]]));
+   const glossary=filterGlossary({region:key});assert.equal(glossary.length,4);
+   assert.deepEqual([...new Set(glossary.map(c=>c.type))].sort(),Object.keys(CATEGORIES).sort());
+   assert(glossary.every(c=>/oyun/.test(c.term)&&c.limit.length>30));
+   assert(MOTIFS[key].every(m=>/kurmaca/i.test(m.title)));
+ }
+ assert(/Ghana/.test(db.profiles.afrika.tradition)&&/Mali/.test(db.profiles.afrika.tradition));
+ assert(/temsil etmez/.test(db.profiles.afrika.tradition));
+});
+test('all added motifs build and clear the same non-pigment guide geometry',()=>{
+ const texture=new THREE.Texture(),water=new THREE.Mesh(new THREE.PlaneGeometry(9.03,6.06),new THREE.MeshBasicMaterial({map:texture}));const a=createMotifGuide(water);
+ for(const key of ['italya','meksika','afrika','amerika']){
+   a.setTheme(key);
+   for(const m of MOTIFS[key]){assert(a.show(key,m.id));assert.equal(a.group.children.length,2);assert(a.group.children.every(x=>x.geometry.getAttribute('position').count>0));assert.equal(water.material.map,texture);a.clear();}
+ }
+ a.dispose();assert.equal(water.children.length,0);
 });

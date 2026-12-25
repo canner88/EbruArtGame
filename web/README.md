@@ -1,6 +1,6 @@
-# Ebru Atlası — Three.js v0.19
+# Ebru Atlası — Three.js v0.20
 
-Özgün ebru ve su üstü desen eğitim simülasyonu / atölye oyunu. Bu bağımsız web sürümü, depodaki tarihî Unity kaynaklarını değiştirmez. Altı kültürel esinli atölye, ortak GPU pigment motoru ve ayrı kariyer, usta dersi ve serbest çizim deneyimleri vardır.
+Özgün ebru ve su üstü desen eğitim simülasyonu / atölye oyunu. Bu bağımsız web sürümü, depodaki tarihî Unity kaynaklarını değiştirmez. On kültürel esinli atölye, ortak GPU pigment motoru ve ayrı kariyer, usta dersi ve serbest çizim deneyimleri vardır.
 
 ## Başlat
 
@@ -13,6 +13,20 @@ npm run dev
 Tarayıcı: http://127.0.0.1:4174. Windows masaüstü: `npm run build` ve `npm run desktop` (veya `EbruDesktop.bat`). İnternet hesabı, kamera, mikrofon ve gerçek para gerekmez. Windows Electron yüksek performanslı GPU ister; gerçek adaptör çalışma zamanı tarafından seçilir.
 
 Ekran yalnız tezgâh ve Ayarlar düğmesidir. Boya kabına tıklayıp aleti doldur, tezgâhtaki aleti seç. Sol fare temas/çizim, Shift+sol boya harcamayan su hareketi; sağ sürükle/tekerlek yön, Shift+tekerlek eğim, T 90° üstten, Shift+T geniş üstten, F tam ekran, Ctrl+Z/Y geri/yinele. Kuru alet pigmenti hareket ettirebilir. Kâğıt, pazar, öğrenme, renk ve fizik denetimleri Ayarlar içindedir.
+
+## v0.20 — On atölye ve beş yaratıcı araç
+
+On bölgenin ayrı renkleri, banyo katsayıları, eğitim hedefleri, özgün 3B dekorları ve gerçek pigment hareketleri vardır: Osmanlı hatip, İran albüm/kenar şeridi, Çin mürekkep yıkama, Japon sumi/dispersan, Hindistan maskeleme, Arap simetrisi, İtalya cam spiralleri, Meksika renk yelpazesi, Afrika dokuma ritmi ve Amerika jest/akış. Son dört atölye özgün **kurgusal** sanat esinleridir; Afrika profili özellikle Batı Afrika dokuma esinlidir, kıtanın tamamını temsil etmez. Tarihî uygulamalar ve kurgular atlas içinde ayrılır.
+
+| Yeni araç | Kullanım |
+|---|---|
+| Taşınabilir .ebru | Gerçek RGBA eseri kayıpsız dışa aktar, başka cihazda açık onayla içe aktar; biçim/sınır/CRC denetimli, şifreli değildir. |
+| Hassas görünüm | Alt+teker ile 1–2,5× yakınlaştır; Alt+sol sürükleme veya Alt+oklarla kaydır. Yakın ve tam üstten görünüm. |
+| Pigment damlalığı | Gerçek pigment yüzeyinden renk al; sekiz yerel favoriye kadar sakla. |
+| Fizik profilleri | Her atölyede isimli yedi ayar profili oluştur, karşılaştır ve açık seçimle yükle. |
+| Fotoğraf | Dört kamera, üç oran ve yerel çözünürlük, doğrulanmış PNG önizleme/dışa aktarma; çizimi değiştirmez. |
+
+10 × 3 atölye/mod oturumu (30 yerel taslak), 20 motif rehberi, 51 terim kartı ve 30 kaynak bağlantısı. Bölge görevi ile ücretsiz deneme ayrıdır; gerçek pigment eylemleri sayılır, yalnız görev ve geçerli baskı ödül üretir. İçe aktarma stok, puan, kişisel kayıt veya ayar profili taşımaz.
 
 ## v0.19 — 20 geliştirilen özellik
 
@@ -34,7 +48,7 @@ Ekran yalnız tezgâh ve Ayarlar düğmesidir. Boya kabına tıklayıp aleti dol
 | 14 | Kaynak ile gerçek baskıyı sürgülü önce/sonra karşılaştırma |
 | 15 | Aynı canlı formüllere dayalı malzeme prova kartı |
 | 16 | Palet uyumu, Oklab renk farkı, kontrast ve renk görüşü danışmanı |
-| 17 | Altı kültür için 12 özgün şeffaf motif rehberi |
+| 17 | On kültür için 12 özgün şeffaf motif rehberi |
 | 18 | Çevrimdışı günlük/kişisel hedef ve en iyi skor |
 | 19 | 35 kaynaklı terim kartı; arama, filtre ve karşılaştırma |
 | 20 | 18 ayrı atölye/mod çiziminin IndexedDB yerel otomatik kaydı; son görünüm ve alet geri yüklemesi |

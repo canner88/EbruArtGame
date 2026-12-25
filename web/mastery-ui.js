@@ -33,7 +33,7 @@ export function mountMastery({mastery,workshop,onChange=()=>{},onExhibit=null}){
  function render(){
   const p=mastery.progress;section.replaceChildren(node('h3','Ustalık yolculuğu'));
   const row=node('div',null,'mastery-row');row.append(node('strong',p.rank+' · '+p.xp+' XP'),node('span',p.next?p.next+' · '+p.nextXP+' XP':'En yüksek rütbe'));section.append(row);
-  const bar=node('progress');bar.value=p.percent;bar.max=100;bar.setAttribute('aria-label','Bir sonraki rütbeye ilerleme');section.append(bar,node('p',p.delivered+' sipariş · '+p.regions+'/6 bölge · '+p.achievements+'/'+p.totalAchievements+' başarım','caption'));
+  const bar=node('progress');bar.value=p.percent;bar.max=100;bar.setAttribute('aria-label','Bir sonraki rütbeye ilerleme');section.append(bar,node('p',p.delivered+' sipariş · '+p.regions+'/'+p.totalRegions+' bölge · '+p.achievements+'/'+p.totalAchievements+' başarım','caption'));
   section.append(node('h3','Başarımlar'));const gallery=node('div',null,'mastery-achievements');
   for(const a of ACHIEVEMENTS){const won=mastery.state.achievements.includes(a.id),badge=node('article',null,'mastery-badge');badge.setAttribute('aria-disabled',String(!won));badge.append(node('strong',(won?'✓ ':'◇ ')+a.title),node('p',a.detail));gallery.append(badge);}section.append(gallery);
   section.append(node('h3','Yerel sergi · '+p.exhibits+' eser'));

@@ -2,7 +2,7 @@ import { THEMES } from './themes.js';
 import { hexRgb } from './engine.js';
 import { normalizeMarket,buyProduct,marketStock } from './shop.js';
 export const DEFAULT_STATE={coins:120,reputation:0,completed:0,cycle:{},toolLevel:0,trayLevel:0,gallery:[]};
-const names={osmanli:['Nakkaş Kemal','Sahaf Leyla','Hat ustası Mahir'],iran:['Zehra','Ramin','Mina'],cin:['Lin','Mei','Jian'],japon:['Aiko','Haru','Ren'],hint:['Nila','Ravi','Mira'],arabic:['Layla','Samir','Noura']};
+const names={osmanli:['Nakkaş Kemal','Sahaf Leyla','Hat ustası Mahir'],iran:['Zehra','Ramin','Mina'],cin:['Lin','Mei','Jian'],japon:['Aiko','Haru','Ren'],hint:['Nila','Ravi','Mira'],arabic:['Layla','Samir','Noura'],italya:['Luca','Sofia','Giulia'],meksika:['Marisol','Diego','Lucía'],afrika:['Ama','Kofi','Abena'],amerika:['Maya','Jordan','Alex']};
 export function makeOrder(key,cycle=0){const t=THEMES[key],p=t.palette,a=(cycle*2+1)%p.length,b=(a+2)%p.length;return {key:key+'-'+cycle,customer:names[key][cycle%3],theme:key,colors:[p[a],p[b]],min:52,reward:85+Math.min(140,cycle*15),title:t.subtitle+' için '+(cycle>=6?'usta':cycle>=3?'ileri':'özel')+' eser',...(cycle>=6?{criteriaMin:{color:4,composition:4,technique:4,detail:4,print:4},overallMin:75}:cycle>=3?{criteriaMin:{composition:3,technique:3,detail:3,print:4},overallMin:65}:{})};}
 export function scoreArt(pixels,order){
  const c=order.colors.map(x=>hexRgb(x[1])),counts=[0,0];let total=0;const step=4*11;

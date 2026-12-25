@@ -60,7 +60,7 @@ export function mountCultureAtlas(getTheme,guideOptions={}){
  }
  function renderGlossary(){
   mode='glossary';navState();body.replaceChildren();
-  const intro=el('section',null,'culture-hero');intro.append(el('h3','Malzeme, alet, teknik ve desen sözlüğü'),el('p','Altı kültürel bölgenin kaynaklı açıklamalarını arayın. En çok 3 kartı işaretleyip aynı anda anlamlarını, kullanımını, modelin sınırını ve kaynaklarını kıyaslayın.'));body.append(intro);
+  const intro=el('section',null,'culture-hero');intro.append(el('h3','Malzeme, alet, teknik ve desen sözlüğü'),el('p','On kültürel bölgenin kaynaklı açıklamalarını arayın. En çok 3 kartı işaretleyip aynı anda anlamlarını, kullanımını, modelin sınırını ve kaynaklarını kıyaslayın.'));body.append(intro);
   const controls=el('div',null,'culture-glossary-controls'),q=el('input');q.type='search';q.id='cultureGlossarySearch';q.placeholder='Örn. kitre, washi, girdap, abrī';q.value=query;
   const wrap=(title,input)=>{const l=el('label',title);l.append(input);return l;};
   const r=el('select'),t=el('select');r.id='cultureGlossaryRegion';t.id='cultureGlossaryType';

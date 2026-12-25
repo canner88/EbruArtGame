@@ -34,7 +34,7 @@ test('Japan rejects false light ring, far away dispersan and repeated dispersan'
  s.observe(stroke('drop',480,320,'#272a2d'));s.observe(stroke('drop',480,320,'#eee8dc'));s.observe(stroke('dispersant',100,100));assert.equal(s.current.points.length,1);
  s.observe(stroke('dispersant',480,320));s.observe(stroke('dispersant',480,320));assert.equal(s.current.points.length,2);
 });
-test('all six challenges have distinct identities; center violation and repeated point rejected; invalidate resets progression',()=>{
- assert.equal(new Set(Object.values(CULTURE_CHALLENGES).map(x=>x.id)).size,6);
+test('all ten challenges have distinct identities; center violation and repeated point rejected; invalidate resets progression',()=>{
+ assert.equal(new Set(Object.values(CULTURE_CHALLENGES).map(x=>x.id)).size,10);
  const s=new CultureChallengeSession('iran');s.start();s.observe(bath(.70));s.observe(stroke('drop',480,320,'#123b63'));assert.equal(s.current.points.length,0);s.observe(stroke('drop',25,35));s.observe(stroke('drop',25,35,'#f4e6ca'));assert.equal(s.current.points.length,1);assert(s.invalidate());assert(!s.active);assert.equal(s.step,0);
 });

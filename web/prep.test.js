@@ -60,3 +60,13 @@ test('palette contrast and vision simulations are bounded, expose low-contrast a
  const demo=analyzePalette(['#000000','#ffffff','#ff0000','#fe0101','#ffffff'],'deutan');assert.equal(demo.colors.length,4);assert.equal(demo.pairs.length,6);assert(demo.weak.some(x=>[x.a,x.b].includes('#ff0000')&&[x.a,x.b].includes('#fe0101')));
  assert(demo.recommendations.length>0);assert(demo.recommendations.every(x=>!x.weak));assert.equal(demo.mode,'deutan');
 });
+
+import {regionalPreparationMaterials} from './prep.js';
+test('four new fictional preparation profiles have distinct material roles and actual pigment effects',()=>{
+ const keys=['italya','meksika','afrika','amerika'];const ideal=[];
+ for(const key of keys){const m=regionalPreparationMaterials(key),s=new PreparationSession(key);s.stir().stir().stir().rest().rest().rest();const p=s.result(),b=regionalBath(key);assert(m.fictional&&p.materials.fictional);assert.equal(p.quality,100);assert.equal(p.kitre,b.kitre);assert.equal(p.od,b.od);assert.equal(p.target.water,m.water);assert.equal(p.target.pigment,m.pigment);assert.deepEqual(p.pigment,m.traits);assert.equal(Object.keys(m.labels).length,4);const changed=applyPreparedPigment({spread:1,density:1,grain:1,opacity:1},p);assert.equal(changed.spread,m.traits.spread);assert.equal(changed.density,m.traits.density);ideal.push(p.pigment);const wrong=evaluatePreparation({water:.36,kitre:1,od:0,pigment:.1,stir:0,rest:0},key);assert(wrong.quality<70);assert.notEqual(wrong.pigment.spread,p.pigment.spread);}
+ assert.equal(new Set(ideal.map(x=>JSON.stringify(x))).size,4);
+ assert(ideal[0].opacity<1&&ideal[2].grain>1.4&&ideal[3].spread>ideal[1].spread);
+ const copied=regionalPreparationMaterials('afrika');copied.traits.grain=99;assert.equal(regionalPreparationMaterials('afrika').traits.grain,1.53);
+ assert.equal(regionalPreparationMaterials('osmanli').fictional,false);
+});

@@ -1,5 +1,6 @@
 // Local, bounded artwork persistence. No network, no image upload, no credentials.
-const MODES=['career','lesson','free'],THEMES=['osmanli','iran','cin','japon','hint','arabic'];
+import {THEME_KEYS} from './themes.js';
+const MODES=['career','lesson','free'],THEMES=THEME_KEYS;
 const VALID_KEYS=new Set(MODES.flatMap(m=>THEMES.map(t=>m+':'+t)));
 const bounded=(n,min,max,def)=>Number.isFinite(n)?Math.min(max,Math.max(min,n)):def;
 export function validDraftKey(key){return VALID_KEYS.has(key);}

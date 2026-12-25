@@ -1,4 +1,4 @@
-import {PreparationSession} from './prep.js';
+import {PreparationSession,regionalPreparationMaterials} from './prep.js';
 import {PreparationRecipes} from './prep-recipes.js';
 import {analyzePalette,isHex,blendPigments} from './prep-color.js';
 import {materialTestCard} from './prep-testcard.js';
@@ -76,17 +76,17 @@ export function mountPreparation({container=document.querySelector('.header-righ
  <section class="prep-group" data-prep-panel="palette" hidden><h3>06 · Palet uyumu ve renk görüşü</h3><p class="prep-target">Atölye paletinden karşılaştıracağın renkleri seç. Solda gerçek renk, sağda seçili görme önizlemesi. Kontrast oranı göreli parlaklığa; uzaklık Oklab ekran renk farkına dayanır. Bu sanatsal öneridir, tıbbi görüş testi veya erişilebilirlik garantisi değildir.</p><label class="prep-target">Görüş önizlemesi <select class="prep-input" data-prep="vision"><option value="normal">Normal</option><option value="protan">Protan (kırmızı algısı)</option><option value="deutan">Deutan (yeşil algısı)</option><option value="tritan">Tritan (mavi-sarı)</option><option value="mono">Gri tonlama</option></select></label><div class="prep-color-grid" data-prep="paletteColors"></div><p class="prep-target" data-prep="paletteSummary"></p><div class="prep-layout"><div><h3>Belirgin renk çiftleri</h3><ul class="prep-pair-list" data-prep="recommendations"></ul></div><div><h3>Karışabilecek çiftler</h3><ul class="prep-pair-list" data-prep="warnings"></ul></div></div></section>
  <p class="prep-status" data-prep="status" role="status"></p><div class="prep-footer"><button class="button subtle" data-prep="reset" type="button">Hedef oranlara dön</button><button class="button primary" data-prep="apply" type="button">Hazırlığı tekneye uygula</button></div>`;
  document.body.append(dialog);
- const el=k=>dialog.querySelector('[data-prep="'+k+'"]'),sessions=new Map(),inputs=new Map(),outputs=new Map(),paletteSelection=new Map();
+ const el=k=>dialog.querySelector('[data-prep="'+k+'"]'),sessions=new Map(),inputs=new Map(),outputs=new Map(),labels=new Map(),paletteSelection=new Map();
  let availableStorage=storage;try{if(availableStorage===undefined)availableStorage=globalThis.localStorage;}catch{}
  const book=new PreparationRecipes(availableStorage);
  const current=()=>{const t=getTheme(),key=String(getSessionKey());if(!sessions.has(key))sessions.set(key,new PreparationSession(t));return sessions.get(key);};
  const themePalette=()=>THEMES[getTheme()]?.palette??THEMES.osmanli.palette;
  let tab='bath';
- for(const [k,label,min] of fields){const box=document.createElement('div');box.className='prep-field';const lab=document.createElement('label');lab.htmlFor='prep-'+k;lab.append(document.createTextNode(label));const out=document.createElement('output');out.id='prep-out-'+k;lab.append(out);const input=document.createElement('input');input.id='prep-'+k;input.type='range';input.min=String(min);input.max='100';input.step='1';inputs.set(k,input);outputs.set(k,out);input.addEventListener('input',()=>{current().set(k,Number(input.value)/100);paint('Oran değişti. Yeniden karıştırıp dinlendir.');});box.append(lab,input);el('fields').append(box);}
+ for(const [k,label,min] of fields){const box=document.createElement('div');box.className='prep-field';const lab=document.createElement('label');lab.htmlFor='prep-'+k;const labelText=document.createTextNode(label);labels.set(k,labelText);lab.append(labelText);const out=document.createElement('output');out.id='prep-out-'+k;lab.append(out);const input=document.createElement('input');input.id='prep-'+k;input.type='range';input.min=String(min);input.max='100';input.step='1';inputs.set(k,input);outputs.set(k,out);input.addEventListener('input',()=>{current().set(k,Number(input.value)/100);paint('Oran değişti. Yeniden karıştırıp dinlendir.');});box.append(lab,input);el('fields').append(box);}
  function paint(status='',rebuild=true){
-   const s=current(),result=s.result();
-   for(const [k,input] of inputs){input.value=String(Math.round(s.recipe[k]*100));outputs.get(k).value=pct(s.recipe[k]);}
-   el('target').textContent='Bölgesel hedef (oyun): etkili kıvam '+pct(result.target.kitre)+' · yüzey etkinliği '+pct(result.target.od)+'; su %65 iken.';
+   const s=current(),result=s.result(),materials=regionalPreparationMaterials(s.theme);
+   for(const [k,input] of inputs){input.value=String(Math.round(s.recipe[k]*100));outputs.get(k).value=pct(s.recipe[k]);labels.get(k).textContent=materials.labels[k];}
+   el('target').textContent=materials.name+(materials.fictional?' · Özgün oyun kurgusu, gerçek reçete değil. ':' · Bölgesel oyun hedefi: ')+'Su '+pct(result.target.water)+' · etkili kıvam '+pct(result.target.kitre)+' · yüzey etkinliği '+pct(result.target.od)+' · pigment '+pct(result.target.pigment)+'.';
    el('stirLabel').textContent='Karıştırma: '+Math.min(3,s.recipe.stir)+'/3';el('stirProgress').value=Math.min(3,s.recipe.stir);
    el('restLabel').textContent='Oyun süresi: '+s.recipe.rest*10+'/30 dk.';el('restProgress').value=s.recipe.rest;
    el('rest').disabled=s.recipe.stir===0||s.recipe.rest===3;el('stir').disabled=s.recipe.stir>=3;
