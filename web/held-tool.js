@@ -1,0 +1,98 @@
+import * as THREE from 'three';
+import {combOffsets,normalizeHandControls} from './tool-control.js';
+import {createHandRig} from './hand-rig.js';
+import {createBristleFlex,createPaintParticles,createContactShadow} from './brush-motion.js';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+
+function proceduralToolTexture(kind){
+ const w=64,h=128,bytes=new Uint8Array(w*h*4),wood=kind==='wood';
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const u=x/w,v=y/h;
+  // Anisotropic grain follows the long axis of the handle or hair. All
+  // patterns are generated, with no photograph or third-party texture.
+  const bend=.017*Math.sin(v*15)+.009*Math.sin(v*37+u*4);
+  const grain=Math.sin((u+bend)*Math.PI*2*(wood?11:25));
+  const fine=Math.sin((u+bend*.3)*Math.PI*2*(wood?31:43)+.28*Math.sin(v*17));
+  const noise=Math.sin(x*12.9898+y*78.233)*43758.5453,n=noise-Math.floor(noise)-.5;
+  const dark=Math.max(0,-grain)*(.6+.4*Math.max(0,-fine));
+  const g=wood?1-.24*dark+.045*fine+.035*n:.82+.13*grain+.07*fine+.025*n,i=(y*w+x)*4;
+  bytes[i]=clamp(Math.round((wood?190:255)*g),0,255);bytes[i+1]=clamp(Math.round((wood?141:250)*g),0,255);bytes[i+2]=clamp(Math.round((wood?94:238)*g),0,255);bytes[i+3]=255;
+ }
+ const t=new THREE.DataTexture(bytes,w,h);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
+}
+
+
+// All tools use a surface-contact origin. The rest of the tool is above it.
+export function createHeldTool(scene){
+ const root=new THREE.Group(),yaw=new THREE.Group(),shaft=new THREE.Group();root.name='held-tool';root.add(yaw);yaw.add(shaft);root.visible=false;scene.add(root);
+ const hand=createHandRig(shaft),particles=createPaintParticles(scene),shadow=createContactShadow(particles.root);
+ const wood=new THREE.MeshStandardMaterial({color:'#e6cfa8',map:proceduralToolTexture('wood'),roughness:.62}),metal=new THREE.MeshStandardMaterial({color:'#bec9cb',metalness:.76,roughness:.28}),rubber=new THREE.MeshStandardMaterial({color:'#292d2b',roughness:.8}),glass=new THREE.MeshPhysicalMaterial({color:'#b9d8d0',roughness:.25,metalness:.1,clearcoat:.7}),ink=new THREE.MeshStandardMaterial({color:'#174f71',roughness:.64}),bristleMat=new THREE.MeshStandardMaterial({color:'#174f71',map:proceduralToolTexture('hair'),roughness:.79});
+ const groups={};const make=id=>{const g=new THREE.Group();g.name=id;g.visible=false;shaft.add(g);groups[id]=g;return g;};
+ function rod(g,a,b,r1,r2,mat,heightSegments=1){const av=new THREE.Vector3(...a),v=new THREE.Vector3(...b).sub(av),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),10,heightSegments),mat);o.position.copy(av).addScaledVector(v,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());g.add(o);return o;}
+ function sphere(g,x,y,z,r,mat){const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),mat);o.position.set(x,y,z);g.add(o);return o;}
+ const needle=make('needle');rod(needle,[0,0,0],[0,.48,0],.009,.025,metal);rod(needle,[0,.44,0],[0,1.48,0],.055,.075,wood);
+ const drop=make('drop');rod(drop,[0,0,0],[0,.42,0],.018,.052,glass);rod(drop,[0,.42,0],[0,1.17,0],.052,.085,glass);const liquid=rod(drop,[0,.16,0],[0,.95,0],.017,.032,ink),bulb=sphere(drop,0,1.22,0,.13,rubber);bulb.scale.y=1.65;
+ const spray=make('spray'),bristles=[];rod(spray,[0,.28,0],[0,.51,0],.10,.078,metal);rod(spray,[0,.48,0],[0,1.62,0],.075,.045,wood);
+ for(let i=0;i<11;i++){const x=(i-5)*.019;const b=rod(spray,[x*1.36,0,0],[x,.35,0], .012,.025,bristleMat,6);b.name='brush-bristle-'+i;b.userData.modelPos=b.position.clone();b.userData.modelQuat=b.quaternion.clone();b.userData.flex=createBristleFlex(b,i);bristles.push(b);}
+ const beadMat=new THREE.MeshStandardMaterial({color:'#174f71',roughness:.22,metalness:0});
+ const wetTips=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,5),beadMat,11);wetTips.name='wet-bristle-beads';wetTips.frustumCulled=false;wetTips.count=0;spray.add(wetTips);
+ const comb=make('comb'),bar=new THREE.Mesh(new THREE.BoxGeometry(1,.10,.15),wood),teeth=[];bar.position.set(0,.46,.28);comb.add(bar);rod(comb,[0,.46,.28],[0,1.13,.68],.075,.055,wood);for(let i=0;i<19;i++)teeth.push(rod(comb,[0,0,0],[0,.46,.28],.012,.022,metal));
+ const swirl=make('swirl');const curl=new THREE.Mesh(new THREE.TorusGeometry(.15,.021,8,30,Math.PI*1.65),metal);curl.rotation.x=-Math.PI/2;swirl.add(curl);rod(swirl,[0,.025,0],[0,.48,0],.02,.035,metal);rod(swirl,[0,.45,0],[0,1.40,0],.06,.04,wood);
+ let active='',profiles={brush:{},comb:{}},lastKey='',basePitch=0,contactNow=false,dipNow=false,chargeNow=1,speedNow=0,pressureNow=.6,flickPulse=0,flickTarget=0,lastX=null,lastZ=null,lastTime=0;
+ let settings=normalizeHandControls(),surfaceNow=.258,currentColor='#174f71',trayScaleNow=1;
+ const dryInk=new THREE.Color('#66503c'),wetInk=new THREE.Color(),bristleBend=new THREE.Quaternion(),axisX=new THREE.Vector3(1,0,0),axisY=new THREE.Vector3(0,1,0),tmp=new THREE.Vector3(),pivot=new THREE.Vector3(),beadPose=new THREE.Object3D(),beadTip=new THREE.Vector3(),shadowPalm=new THREE.Vector3(),shadowTip=new THREE.Vector3();
+ function configure(brush={},combProfile={}){profiles={brush,comb:combProfile};lastKey='';}
+ function setControlSettings(next={}){settings=normalizeHandControls({...settings,...next});hand.setControls(settings);particles.setReduced(settings.reduceMotion);if(settings.reduceMotion)flickPulse=flickTarget=0;return {...settings};}
+ function update({tool,color,angle=0,tilt=28,contact=false,x,z,radius=.25,tipY,y,surfaceY,trayScale=1,loading=false,loadColor,loadLevel,charge=1,speed,pressure=.6,flick=0,handedness}){
+  if(handedness&&handedness!==settings.handedness)setControlSettings({handedness});
+  if(active!==tool){for(const [id,g] of Object.entries(groups))g.visible=id===tool;active=tool;flickPulse=flickTarget=0;}
+  chargeNow=clamp(Number.isFinite(loadLevel)?loadLevel:Number.isFinite(charge)?charge:1);dipNow=loading;contactNow=contact;pressureNow=clamp(Number.isFinite(pressure)?pressure:.6);
+  currentColor=loading?(loadColor??color):color;wetInk.set(currentColor);ink.color.copy(dryInk).lerp(wetInk,loading?1:.12+.88*chargeNow);bristleMat.color.copy(ink.color);bristleMat.roughness=.82-.22*chargeNow;beadMat.color.copy(wetInk);
+  let now=typeof performance!=='undefined'?performance.now():Date.now();
+  speedNow=Number.isFinite(speed)?clamp(speed):lastX===null?0:Math.min(1,Math.hypot(x-lastX,z-lastZ)/Math.max(1,now-lastTime)*120);
+  lastX=x;lastZ=z;lastTime=now;if(flick>0)triggerFlick(flick,{visual:false});
+  const key=[tool,radius,profiles.brush.shape,profiles.brush.size,profiles.comb.teeth,profiles.comb.spacing,profiles.comb.stagger,profiles.comb.tip].join('|');
+  if(key!==lastKey){lastKey=key;const bp=profiles.brush,cp=profiles.comb,width=bp.shape==='fan'?2.2:bp.shape==='point'?.48:1;
+   bristles.forEach((o,i)=>{o.visible=bp.shape!=='point'||i>=3&&i<=7;o.position.copy(o.userData.modelPos);o.quaternion.copy(o.userData.modelQuat);o.position.x=(i-5)*.022*width;o.scale.x=bp.size??1;o.userData.restPos=o.position.clone();o.userData.restQuat=o.quaternion.clone();o.userData.length=o.geometry.parameters.height;o.userData.flex.reset();});
+   const offsets=combOffsets({teeth:cp.teeth??7,spacing:cp.spacing??.39,stagger:cp.stagger??0},radius,0);teeth.forEach((o,i)=>{o.visible=i<offsets.length;if(o.visible){o.position.x=offsets[i].x;o.position.z=.14+offsets[i].y;o.scale.x=Math.max(.65,(cp.tip??.17)/.17);}});bar.scale.x=Math.max(.18,(offsets.at(-1).x-offsets[0].x)+.075);
+  }
+  const lift=tool==='spray'?(contact?.19:.31):tool==='drop'?(contact?.018:.10):(contact?.003:.09);
+  const requestedY=Number.isFinite(tipY)?tipY:Number.isFinite(y)?y:null;trayScaleNow=Math.max(.25,Number.isFinite(trayScale)?trayScale:1);surfaceNow=Number.isFinite(surfaceY)?surfaceY:requestedY!==null&&!loading?(tool==='spray'&&contact&&requestedY<.348?requestedY-.006:Math.max(.12,requestedY-lift)):.258;
+  root.position.set(x,requestedY??(.258+lift),z);yaw.rotation.y=-angle;basePitch=tool==='comb'?0:tilt*Math.PI/180;shaft.rotation.x=basePitch;
+  liquid.visible=chargeNow>.015||loading;liquid.scale.y=Math.max(.025,chargeNow);liquid.position.y=.16+.395*chargeNow;hand.setTarget({tool,contact,loading,speed:speedNow,charge:chargeNow,pressure:pressureNow});root.visible=true;updateShadow();
+ }
+ function triggerFlick(strength=1,opts={}){
+  const n=clamp(Number.isFinite(strength)?strength:1);if(!settings.reduceMotion){flickTarget=Math.max(flickTarget,n);hand.flick(n);}
+  if(opts.visual===false||settings.reduceMotion||!root.visible||dipNow||!['spray','drop'].includes(active))return 0;
+  root.updateMatrixWorld(true);
+  const sources=[];if(active==='spray')for(const b of bristles){if(!b.visible)continue;const pos=b.userData.flex.tip(new THREE.Vector3());b.localToWorld(pos);sources.push(pos);}
+  const source=sources.length?sources[Math.floor(sources.length/2)]:root.getWorldPosition(new THREE.Vector3());
+  const surfaceY=Number.isFinite(opts.surfaceY)?opts.surfaceY:surfaceNow;
+  return particles.spawn({source,sources,center:{x:root.position.x,z:root.position.z},surfaceY,strength:n,pressure:opts.pressure??pressureNow,charge:opts.charge??chargeNow,dropCount:opts.dropCount??(active==='drop'?1:Math.min(11,Math.max(3,profiles.brush.drops??7))),targets:opts.targets??[],color:opts.color??currentColor,tool:active});
+ }
+ function updateWetTips(){
+  if(active!=='spray'||chargeNow<.035&&!dipNow){wetTips.count=0;return;}
+  let count=0;for(let i=0;i<bristles.length;i++){const b=bristles[i];if(!b.visible||i%2&&chargeNow<.72&&!dipNow)continue;
+   b.userData.flex.tip(beadTip);beadTip.applyQuaternion(b.quaternion).add(b.position);beadPose.position.copy(beadTip);beadPose.quaternion.copy(b.quaternion);
+   const size=(dipNow?.024:.013+.009*chargeNow)*(1+.07*Math.sin(i*2.1)),elongation=1+.4*flickPulse;
+   beadPose.scale.set(size/Math.sqrt(elongation),size*elongation,size/Math.sqrt(elongation));beadPose.updateMatrix();wetTips.setMatrixAt(count++,beadPose.matrix);
+  }wetTips.count=count;wetTips.instanceMatrix.needsUpdate=true;
+ }
+ function updateShadow(){root.updateMatrixWorld(true);root.getWorldPosition(shadowTip);hand.root.getObjectByName('palm').getWorldPosition(shadowPalm);shadow.place({tipPosition:shadowTip,palmPosition:shadowPalm,surfaceY:surfaceNow,contact:contactNow,loading:dipNow,scale:trayScaleNow});}
+ let deformationElapsed=0;
+ function tick(dt=1/60){
+  dt=clamp(Number.isFinite(dt)?dt:1/60,.001,.08);particles.tick(dt);if(!root.visible){deformationElapsed=0;return;}deformationElapsed+=dt;const deform=deformationElapsed>=1/35,flexDt=Math.min(.08,deformationElapsed);if(deform)deformationElapsed=0;
+  const alpha=1-Math.exp(-dt*23);flickPulse+=(flickTarget-flickPulse)*alpha;flickTarget*=Math.exp(-dt*15);hand.tick(dt);
+  if(active==='spray'){
+   shaft.rotation.x=basePitch+flickPulse*.18;
+   for(const b of bristles){if(!b.userData.restQuat||!b.visible)continue;const amount=(flickPulse*.31+(dipNow?.10:contactNow?.025*pressureNow:0))*(.82+.18*Math.abs(b.position.x)*5);bristleBend.setFromAxisAngle(axisX,amount);b.quaternion.copy(b.userData.restQuat).premultiply(bristleBend);
+    pivot.copy(axisY).multiplyScalar(b.userData.length*.5).applyQuaternion(b.userData.restQuat).add(b.userData.restPos);tmp.copy(axisY).multiplyScalar(-b.userData.length*.5).applyQuaternion(b.quaternion);b.position.copy(pivot).add(tmp);
+    if(deform)b.userData.flex.tick(flexDt,{flick:flickPulse,pressure:pressureNow,speed:speedNow,contact:contactNow,loading:dipNow,reduced:settings.reduceMotion});
+   }updateWetTips();
+  }else{shaft.rotation.x=basePitch;wetTips.count=0;}
+  const squeeze=active==='drop'?(contactNow?.045+.085*pressureNow:0)+flickPulse*.09:0;bulb.scale.set(1-squeeze,1.65+squeeze*.35,1-squeeze);updateShadow();
+ }
+ return {root,hand:hand.root,effectRoot:particles.root,particles,configure,update,tick,flick:triggerFlick,setControlSettings,
+  setAppearance(theme){const schemes={osmanli:['#b7a68a','#705b42'],iran:['#405e75','#bd9b64'],cin:['#48584c','#ab8a56'],japon:['#465a67','#c1bbaa'],hint:['#a05f50','#cda861'],arabic:['#d6c4a6','#a97c36']};hand.setAppearance(schemes[theme]??schemes.osmanli);particles.clear();},
+  hide(){root.visible=false;shadow.hide();lastX=null;lastZ=null;},get effectsActive(){return particles.count>0;},get controlSettings(){return {...settings};}};
+}

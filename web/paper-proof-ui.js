@@ -1,0 +1,24 @@
+import {heatColor,paperFeedback} from './paper-visuals.js';
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
+export const PROOF_CSS=`
+.paper-proof{margin:8px 0 0;display:grid;gap:9px}.paper-proof-tabs{display:flex;gap:5px;flex-wrap:wrap}.paper-proof-tabs button,.paper-proof-accept{background:#293d3f;color:#eddcc0;border:1px solid #bb976d7a;border-radius:6px;padding:8px 11px;cursor:pointer;font-size:12px}.paper-proof-tabs button[aria-pressed=true]{background:#d8b578;color:#142126;font-weight:700}.paper-proof-canvas{display:block;width:100%;height:auto;min-height:110px;max-height:48dvh;background:#0d1d20;border:1px solid #a58b6659;border-radius:7px;object-fit:contain}.paper-proof-range{width:100%;accent-color:#d8b578}.paper-proof-values{display:flex;flex-wrap:wrap;gap:6px}.paper-proof-values span{border-radius:6px;background:#ffffff08;border:1px solid #ffffff18;padding:6px 8px;font-size:12px}.paper-proof-tips{list-style:none;margin:0;padding:0;display:grid;gap:5px}.paper-proof-tips li{padding:7px 9px;border:1px solid #ffffff16;border-radius:6px;font-size:11px;line-height:1.45;color:#e4d9c2}.paper-proof-accept{background:#dfbb7a;color:#162528;font-weight:700;justify-self:end}.paper-proof-info{font-size:11px;color:#c7bca7;margin:0}.paper-proof[hidden]{display:none}
+`;
+function raster(pixels,width,height,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),im=ctx.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const si=(Math.min(height-1,Math.floor((y+.5)*height/h))*width+Math.min(width-1,Math.floor((x+.5)*width/w)))*4,di=(y*w+x)*4;im.data.set(pixels.subarray(si,si+4),di);}ctx.putImageData(im,0,0);return c;}
+export function buildPaperProof({source,width,height,result,onAccept}){
+ const ui=el('section','paper-proof');const w=Math.min(780,width),h=Math.max(1,Math.round(w*height/width)),before=raster(source,width,height,w,h),after=raster(result.pixels,width,height,w,h);
+ const canvas=el('canvas','paper-proof-canvas');canvas.width=w;canvas.height=h;canvas.setAttribute('aria-label','Tekne ile kâğıt baskısı karşılaştırması');const ctx=canvas.getContext('2d');
+ const modes=[['compare','Önce / sonra'],['proof','Baskı provası'],['heat','Kusur haritası']];let mode='compare';
+ const tabs=el('div','paper-proof-tabs');const slider=el('input','paper-proof-range');slider.type='range';slider.min=0;slider.max=100;slider.value=50;slider.setAttribute('aria-label','Önce ve sonra ayırıcı');
+ const info=el('p','paper-proof-info'),heatmap=document.createElement('canvas');heatmap.width=result.proof.width;heatmap.height=result.proof.height;const hx=heatmap.getContext('2d'),im=hx.createImageData(heatmap.width,heatmap.height);for(let i=0;i<result.proof.heat.length;i++){const d=result.proof.heat[i];if(d)im.data.set(heatColor(d),i*4);}hx.putImageData(im,0,0);
+ const values=el('div','paper-proof-values');for(const text of ['Kalite '+result.quality+'/100','Kusurdan etkilenen '+result.proof.affectedPercent.toFixed(2)+'%','En büyük renk farkı '+result.proof.peakDelta+'/255'])values.append(el('span','',text));
+ const tips=el('ul','paper-proof-tips');for(const tip of paperFeedback(result.stats,result.defects)){const li=el('li');li.append(el('strong','',tip.label+(tip.severity?' · '+tip.severity+'%':'')+' — '),document.createTextNode(tip.text));tips.append(li);}
+ const accept=el('button','paper-proof-accept','Baskıyı kabul et');accept.type='button';accept.addEventListener('click',()=>onAccept?.());
+ function draw(){ctx.clearRect(0,0,w,h);ctx.drawImage(after,0,0);
+  if(mode==='compare'){const split=Math.round(w*Number(slider.value)/100);if(split>0)ctx.drawImage(before,0,0,split,h,0,0,split,h);ctx.fillStyle='#f5deb0';ctx.fillRect(Math.max(0,split-1),0,2,h);ctx.font='bold 12px system-ui';ctx.fillText('TEKNE',9,17);ctx.textAlign='right';ctx.fillText('KÂĞIT',w-9,17);ctx.textAlign='left';info.textContent='Ayırıcıyı sürükle: solda aktarım öncesi gerçek tekne pikselleri, sağda sonuç.';}
+  else if(mode==='heat'){ctx.fillStyle='#10272b99';ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.drawImage(heatmap,0,0,w,h);info.textContent=result.proof.affectedPixels?'Yeşilden turuncu-kırmızıya: ideal malzeme baskısına kıyasla gerçek kusur farkı.':'Baskıda ölçülebilir kusur izi yok. Kâğıdın doğal renk ve lif farkı hariç.';}
+  else info.textContent='Kusurlar ve seçili kâğıdın tonu, lifleri ve boya tutma değeri gerçek basılmış piksel sonucunda.';slider.hidden=mode!=='compare';
+  for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ }
+ for(const [key,label] of modes){const b=el('button','',label);b.type='button';b.dataset.mode=key;b.addEventListener('click',()=>{mode=key;draw();});tabs.append(b);}
+ slider.addEventListener('input',draw);ui.append(tabs,canvas,slider,info,values,tips,accept);draw();return ui;
+}

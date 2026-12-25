@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {PresentationQuality,normalizeDisplayMode} from './presentation-quality.js';
+test('automatic render scale lowers only on persistent slow frames and recovers with hysteresis',()=>{const p=new PresentationQuality();for(let i=0;i<6;i++)assert(!p.update(.04,true,i*40));assert.equal(p.scale,1);assert(p.update(.04,true,240));assert.equal(p.scale,.86);for(let i=0;i<100;i++)p.update(.016,true,1000+i*16);assert.equal(p.scale,1);});
+test('presentation presets are explicit and display profile never changes simulation dimensions',()=>{const p=new PresentationQuality('performance');assert.equal(p.scale,.72);assert.equal(p.environmentQuality,'low');for(let i=0;i<100;i++)p.update(.1,true,i*100);assert.equal(p.scale,.72);p.setMode('high');assert.equal(p.scale,1);assert.equal(p.environmentQuality,'high');assert.equal(normalizeDisplayMode('invalid'),'auto');});
+
+import {createTopCamera,fitTopCamera} from './drawing-view.js';
+import * as THREE from 'three';
+test('wide top room view fits architecture sides while preserving exact top-down direction',()=>{const c=createTopCamera(16/9);const close=c.right-c.left;fitTopCamera(c,16/9,{room:true});assert(c.right-c.left>close);const d=c.getWorldDirection(new THREE.Vector3());assert(Math.abs(d.y+1)<1e-8);for(const x of [-12,12]){const p=new THREE.Vector3(x,0,-7).project(c);assert(Math.abs(p.x)<1&&Math.abs(p.y)<1);}});

@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 2,
+  "updated": "2026-12-25",
+  "status": "research-and-design",
+  "sources": {
+    "unesco": {
+      "title": "UNESCO – Ebru",
+      "url": "https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644",
+      "type": "institution"
+    },
+    "ktb": {
+      "title": "Kültür ve Turizm Bakanlığı – Traditional Turkish Arts",
+      "url": "https://teda.ktb.gov.tr/Eklenti/6593%2Ctraditionalturkishartspdf.pdf?0=#page=178",
+      "type": "institution"
+    },
+    "basar": {
+      "title": "Kültür ve Turizm Bakanlığı – Fuat Başar",
+      "url": "https://yakegm.ktb.gov.tr/TR-12946/fuat-basar-ebru-sanatcisi.html",
+      "type": "institution"
+    },
+    "carnation": {
+      "title": "Sevim Sürücü – Karanfil ebrusu",
+      "url": "https://www.youtube.com/watch?v=_06t4Smlk48",
+      "type": "artist demonstration"
+    },
+    "met": {
+      "title": "Met – The Art of Marbled Paper",
+      "url": "https://www.metmuseum.org/ru/perspectives/marbled-paper",
+      "type": "museum"
+    },
+    "iranFolio": {
+      "title": "Met – Folio Decorated with Marbling",
+      "url": "https://www.metmuseum.org/art/collection/search/827568",
+      "type": "museum"
+    },
+    "iranModern": {
+      "title": "World Calligraphy Museum – Arash Shirinbab / Behzad Ghorbani",
+      "url": "https://www.calligraphy-museum.com/en/participants/us/arash_shirinbad",
+      "type": "museum"
+    },
+    "nit": {
+      "title": "Netherlands Institute in Turkey – Abrī araştırması",
+      "url": "https://www.nit-istanbul.org/projects/the-art-of-abri-paper-marbling-in-the-early-modern-islamic-world",
+      "type": "research"
+    },
+    "metElephant": {
+      "title": "Met – Marbled Elephant (1630–50)",
+      "url": "https://www.metmuseum.org/art/collection/search/825641",
+      "type": "museum"
+    },
+    "metDeccan": {
+      "title": "Met – Sultans of Deccan India, The Art of Abri",
+      "url": "https://resources.metmuseum.org/resources/metpublications/pdf/Sultans_of_Deccan_India_1500_1700.pdf#page=174",
+      "type": "museum"
+    },
+    "hk": {
+      "title": "Hong Kong Museum of Art – Ink Explorations, Wesley Tongson",
+      "url": "https://hk.art.museum/artportal/artist/donations/WT13_Catalogue_Ink-Explorations-2014.pdf#page=8",
+      "type": "museum"
+    },
+    "mfa": {
+      "title": "MFA Boston – Chinese Brush Painting",
+      "url": "https://www.mfa.org/programs/community-programs/art-making-at-home/chinese-brush-painting",
+      "type": "museum"
+    },
+    "pin": {
+      "title": "Pinterest – Chinese water art (görsel esin, teknik kanıt değil)",
+      "url": "https://tr.pinterest.com/ideas/chinese-water-art/933582937028/",
+      "type": "visual inspiration"
+    },
+    "jaanus": {
+      "title": "Columbia University JAANUS – Suminagashi",
+      "url": "https://projects.mcah.columbia.edu/jaanus/node/934",
+      "type": "academic"
+    },
+    "jpaper": {
+      "title": "Japanese Paper Place – Suminagashi / Tadao Fukuda",
+      "url": "https://www.japanesepaperplace.com/news/suminagashi-art-formed-in-simplicity/",
+      "type": "craft supplier"
+    },
+    "jvideo": {
+      "title": "Linh My Truong – Suminagashi demonstrasyonu",
+      "url": "https://www.youtube.com/watch?v=qwaLFLbqJQg",
+      "type": "artist demonstration"
+    },
+    "fluid": {
+      "title": "Sun, Bush, Spagnolie & Rycroft – Hydrodynamics of marbling art (2024)",
+      "url": "https://thales.mit.edu/bush/wp-content/uploads/2024/12/Sun-GFM2024.pdf",
+      "type": "research"
+    },
+    "rumi": {
+      "title": "Garip Ay – Rumi Stories & Marbling Art (7:21; seçili kareler)",
+      "url": "https://www.youtube.com/watch?v=IeWE-pPbUFM",
+      "type": "artist demonstration"
+    },
+    "arabicCalligraphy": {
+      "title": "Met – Arabic Calligraphy as an Art Form",
+      "url": "https://www.metmuseum.org/es/learn/educators/curriculum-resources/art-of-the-islamic-world/unit-two/arabic-calligraphy-as-an-art-form",
+      "type": "museum"
+    },
+    "arabicGeometry": {
+      "title": "Met – Geometric Patterns in Islamic Art",
+      "url": "https://www.metmuseum.org/de/essays/geometric-patterns-in-islamic-art",
+      "type": "museum"
+    },
+    "arabicTools": {
+      "title": "Met – Calligraphers and Their Tools",
+      "url": "https://www.metmuseum.org/ru/learn/educators/curriculum-resources/art-of-the-islamic-world/unit-two/calligraphers-and-their-tools",
+      "type": "museum"
+    },
+    "arabicArtist": {
+      "title": "Met – Abdullah ibn al-Fadl, 1224 Arabic manuscript",
+      "url": "https://www.metmuseum.org/es/learn/educators/curriculum-resources/art-of-the-islamic-world/unit-four",
+      "type": "museum"
+    }
+  },
+  "profiles": {
+    "osmanli": {
+      "title": "Osmanlı / Türk ebrusu",
+      "tradition": "Kıvamlı banyo üzerinde pigment serpme ve bizle şekillendirme; cilt, hat ve çiçek ebrusu.",
+      "bath": "Kitre benzeri yoğun su; pigmenti yüzeyde tutan öd; durgun ve temiz yüzey.",
+      "materials": [
+        "Kitre / kıvam verici",
+        "Öd ve doğal mineral pigmentler",
+        "Gül dalı, at kılı",
+        "Emici ebru kâğıdı",
+        "Sığ dikdörtgen tekne"
+      ],
+      "tools": [
+        [
+          "Gül dalı–at kılı fırça",
+          "Diğer ele hafif vuruşla serpme; yük, açı, yükseklik ve bilek hızı damla dağılımını değiştirir."
+        ],
+        [
+          "İnce biz",
+          "Dik temas; merkezden dışa ve kenardan içe çekişle taç/yaprak ucu."
+        ],
+        [
+          "Geniş tarak",
+          "Diş aralığı ve tüm tekne boyunca sabit hızla gelgit/tarama."
+        ]
+      ],
+      "artists": [
+        [
+          "Necmeddin Okyay",
+          "Çiçekli ebru geleneği; özgün lale/çiçek eğitim referansı",
+          "ktb"
+        ],
+        [
+          "Mustafa Düzgünman",
+          "Papatyalı ebru ve usta-çırak geleneği",
+          "ktb"
+        ],
+        [
+          "Fuat Başar",
+          "Ebru ve hat ustası, Düzgünman öğrencisi",
+          "basar"
+        ],
+        [
+          "Sevim Sürücü",
+          "Karanfil demonstrasyonu: halkalar, ince biz, tırtıklama",
+          "carnation"
+        ]
+      ],
+      "styles": [
+        "Battal",
+        "Gelgit",
+        "Taraklı",
+        "Hatip",
+        "Lale",
+        "Karanfil",
+        "Papatya"
+      ],
+      "steps": [
+        "Kıvamlı banyoyu hazırlayıp durult; yüzeyi temizle.",
+        "Pigment ve ödü ayrı ayarla, deneme damlasını gözle.",
+        "Fırçayı boya kabına yükle; karşı ele vurarak zemin serp.",
+        "Küçük renk halkaları bırak, bizle çek veya tara.",
+        "Kâğıdı kavisle iki elle yatır, kaldır, süzdür ve kurut."
+      ],
+      "environment": "İstanbul/İznik esintili ahşap çalışma masası, çini vurguları, pigment rafı, kâğıt kurutma ve cilt tezgâhı.",
+      "challenge": "Karanfil ustası: halkaları bozmadan 8 ince yaprak ve kontrollü tırtık; lekesiz baskı.",
+      "planned": [
+        "Gerçek fırça vurma ve damla uçuşu",
+        "Çeşitli biz çapları, tam genişlik tarak",
+        "Fiziksel çiçek biçimlendirme, hazır damga yok"
+      ],
+      "sources": [
+        "unesco",
+        "ktb",
+        "basar",
+        "carnation",
+        "fluid"
+      ]
+    },
+    "iran": {
+      "title": "İran / Abrī – Abr-o-bād",
+      "tradition": "Fars kitap sanatında bulutsu, damarlı kâğıt; şiir ve nesta‘lik hat çevresinde marbled bordürler.",
+      "bath": "Kıvamlı banyo referansı; tarihsel tarifler farklıdır, tek evrensel reçete yok.",
+      "materials": [
+        "Bulutsu renkler için öğütülmüş pigment",
+        "Kıvam verici ve yüzey yayılma ajanı (oyun profili)",
+        "Emici el yapımı kâğıt",
+        "Altın serpiştirme ve bordür kâğıdı"
+      ],
+      "tools": [
+        [
+          "İnce serpme fırçası",
+          "Yumuşak ve seyrek tabaka, güçlü renk kontrastını önle."
+        ],
+        [
+          "Biz ve fırça",
+          "İnce, uzun damarlar ile bulutlu geçiş; düşük hız ve kontrollü çekiş."
+        ],
+        [
+          "Bordür kesici / cetvel",
+          "Baskı sonrası kağıt şeritlerini kesip sayfa çerçevesini oluştur."
+        ]
+      ],
+      "artists": [
+        [
+          "Safevi atölyelerinin anonim ustaları",
+          "Mantiq al-Tayr albümündeki desenli kenarlar; kesin tekil sanatçı atfı yok",
+          "met"
+        ],
+        [
+          "Behzad Ghorbani",
+          "Modern Abrobaad kâğıdı, Arash Shirinbab hat çalışmasında belgelenmiş",
+          "iranModern"
+        ],
+        [
+          "Sultan Ali Mashhadi",
+          "Hat sanatçısı; marbler olarak değil, kitap kompozisyonu referansı",
+          "nit"
+        ]
+      ],
+      "styles": [
+        "Bulutsu abrī",
+        "İnce taş damarları",
+        "Dalga bordürü",
+        "Altınla parlatılmış albüm kenarı"
+      ],
+      "steps": [
+        "Banyoyu ve pigment renk yoğunluğunu dengele.",
+        "Yumuşak zemin serp; farklı tonlarla bulutlar oluştur.",
+        "İnce araçla damarları çek; yazıya ayrılacak boşluğu koru.",
+        "Kâğıda aktar; uzun şeritler keserek şiir veya hat albümü çevresine yerleştir.",
+        "İsteğe bağlı kuru altın bezeme; baskı fiziğinden ayrı aşama."
+      ],
+      "environment": "Safevi İsfahan kitap atölyesi esintisi: geometrik ahşap, firuze/lapis, kitap ve hat istasyonu, altın bezeme rafı.",
+      "challenge": "Bulutlu şiir sayfası: dört uyumlu bordür ve okunaklı merkez boşluğu.",
+      "planned": [
+        "Düşük kontrastlı katmanlar ve damar kontrolü",
+        "Bordür kompozisyonu ve maskeleme",
+        "Altın bezeme baskı sonrası"
+      ],
+      "sources": [
+        "met",
+        "iranFolio",
+        "iranModern",
+        "nit",
+        "fluid"
+      ]
+    },
+    "cin": {
+      "title": "Çin / Su-mürekkep deneyleri",
+      "tradition": "Shanshui (dağ-su) estetiği, pomo mürekkep sıçratma ve belgelenmiş su yüzeyinden baskıyla dokulama. Bunların tümü tarihsel ebru değildir.",
+      "bath": "Daha akışkan su/mürekkep deneyi; kâğıt üstü mürekkep yıkama ayrı işlem. Oyun parametreleri kalibre edilmelidir.",
+      "materials": [
+        "Mürekkep çubuğu ve mürekkep taşı",
+        "Su ile farklı mürekkep yoğunlukları",
+        "Mineral mavi-yeşil renkler",
+        "Emici Xuan benzeri kâğıt veya ipek (oyun malzemesi)",
+        "Seramik palet"
+      ],
+      "tools": [
+        [
+          "Yumuşak Çin fırçası",
+          "Yük/eğim ve basınçla geniş-yumuşak ile keskin ince çizgi; kâğıt aşamasında uygulanır."
+        ],
+        [
+          "Damlalık veya serpme kabı",
+          "Suya farklı yoğunlukta mürekkep adaları, kenarda dağılım."
+        ],
+        [
+          "Hava yönlendirme / biz",
+          "Nazikçe nefes/yelpaze veya yüzey aracıyla vadiler, dalga ve kaya dokusu oluştur."
+        ]
+      ],
+      "artists": [
+        [
+          "Wesley Tongson",
+          "Marbling ile kaya/dağ dokuları; Slope, Water Rhyme ve Bamboo 2",
+          "hk"
+        ],
+        [
+          "Liu Guosong",
+          "Modern mürekkep ve su baskısı teknikleri; Tongson için referans",
+          "hk"
+        ],
+        [
+          "Zhang Daqian",
+          "Pomo ve mineral renklerin sulandırılmış mürekkeple birleşmesi; su üstünde ebru ustası olarak sunulmaz",
+          "hk"
+        ]
+      ],
+      "styles": [
+        "Sisli shanshui",
+        "Pomo mürekkep dağılımı",
+        "Kaya dokusu",
+        "Dalga / nehir",
+        "Mavi-yeşil şelale",
+        "Boşluk ve beyaz alan"
+      ],
+      "steps": [
+        "Mürekkep taşında farklı yoğunlukta mürekkep hazırla.",
+        "Su üzerine seyrek mürekkep/renk bırak.",
+        "Hava ve ince yüzey aracıyla yön ver, boşlukları koru.",
+        "Emici sayfaya su dokusunu aktar.",
+        "Kâğıt üzerinde ayrı fırça evresinde bambu/dağ ayrıntısı veya kaligrafi ekle."
+      ],
+      "environment": "Mürekkep taşı, bambu fırça rafı, sade doğal ahşap, kâğıt rulolar, seramik kap; Pinterest’teki sisli dağlar, dalgalar, şelaleler ve mavi-yeşil palet görsel esin.",
+      "challenge": "Sisli vadiler: su baskısıyla kaya dokusu; beyaz boşluk ve kontrollü yoğunlukla dağ kompozisyonu.",
+      "planned": [
+        "Yoğunluk gradyanı ve mürekkep yayılımı",
+        "Hava yönü kontrolü",
+        "Ayrı kâğıt üstü fırça simülasyonu"
+      ],
+      "sources": [
+        "hk",
+        "mfa",
+        "pin",
+        "fluid"
+      ]
+    },
+    "japon": {
+      "title": "Japonya / Suminagashi",
+      "tradition": "Sade su yüzeyine mürekkep taşıma; renkli ve boş halkalar, hafif hava hareketi, washi baskısı.",
+      "bath": "Kıvamlandırılmamış sığ su; mürekkep ve dispersan yüzey gerilimini farklı etkiler.",
+      "materials": [
+        "Sumi mürekkebi",
+        "Temiz su",
+        "Ayrı dispersan çözeltisi",
+        "İki kaligrafi fırçası",
+        "Washi; indigo/kızıl tonlar isteğe bağlı"
+      ],
+      "tools": [
+        [
+          "İki sumi fırçası",
+          "İki el, uçları dik; mürekkep ve boş halka arasında dönüşümlü nazik temas."
+        ],
+        [
+          "Yelpaze / yönlü hava",
+          "Düşük kuvvetle halkaları dalgalandır, nefes yönü ve mesafe önemli."
+        ],
+        [
+          "T-iğne",
+          "Çok ince temasta lokal sarmal; yüzeyi yırtmadan kaldır."
+        ]
+      ],
+      "artists": [
+        [
+          "Tadao Fukuda",
+          "Fukui suminagashi kâğıdı, ticari zanaat kaynağında belgelenmiş",
+          "jpaper"
+        ],
+        [
+          "Linh My Truong",
+          "Çağdaş öğretici: su temizliği, iki fırça, nefes ve aktarım",
+          "jvideo"
+        ]
+      ],
+      "styles": [
+        "Eş merkezli halkalar",
+        "Akışkan topoğrafya",
+        "Rüzgârla dalgalı çizgiler",
+        "Sumi ve boş alan"
+      ],
+      "steps": [
+        "Sığ berrak suyu dinlendir, kâğıt şeridiyle yüzeyi temizle.",
+        "İki fırçayı ayrı çözeltilere yükle.",
+        "Aynı noktada dönüşümlü dik temasla ince halkalar oluştur.",
+        "Yelpaze veya nefesle akışa yön ver, uzunca sürükleme yapma.",
+        "Washi’yi kavisle suya indir, kaldır ve kurut."
+      ],
+      "environment": "Washi ve sumi istasyonu, sedir ahşabı, sade raflar, şoji ışığına benzer yumuşak aydınlatma.",
+      "challenge": "Çift fırça ustası: kesintisiz ince mürekkep/boş halka dizisi, hafif hava ve temiz washi baskısı.",
+      "planned": [
+        "Bağımsız iki uçlu giriş ve el tutuşu",
+        "Şeffaf dispersan halkaları gerçek itme ile oluşturma",
+        "Düşük viskozite ve hassas hava kuvveti"
+      ],
+      "sources": [
+        "jaanus",
+        "jpaper",
+        "jvideo",
+        "fluid"
+      ]
+    },
+    "hint": {
+      "title": "Hindistan / Deccan Abrī",
+      "tradition": "Deccan kitap ve minyatür sanatında marbled desenlerin seçilmiş figür ve zemin alanlarında kullanılması.",
+      "bath": "Pigmentler sıvı banyo üzerinde şekillenir; ortak Abrī geleneği. Tarihsel tek kesin reçete iddiası yok.",
+      "materials": [
+        "Öğütülmüş mineral ve organik renkler (is karası, indigo, lake boya)",
+        "Kıvamlı sıvı ve yayılma ajanı (oyun seçeneği)",
+        "El yapımı kâğıt",
+        "Maske şablonları",
+        "İnce mürekkep, altın/gümüş son bezeme"
+      ],
+      "tools": [
+        [
+          "Serpme fırçası / ince biz",
+          "Pigment katmanları ve organik mermer damarları."
+        ],
+        [
+          "Pozitif/negatif maske",
+          "Baskıda seçili figür veya arka planı koru; maskeyi doğru sırada çıkar."
+        ],
+        [
+          "Nim-qalam esintili ince fırça",
+          "Kâğıt üstünde çizgi ve gölge ile marbled alanın ayrıntısını elle tamamla."
+        ]
+      ],
+      "artists": [
+        [
+          "Muhammad Tahir (atfedilen)",
+          "Deccan kökenli Abrī bordürleri İran albümünde belgelenmiş; kesin kimlik olarak sunulmaz",
+          "nit"
+        ],
+        [
+          "Anonim Deccan atölyesi",
+          "Marbled Elephant, 1630–50; maskelenmiş gövde ve ince mürekkep gölgeleri",
+          "metElephant"
+        ]
+      ],
+      "styles": [
+        "Deccan marbled minyatür",
+        "Figür içi taş damarı",
+        "Negatif maskeli zemin",
+        "Altın/gümüş bezemeli albüm"
+      ],
+      "steps": [
+        "Renk katmanları ve mermer damarlı deseni su üzerinde oluştur.",
+        "Pozitif veya negatif kâğıt maskesini yerleştir.",
+        "Deseni kağıdın açık alanına aktar; gerektiğinde yeni renk katmanı ile tekrarla.",
+        "Maskeyi çıkar; ince fırçayla figürün gölgesini ve konturunu tamamla.",
+        "Kuru altın/gümüş bezeme ve albüm kompozisyonu."
+      ],
+      "environment": "Deccan/Mughal kitap atölyelerinden esinlenen ahşap, renk kapları, el yapımı kâğıt, maske kesim, minyatür ve yaldız istasyonu.",
+      "challenge": "Deccan fil minyatürü: desen sadece seçili gövde alanında, temiz maske kenarları, ince el çizgisi.",
+      "planned": [
+        "Pozitif/negatif maske ve çoklu baskı",
+        "Kâğıt üstü ince kalem gölgeleme",
+        "Ayrı metalik bezeme ve tematik sipariş"
+      ],
+      "sources": [
+        "metElephant",
+        "metDeccan",
+        "met",
+        "nit",
+        "fluid"
+      ]
+    },
+    "arabic": {
+      "title": "Arap / Arabesk ve anlatı ebrusu",
+      "tradition": "Çağdaş Garip Ay Mesnevi anlatı ebrusundan ve Arap hat/geometrik bezeme dilinden esinlenen özgün oyun sentezi; tarihsel bağımsız Arap ebru geleneği iddiası yok. Mevlânâ ve Garip Ay farklı kültürel bağlamlardadır.",
+      "bath": "Koyu pigment/siyah zemin, yoğun renkli katmanlar; kontrol edilebilir kıvamlı banyo oyun profili. Koyu yüzey renk kontrastı sağlar, gerçek reçete değildir.",
+      "materials": [
+        "Koyu zemin pigmenti / siyah baz",
+        "Safran, altın tonlu pigment, lapis, mor, krem",
+        "Damlalık ve boya kapları",
+        "Emici kâğıt",
+        "Kâğıt üstü hat için kamış kalem, mürekkep ve kâğıt (ileri aşama)"
+      ],
+      "tools": [
+        [
+          "İnce biz / kalem benzeri araç",
+          "Koyu üzerinde açık pigmenti yerinden iterek kontur, kıvrım ve küçük ayrıntı."
+        ],
+        [
+          "Geniş tarak",
+          "Dairesel veya doğrusal kontrollü çekiş; gerçek dönerek tarama ileri mekanik."
+        ],
+        [
+          "Serpme fırçası / damlalık",
+          "Koyu zemin üstünde katmanlı renk adaları, küçük damla ve negatif boşluk."
+        ],
+        [
+          "Kamış hat kalemi",
+          "Kâğıt üzerinde ayrı uygulama; Arap harflerinin yönü, açılı ucu ve oranları; su üstünde otomatik sahte yazı yok."
+        ]
+      ],
+      "artists": [
+        [
+          "Garip Ay",
+          "Çağdaş su üstünde anlatı, Rumi Stories videosu (Arap ebru sanatçısı olarak sunulmaz)",
+          "rumi"
+        ],
+        [
+          "Abdullah ibn al-Fadl",
+          "1224 tarihli Arapça el yazması – hat/kitap sanatı referansı, marbler değil",
+          "arabicArtist"
+        ]
+      ],
+      "styles": [
+        "Koyu zeminde negatif alan",
+        "Altın-mor/lapis kontrastı",
+        "Dairesel tarama ve soyut arabesk",
+        "Geometrik rozet",
+        "Su üstünde özgün anlatı"
+      ],
+      "steps": [
+        "Koyu baz yüzeyi ve pigmentleri hazırla; simülasyon parametrelerini dene.",
+        "Yüksek kontrastlı küçük renk kümelerini elle bırak.",
+        "Bizle sınırları iterek özgün siluet veya soyut motif oluştur.",
+        "Tarak ve kontrollü helezonla ritim kazan; boş alanı koru.",
+        "Baskıyı kâğıda al; istenirse ileri aşamada gerçek kalem ucu tekniğiyle özgün bezeme."
+      ],
+      "environment": "Koyu ahşap, geometrik arabesk Runner, pirinç, lapis mor ve sıcak altın tonları, kalem/mürekkep rafı. Tarihsel tek ülke kopyası değil.",
+      "challenge": "Koyu su hikâyesi: karanlık zemin üzerinde iki kontrastlı pigmentle kendi özgün kıvrımlı rozetini üret; temiz aktar.",
+      "planned": [
+        "Koyu baz üzerinde gerçek negatif alan ve kontrollü kontur çekişi",
+        "Dönüş açısıyla gerçek tam genişlik tarak",
+        "Ayrı kâğıt üstü kamış kalem ve el kontrolü; özgün söz ve geometrik motif",
+        "Zaman tabanlı anlatı ve sahne dönüşümü, hazır Garip Ay eser kopyası değil"
+      ],
+      "sources": [
+        "rumi",
+        "arabicCalligraphy",
+        "arabicGeometry",
+        "arabicTools",
+        "arabicArtist",
+        "fluid"
+      ]
+    }
+  }
+}

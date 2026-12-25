@@ -1,0 +1,19 @@
+// Horizontal motion uses grid cells per second. These are bounded artistic surface-model parameters, not lab measurements.
+export const PHYSICS_DEFAULT=Object.freeze({fluidity:.5,eddy:.5,tension:.5,wave:.5});
+export const PHYSICS_PRESETS=Object.freeze({traditional:{fluidity:.23,eddy:.23,tension:.75,wave:.30,mix:.12},balanced:{...PHYSICS_DEFAULT,mix:.30},free:{fluidity:.86,eddy:.82,tension:.30,wave:.72,mix:.80}});
+export function normalizePhysics(value={}){return Object.fromEntries(Object.entries(PHYSICS_DEFAULT).map(([k,d])=>[k,typeof value?.[k]==='number'&&Number.isFinite(value[k])?Math.max(0,Math.min(1,value[k])):d]));}
+export function filmTraits(value){const f=normalizePhysics(value);return {spread:1.30-.60*f.tension,growthTime:.75+.50*f.tension,waveGain:.20+1.60*f.wave,waveStiffness:.8+.4*f.wave,waveDamping:1.2-.4*f.wave,swirlGain:.5+f.eddy};}
+export function surfaceMotion({kitre,od},mix=0,physics=PHYSICS_DEFAULT){
+ const m=Math.max(0,Math.min(1,mix)),k=kitre,f=normalizePhysics(physics),inertia=.58+.84*f.fluidity;
+ return {damping:(.78+1.85*k)*(1-.58*m)*(1-.12*f.fluidity-.10*m)/inertia,visc:(.018+.105*k)*(1-.42*m)*(1.3-.6*f.fluidity),
+ mobility:(1.12+.72*od-.36*k+.38*m)*(.65+.70*f.fluidity)*(1+.38*f.fluidity+.23*m),vorticity:(5+9*(1-k)+9*m)*(.35+1.3*f.eddy),
+ settle:Math.min(9.7,(3.8+4.2*m+.85*od-1.3*k)*(.73+.54*f.fluidity)*(1+.23*f.fluidity+.15*m)),impulse:(1.08+.32*m)*(.78+.44*f.fluidity)};
+}
+export function growthRadius(radius,t){const u=Math.max(0,Math.min(1,t));return radius*(.18+.82*(1-Math.pow(1-u,2.4)));}
+export function displacedDistance(distance,radius,previous=0){
+ const area=Math.max(0,radius*radius-previous*previous);
+ if(distance<=radius)return previous>0?distance*previous/Math.max(radius,1e-6):0;
+ const t=Math.max(0,Math.min(1,(distance-radius)/Math.max(radius*4,1e-6)));
+ const weight=1-t*t*(3-2*t);
+ return Math.sqrt(Math.max(0,distance*distance-area*weight));
+}
