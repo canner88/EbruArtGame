@@ -1,0 +1,63 @@
+// G2a: controlled thin-film radial area-preserving inverse transport.
+// State: premultiplied pigment RGB and coverage/mass proxy (A).
+// This experiment only uses centered drops away from boundaries. No chemistry or bulk water solver.
+#include "/Engine/Public/Platform.ush"
+int2 GridSize;
+float2 Center;
+float Radius;
+float OldRadius;
+float Sharpness;
+float4 NewPigment;
+StructuredBuffer<float4> InputFilm;
+RWStructuredBuffer<float4> OutputFilm;
+
+float4 FetchFilm(int2 q)
+{
+    q=clamp(q,int2(0,0),GridSize-1);
+    return InputFilm[q.y*GridSize.x+q.x];
+}
+float4 Cubic(float4 a,float4 b,float4 c,float4 d,float t)
+{
+    return 0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+}
+float4 SampleBounds(float2 p)
+{
+    int2 lo=int2(floor(p)); float2 f=frac(p);
+    float4 A=FetchFilm(lo),B=FetchFilm(lo+int2(1,0));
+    float4 C=FetchFilm(lo+int2(0,1)),D=FetchFilm(lo+int2(1,1));
+    float4 base=lerp(lerp(A,B,f.x),lerp(C,D,f.x),f.y);
+    if(Sharpness<=0.0) return base;
+    float4 rows[4];
+    [unroll] for(int i=0;i<4;++i)
+    {
+        int2 q=lo+int2(0,i-1);
+        rows[i]=Cubic(FetchFilm(q-int2(1,0)),FetchFilm(q),FetchFilm(q+int2(1,0)),FetchFilm(q+int2(2,0)),f.x);
+    }
+    float4 delta=(Cubic(rows[0],rows[1],rows[2],rows[3],f.y)-base)*Sharpness;
+    float4 hi=min(max(max(A,B),max(C,D)),1.0), low=max(min(min(A,B),min(C,D)),0.0);
+    float limiter=1.0;
+    // Shared limiter avoids overshoot/ringing and preserves premultiplied relationships.
+    [unroll] for(int j=0;j<4;++j)
+    {
+        if(delta[j]>1e-12) limiter=min(limiter,saturate((hi[j]-base[j])/delta[j]));
+        else if(delta[j]<-1e-12) limiter=min(limiter,saturate((low[j]-base[j])/delta[j]));
+    }
+    return base+limiter*delta;
+}
+
+[numthreads(8,8,1)]
+void MainCS(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= uint2(GridSize))) return;
+    float2 p = float2(id.xy);
+    float2 delta = p - Center;
+    float distance = length(delta);
+    // The inverse map transports the existing disk and its antialiased edge.
+    // Only the newly opened central area needs fresh pigment.
+    float addedR2 = max(Radius*Radius - OldRadius*OldRadius, 0.0);
+    float r0 = sqrt(max(distance*distance - addedR2, 0.0));
+    float2 oldPos = Center + delta * (r0 / max(distance, 1e-5));
+    float4 previous = SampleBounds(oldPos);
+    float mask = addedR2 > 0.0 ? saturate(sqrt(addedR2) + 0.5 - distance) : 0.0;
+    OutputFilm[id.y * GridSize.x + id.x] = lerp(previous, NewPigment, mask);
+}

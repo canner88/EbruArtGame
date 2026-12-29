@@ -44,6 +44,6 @@ export class ToolControl{
  get pose(){return {angle:this.radians,tilt:this.tilt,pressure:this.pressure,speed:this.speed,handedness:this.settings.handedness};}
 }
 export function rotateOffset(x,y,angle){const c=Math.cos(angle),s=Math.sin(angle);return {x:x*c-y*s,y:x*s+y*c};}
-export function combOffsets(profile,radius,angle){return Array.from({length:profile.teeth},(_,i)=>rotateOffset((i-(profile.teeth-1)/2)*radius*profile.spacing,(i%2?1:-1)*radius*(profile.stagger??0),angle));}
+export function combOffsets(profile,radius,angle){return Array.from({length:profile.teeth},(_,i)=>{const t=profile.teeth>1?i/(profile.teeth-1)*2-1:0;return rotateOffset((i-(profile.teeth-1)/2)*radius*profile.spacing,((i%2?1:-1)*(profile.stagger??0)+(profile.curve??0)*t*t+(profile.wave??0)*Math.sin(i*Math.PI/2))*radius,angle);});}
 export function brushOffset(angle,distance,shape,heading){return rotateOffset(Math.cos(angle)*distance,Math.sin(angle)*distance*(shape==='fan'?.27:shape==='point'?.7:1),heading);}
 export function strokeSamples(from,to,spacing,max=6){const d=Math.hypot(to.x-from.x,to.y-from.y);if(d<spacing)return [];const n=Math.min(max,Math.max(1,Math.ceil(d/spacing)));return Array.from({length:n},(_,i)=>({x:from.x+(to.x-from.x)*(i+1)/n,y:from.y+(to.y-from.y)*(i+1)/n}));}

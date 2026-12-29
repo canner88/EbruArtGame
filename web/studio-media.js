@@ -73,30 +73,49 @@ export function scaleWebMTimestamps(input,speed=4){
   return out;
 }
 const profile={
-  // Each layer: band-pass/low/highpass noise, initial & final filter frequency, Q,
-  // transient duration/attack, relative amplitude and optional delay. No oscillators.
-  drop:{gap:85,layers:[['bandpass',1200,430,1.18,.13,.004,.32,0],['lowpass',880,250,.55,.24,.025,.16,.025]]},
-  dispersant:{gap:85,layers:[['bandpass',850,350,.8,.18,.007,.24,0],['lowpass',550,260,.5,.27,.025,.13,.02]]},
-  spray:{gap:100,layers:[['highpass',2100,1200,.6,.17,.006,.16,0],['bandpass',2000,800,.8,.09,.003,.15,.038],['bandpass',1600,600,.7,.12,.003,.12,.09]]},
-  brush:{gap:95,layers:[['bandpass',1500,720,.7,.24,.025,.19,0],['lowpass',740,260,.6,.21,.025,.13,.02]]},
-  needle:{gap:100,layers:[['bandpass',1950,1200,.8,.14,.012,.16,0],['lowpass',660,360,.5,.17,.015,.12,.01]]},
-  comb:{gap:100,layers:[['bandpass',1450,690,.75,.28,.016,.18,0],['highpass',2900,1800,.65,.1,.01,.13,.025],['bandpass',2200,920,.6,.14,.008,.11,.08]]},
-  swirl:{gap:100,layers:[['lowpass',1200,470,.65,.29,.025,.19,0],['bandpass',780,350,.7,.22,.03,.09,.035]]},
-  water:{gap:105,layers:[['lowpass',1000,460,.65,.26,.022,.22,0],['bandpass',1300,720,.65,.16,.018,.10,.024]]},
-  paper:{gap:350,layers:[['highpass',1900,920,.65,.55,.06,.20,0],['bandpass',1000,440,.7,.43,.05,.16,.09],['highpass',3200,1200,.75,.24,.015,.12,.28]]},
-  'paper-lower':{gap:250,layers:[['highpass',1700,800,.65,.34,.05,.20,0],['lowpass',600,280,.6,.24,.03,.12,.08]]},
-  'paper-lift':{gap:250,layers:[['highpass',2600,1000,.8,.4,.04,.23,0],['bandpass',1200,450,.7,.28,.03,.12,.05]]}
+  // Noise is colored by physically plausible transient filters. A short
+  // damped bubble pressure impulse adds a tiny falling-pitch water plip.
+  // Parameters: type, start/end Hz, Q, duration, attack, amp, delay, source.
+  drop:{gap:115,layers:[['lowpass',2200,850,.7,.092,.003,.20,0,'bubble'],['bandpass',1850,540,.85,.072,.004,.095,.002]]},
+  soap:{gap:145,layers:[['bandpass',1080,450,1.08,.11,.007,.115,0],['lowpass',1300,550,.68,.19,.015,.105,.015,'bubble']]},
+  spray:{gap:150,layers:[['highpass',2500,1550,.6,.088,.005,.115,0],['bandpass',1900,1000,1.0,.095,.006,.085,.025],['lowpass',2350,900,.65,.105,.004,.115,.063,'bubble']]},
+  brush:{gap:145,layers:[['bandpass',1560,740,.7,.19,.025,.085,0],['lowpass',770,320,.6,.18,.027,.10,.02]]},
+  broad:{gap:155,layers:[['lowpass',880,420,.75,.28,.046,.145,0],['bandpass',1520,950,.62,.24,.050,.074,.026],['bandpass',480,290,.9,.18,.035,.065,.05]]},
+  needle:{gap:135,layers:[['bandpass',1850,1050,.9,.095,.018,.07,0],['lowpass',590,320,.6,.12,.025,.065,.008]]},
+  comb:{gap:145,layers:[['bandpass',1430,760,.8,.18,.018,.088,0],['highpass',2750,1850,.6,.058,.008,.064,.018],['bandpass',2140,1120,.7,.074,.008,.062,.072]]},
+  air:{gap:190,layers:[['bandpass',1550,960,.7,.23,.05,.092,0],['highpass',2860,1880,.6,.16,.032,.055,.03]]},
+  swirl:{gap:155,layers:[['lowpass',1040,400,.7,.24,.034,.105,0],['bandpass',700,330,.65,.18,.035,.072,.033]]},
+  water:{gap:155,layers:[['lowpass',1100,480,.65,.22,.032,.108,0],['bandpass',1270,720,.65,.15,.018,.066,.021]]},
+  rinse:{gap:430,layers:[['lowpass',1550,620,.68,.48,.06,.145,0],['bandpass',2600,950,.68,.29,.025,.092,.044],['lowpass',1630,780,.67,.13,.008,.085,.17,'bubble']]},
+  'paper-place':{gap:330,layers:[['highpass',1850,950,.6,.34,.065,.11,0],['bandpass',870,330,.65,.19,.04,.085,.08]]},
+  'paper-lift':{gap:350,layers:[['bandpass',820,420,.8,.32,.035,.10,0],['highpass',2580,1100,.72,.38,.044,.128,.043],['bandpass',1260,710,.7,.18,.024,.075,.22]]},
+  paper:{gap:400,layers:[['highpass',2000,1100,.65,.42,.05,.11,0],['bandpass',940,420,.7,.30,.05,.08,.09],['highpass',3000,1600,.72,.17,.02,.064,.23]]}
 };
-export const ASMR_EVENTS=Object.freeze(Object.keys(profile));
+const aliases=Object.freeze({dispersant:'soap','paper-lower':'paper-place',pipet:'air',pipette:'air',biz:'needle',stir:'water'});
+export const ASMR_EVENTS=Object.freeze([...Object.keys(profile),...Object.keys(aliases)]);
+export const ASMR_MAX_VOICES=14;
+const EVENT_GAP=.032;
+// An original small air-bubble pressure oscillation with fast damping,
+// chirp, a weaker overtone and a subtle offset transient. No recording,
+// music, external assets or long-lived tone generator is involved.
+function createBubbleBuffer(context){
+ const sr=context.sampleRate,n=Math.max(1,Math.floor(sr*.24)),buffer=context.createBuffer(1,n,sr),samples=buffer.getChannelData(0);let phase=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr,f=Math.min(sr*.28,455+360*Math.exp(-t*48));phase+=2*Math.PI*f/sr;
+  const attack=1-Math.exp(-t*950),decay=Math.exp(-t*34);
+  samples[i]=attack*decay*(.52*Math.sin(phase)+.12*Math.sin(phase*1.92+.3)*Math.exp(-t*28));
+ }
+ return buffer;
+}
 export class AsmrEngine{
   constructor({AudioContextClass=globalThis.AudioContext||globalThis.webkitAudioContext,settings={},random=Math.random}={}){
     this.AudioContextClass=AudioContextClass;this.settings=normalizeAsmrSettings(settings);this.random=random;
-    this.context=null;this.master=null;this.noise=null;this.active=new Set();this.last=new Map();this.closed=false;
+    this.context=null;this.master=null;this.noise=null;this.bubble=null;this.active=new Set();this.last=new Map();this.lastEvent=-Infinity;this.closed=false;
   }
   configure(settings){this.settings=normalizeAsmrSettings(settings);this.applyVolume();if(!this.settings.enabled)this.stopVoices();return this.settings;}
   get available(){return !!this.AudioContextClass;}
   get ready(){return this.context?.state==='running';}
-  applyVolume(){if(!this.master||!this.context)return;const gain=this.settings.enabled?this.settings.volume*.34:0;try{this.master.gain.setTargetAtTime(gain,this.context.currentTime,.025);}catch{this.master.gain.value=gain;}}
+  applyVolume(){if(!this.master||!this.context)return;const gain=this.settings.enabled?this.settings.volume*.27:0;try{this.master.gain.setTargetAtTime(gain,this.context.currentTime,.025);}catch{this.master.gain.value=gain;}}
   // Only call from a genuine user gesture, e.g. the opt-in setting or pointer/key press.
   async unlock(){
     if(this.closed||!this.settings.enabled||!this.available)return false;
@@ -104,35 +123,36 @@ export class AsmrEngine{
       if(!this.context){
         const c=new this.AudioContextClass();this.context=c;this.master=c.createGain();this.master.gain.value=0;this.master.connect(c.destination);
         this.noise=c.createBuffer(1,Math.floor(c.sampleRate*2),c.sampleRate);const b=this.noise.getChannelData(0);let brown=0;
-        for(let i=0;i<b.length;i++){const white=this.random()*2-1;brown=(brown+.025*white)/1.025;b[i]=.78*white+.22*brown*3;}
+        for(let i=0;i<b.length;i++){const white=this.random()*2-1;brown=(brown+.025*white)/1.025;b[i]=.78*white+.22*brown*3;}this.bubble=createBubbleBuffer(c);
       }
       if(this.context.state==='suspended')await this.context.resume();
       this.applyVolume();return this.ready;
     }catch{return false;}
   }
   soundEvent(kind,{intensity=.65,volume=1}={}){
-    if(!this.settings.enabled||!this.ready||!this.noise||this.settings.volume<=0||!profile[kind])return false;
+    kind=aliases[kind]??kind;
+    if(!this.settings.enabled||!this.ready||!this.noise||this.settings.volume<=0||!Object.hasOwn(profile,kind))return false;
     const p=profile[kind],c=this.context,t=c.currentTime,last=this.last.get(kind)??-Infinity;
-    if((t-last)*1000<p.gap||this.active.size+p.layers.length>18)return false;
-    const strength=(.27+.73*clamp(intensity,0,1))*clamp(volume,0,1);
+    if((t-last)*1000<p.gap||t-this.lastEvent<EVENT_GAP||this.active.size+p.layers.length>ASMR_MAX_VOICES)return false;
+    const level=clamp(intensity,0,1),strength=Math.sqrt(level)*clamp(volume,0,1);
     if(strength<=0)return false;
-    this.last.set(kind,t);
-    for(const [type,f0,f1,q,dur,attack,amp,delay] of p.layers){
+    this.last.set(kind,t);this.lastEvent=t;
+    for(const [type,f0,f1,q,dur,attack,amp,delay,source] of p.layers){
       let s,f,g;
       try{
-        const start=t+delay,variation=.88+.24*this.random();
-        s=c.createBufferSource();s.buffer=this.noise;
+        const start=t+delay,variation=.92+.16*clamp(this.random(),0,1),bubble=source==='bubble'&&this.bubble;
+        s=c.createBufferSource();s.buffer=bubble?this.bubble:this.noise;if(bubble&&s.playbackRate)s.playbackRate.value=clamp(variation*(1.09-.17*level),.82,1.18);
         f=c.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(Math.min(c.sampleRate*.43,f0*variation),start);f.frequency.exponentialRampToValueAtTime(Math.max(40,Math.min(c.sampleRate*.43,f1*variation)),start+dur);
         g=c.createGain();g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(Math.max(.0001,amp*strength),start+attack);g.gain.exponentialRampToValueAtTime(.0001,start+dur);
         s.connect(f);f.connect(g);g.connect(this.master);
         this.active.add(s);s.onended=()=>{this.active.delete(s);try{s.disconnect();f.disconnect();g.disconnect();}catch{}};
-        s.start(start,this.random()*Math.max(0,this.noise.duration-dur-.01),dur);
+        s.start(start,bubble?0:clamp(this.random(),0,1)*Math.max(0,this.noise.duration-dur-.01),dur);
       }catch{this.active.delete(s);try{s?.disconnect();f?.disconnect();g?.disconnect();}catch{}}
     }
     return true;
   }
-  stopVoices(){for(const s of this.active)try{s.stop();}catch{}this.active.clear();this.last.clear();}
-  dispose(){this.closed=true;this.stopVoices();try{this.context?.close()?.catch?.(()=>{});}catch{}this.context=null;this.noise=null;}
+  stopVoices(){for(const s of this.active)try{s.stop();}catch{}this.active.clear();this.last.clear();this.lastEvent=-Infinity;}
+  dispose(){this.closed=true;this.stopVoices();try{this.context?.close()?.catch?.(()=>{});}catch{}this.context=null;this.noise=null;this.bubble=null;}
 }
 const clearTracks=stream=>{try{for(const t of stream?.getTracks?.()||[])t.stop();}catch{}};
 function newRecordCanvas(doc,w,h){const canvas=doc.createElement('canvas');canvas.width=w;canvas.height=h;return canvas;}

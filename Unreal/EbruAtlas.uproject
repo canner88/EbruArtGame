@@ -1,0 +1,28 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Game",
+  "Description": "Ebru Atlas - native Unreal production foundation; lab-first.",
+  "Modules": [
+    {
+      "Name": "EbruAtlas",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "EbruSurface",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "EnhancedInput",
+      "Enabled": true
+    },
+    {
+      "Name": "Handcraft",
+      "Enabled": true
+    }
+  ]
+}

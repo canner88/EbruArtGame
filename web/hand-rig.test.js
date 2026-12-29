@@ -56,9 +56,11 @@ test('tool contact origin, hand grip anchor and true pot dip height stay bound t
 test('bristles bend and wrist animation advances without losing root/tool position',()=>{
  const scene=new THREE.Scene(),held=createHeldTool(scene);
  held.update({tool:'spray',color:'#446688',x:1,z:2,tilt:28,contact:false,radius:.25});
- let spray=held.root.getObjectByName('spray'),bristle=spray.children[2];
+ let spray=held.root.getObjectByName('spray'),bristle=spray.getObjectByName('brush-bristle-8');assert(bristle&&spray.children.filter(o=>o.name.startsWith('brush-bristle-')).length===17);
  const before=bristle.quaternion.clone();
  held.flick(1);settle(held,3);assert(before.angleTo(bristle.quaternion)>.02);
  settle(held,40);near(held.root.position.x,1);near(held.root.position.z,2);
  assert(before.angleTo(bristle.quaternion)<.02);
 });
+
+test('finger UVs and smaller anatomical grip remain textured; hand can hide without hiding held tool',()=>{const scene=new THREE.Scene(),held=createHeldTool(scene);held.update({tool:'needle',color:'#b7463d',x:0,z:0});const finger=held.hand.getObjectByName('index');assert.equal(finger.geometry.attributes.uv.count,finger.geometry.attributes.position.count);assert(held.hand.getObjectByName('grip-pronation').scale.x<1);held.setHandVisible(false);assert(!held.hand.visible&&held.root.visible);held.setHandVisible(true);assert(held.hand.visible);});

@@ -8,7 +8,7 @@ const arr=x=>Array.isArray(x)?x:[];
 const count=x=>Math.max(0,Math.floor(Number.isFinite(x)?x:0));
 const keyOf=x=>typeof x==='string'&&x.length>0&&x.length<160?x:null;
 const themes=THEME_KEYS;
-const toolNames=['drop','spray','needle','comb','swirl','stir','air','dispersant','mask','pressure'];
+const toolNames=['drop','spray','needle','comb','swirl','stir','air','dispersant','broad','soap','mask','pressure'];
 const normalizeQuality=(v,fallback)=>Number.isFinite(v)?clamp(v):Number.isFinite(v?.score)?clamp(v.score):Number.isFinite(v?.quality)?clamp(v.quality):fallback;
 export const STARS=(score)=>score>=90?5:score>=75?4:score>=55?3:score>=35?2:score>0?1:0;
 export const CRITERIA=[
@@ -23,7 +23,7 @@ export function cloneTechniqueLog(log){const a=log||createTechniqueLog();return 
 export function recordTechnique(log,{tool,x,y,color,distance=0,pressure,loaded=false,width=960,height=640}={}){
  if(!log||!toolNames.includes(tool))return log;
  log.touches=count(log.touches)+1;log.tools[tool]=count(log.tools[tool])+1;const logicalWidth=width<=1?960:width,logicalHeight=height<=1?640:height;log.distance+=clamp(distance,0,Math.hypot(logicalWidth,logicalHeight))/Math.max(1,logicalWidth);
- if((tool==='drop'||tool==='spray')&&typeof color==='string'&&!log.colors.includes(color)&&log.colors.length<24)log.colors.push(color);
+ if((['drop','spray','broad'].includes(tool))&&typeof color==='string'&&!log.colors.includes(color)&&log.colors.length<24)log.colors.push(color);
  if(Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&y>=0&&x<=width&&y<=height){const cell=Math.min(5,Math.floor(x/width*6))+6*Math.min(3,Math.floor(y/height*4));if(!log.visited.includes(cell))log.visited.push(cell);}
  if(Number.isFinite(pressure)){log.pressureSum+=clamp(pressure,0,1);log.pressureCount++;}
  if(loaded)log.loaded++;return log;

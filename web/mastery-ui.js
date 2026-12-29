@@ -7,7 +7,7 @@ export function renderEvaluation(container,evaluation,{mode='career'}={}){
  container.append(head,node('p',stars(evaluation.stars),'mastery-stars'));
  const grid=node('div',null,'mastery-evaluation-grid');
  for(const c of evaluation.criteria||[]){const card=node('article',null,'mastery-criterion');const title=node('div',null,'mastery-criterion-title');title.append(node('strong',c.label),node('span',c.score+'/100'));card.append(title,node('span',stars(c.stars),'mastery-stars'),node('p',c.feedback));grid.append(card);}
- container.append(grid,node('p',mode==='career'?evaluation.reason:'Ders puanları kariyer deneyimi kazandırmaz.','caption'));
+ container.append(grid,node('p',mode==='career'?evaluation.reason:evaluation.reason+' · Ders puanı kariyer deneyimi değildir.','caption'));
 }
 export function mountMastery({mastery,workshop,onChange=()=>{},onExhibit=null}){
  if(!mastery||!workshop)return {render(){},renderEvaluation(){}};

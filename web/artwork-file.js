@@ -4,7 +4,7 @@ const MAGIC=new Uint8Array([0x45,0x42,0x52,0x55,0x0d,0x0a,0x1a,0x0a]);
 const HEADER=24,VERSION=1,MAX_METADATA=4096;
 export const ARTWORK_MAX_WIDTH=2880,ARTWORK_MAX_HEIGHT=1920,ARTWORK_MAX_BYTES=HEADER+MAX_METADATA+ARTWORK_MAX_WIDTH*ARTWORK_MAX_HEIGHT*4;
 export const ARTWORK_MIME='application/x-ebru-atlas';
-const MODES=new Set(['career','lesson','free']),TOOLS=new Set(['drop','spray','needle','comb','swirl','dispersant']),THEMES=new Set(THEME_KEYS);
+const MODES=new Set(['career','lesson','free']),TOOLS=new Set(['drop','spray','needle','comb','swirl','dispersant','air','soap','broad']),THEMES=new Set(THEME_KEYS);
 const META_KEYS=['width','height','theme','mode','tool','color','kitre','od'];
 const fail=(message)=>{throw new TypeError(message);};
 const byteView=v=>v instanceof ArrayBuffer?new Uint8Array(v):ArrayBuffer.isView(v)&&v.BYTES_PER_ELEMENT===1?new Uint8Array(v.buffer,v.byteOffset,v.byteLength):null;

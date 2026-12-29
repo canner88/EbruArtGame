@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {normalizeWaterClarity,CLEAR_WATER_GLSL} from './water-clarity.js';
+test('clarity bounds and dark water preference',()=>{assert.deepEqual(normalizeWaterClarity(2,true),{clarity:1,dark:true});assert.deepEqual(normalizeWaterClarity(-1,1),{clarity:0,dark:false});assert.deepEqual(normalizeWaterClarity(NaN),{clarity:.88,dark:false});});
+test('optical composite uses bare mask and waves, not dye modification',()=>{assert.match(CLEAR_WATER_GLSL,/bare\*clamp/);assert.match(CLEAR_WATER_GLSL,/fWater/);assert.match(CLEAR_WATER_GLSL,/vWaveUV-slope/);});

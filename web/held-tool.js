@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {combOffsets,normalizeHandControls} from './tool-control.js';
 import {createHandRig} from './hand-rig.js';
-import {createBristleFlex,createPaintParticles,createContactShadow} from './brush-motion.js';
+import {createBristleFlex,createFlatBristleFlex,createPaintParticles,createContactShadow} from './brush-motion.js';
+import {broadHalfWidth} from './broad-brush.js';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
 function proceduralToolTexture(kind){
@@ -32,34 +33,56 @@ export function createHeldTool(scene){
  function sphere(g,x,y,z,r,mat){const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),mat);o.position.set(x,y,z);g.add(o);return o;}
  const needle=make('needle');rod(needle,[0,0,0],[0,.48,0],.009,.025,metal);rod(needle,[0,.44,0],[0,1.48,0],.055,.075,wood);
  const drop=make('drop');rod(drop,[0,0,0],[0,.42,0],.018,.052,glass);rod(drop,[0,.42,0],[0,1.17,0],.052,.085,glass);const liquid=rod(drop,[0,.16,0],[0,.95,0],.017,.032,ink),bulb=sphere(drop,0,1.22,0,.13,rubber);bulb.scale.y=1.65;
- const spray=make('spray'),bristles=[];rod(spray,[0,.28,0],[0,.51,0],.10,.078,metal);rod(spray,[0,.48,0],[0,1.62,0],.075,.045,wood);
- for(let i=0;i<11;i++){const x=(i-5)*.019;const b=rod(spray,[x*1.36,0,0],[x,.35,0], .012,.025,bristleMat,6);b.name='brush-bristle-'+i;b.userData.modelPos=b.position.clone();b.userData.modelQuat=b.quaternion.clone();b.userData.flex=createBristleFlex(b,i);bristles.push(b);}
+ const spray=make('spray'),bristles=[];rod(spray,[0,.28,0],[0,.51,0],.063,.052,wood);rod(spray,[0,.48,0],[0,1.62,0],.052,.034,wood);const binding=new THREE.MeshStandardMaterial({color:'#a18a61',roughness:.91});for(let j=0;j<6;j++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.063-j*.0017,.006,6,18),binding);ring.rotation.x=Math.PI/2;ring.position.y=.32+j*.024;spray.add(ring);}
+ for(let i=0;i<17;i++){const x=(i-8)*.0105;const b=rod(spray,[x*1.48,(i%4)*.007,((i%3)-1)*.013],[x*.78,.35,0], .0055,.012,bristleMat,6);b.name='brush-bristle-'+i;b.userData.modelPos=b.position.clone();b.userData.modelQuat=b.quaternion.clone();b.userData.bundleCount=17;b.userData.flex=createBristleFlex(b,i);bristles.push(b);}
+ // Flat broad brush: wide thin hair face, crimped rectangular ferrule,
+ // and a flattened wooden handle. Hair width follows the actual stamp.
+ const broad=make('broad'),broadHairMat=bristleMat.clone();
+ const broadGeo=new THREE.BoxGeometry(2,.36,.084,18,9,1),broadPos=broadGeo.attributes.position;
+ const broadColors=[];
+ for(let i=0;i<broadPos.count;i++){
+  const u=(broadPos.getY(i)+.18)/.36;
+  broadPos.setX(i,broadPos.getX(i)*(1-.16*u));
+  broadPos.setZ(i,broadPos.getZ(i)*(.24+.76*u));
+  const wet=.72+.28*u;broadColors.push(wet,wet,wet);
+ }
+ broadGeo.setAttribute('color',new THREE.Float32BufferAttribute(broadColors,3));broadGeo.computeVertexNormals();broadHairMat.vertexColors=true;
+ const broadHair=new THREE.Mesh(broadGeo,broadHairMat);broadHair.name='broad-brush-hair';broadHair.position.y=.18;broad.add(broadHair);
+ const broadFlex=createFlatBristleFlex(broadHair);
+ const broadFerrule=new THREE.Mesh(new THREE.BoxGeometry(2,.20,.12),metal);broadFerrule.name='broad-brush-ferrule';broadFerrule.position.y=.445;broad.add(broadFerrule);
+ const broadCrimp=new THREE.Mesh(new THREE.BoxGeometry(2,.026,.132),metal);broadCrimp.name='broad-brush-crimp';broadCrimp.position.y=.365;broad.add(broadCrimp);
+ const broadNeck=rod(broad,[0,.51,0],[0,.75,0],.079,.082,wood,2);broadNeck.scale.z=.65;
+ const broadHandle=rod(broad,[0,.69,0],[0,1.63,0],.082,.041,wood,4);broadHandle.name='broad-brush-handle';broadHandle.scale.z=.66;
  const beadMat=new THREE.MeshStandardMaterial({color:'#174f71',roughness:.22,metalness:0});
- const wetTips=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,5),beadMat,11);wetTips.name='wet-bristle-beads';wetTips.frustumCulled=false;wetTips.count=0;spray.add(wetTips);
+ const wetTips=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,5),beadMat,17);wetTips.name='wet-bristle-beads';wetTips.frustumCulled=false;wetTips.count=0;spray.add(wetTips);
  const comb=make('comb'),bar=new THREE.Mesh(new THREE.BoxGeometry(1,.10,.15),wood),teeth=[];bar.position.set(0,.46,.28);comb.add(bar);rod(comb,[0,.46,.28],[0,1.13,.68],.075,.055,wood);for(let i=0;i<19;i++)teeth.push(rod(comb,[0,0,0],[0,.46,.28],.012,.022,metal));
+ const air=make('air');rod(air,[0,0,0],[0,1.35,0],.038,.058,wood);rod(air,[0,0,0],[0,.18,0],.043,.045,metal);rod(air,[0,1.24,0],[0,1.40,0],.06,.062,wood);
  const swirl=make('swirl');const curl=new THREE.Mesh(new THREE.TorusGeometry(.15,.021,8,30,Math.PI*1.65),metal);curl.rotation.x=-Math.PI/2;swirl.add(curl);rod(swirl,[0,.025,0],[0,.48,0],.02,.035,metal);rod(swirl,[0,.45,0],[0,1.40,0],.06,.04,wood);
- let active='',profiles={brush:{},comb:{}},lastKey='',basePitch=0,contactNow=false,dipNow=false,chargeNow=1,speedNow=0,pressureNow=.6,flickPulse=0,flickTarget=0,lastX=null,lastZ=null,lastTime=0;
+ let showHand=true,trayBounds=null;let active='',profiles={brush:{},comb:{}},lastKey='',basePitch=0,contactNow=false,dipNow=false,chargeNow=1,speedNow=0,pressureNow=.6,flickPulse=0,flickTarget=0,lastX=null,lastZ=null,lastTime=0;
  let settings=normalizeHandControls(),surfaceNow=.258,currentColor='#174f71',trayScaleNow=1;
  const dryInk=new THREE.Color('#66503c'),wetInk=new THREE.Color(),bristleBend=new THREE.Quaternion(),axisX=new THREE.Vector3(1,0,0),axisY=new THREE.Vector3(0,1,0),tmp=new THREE.Vector3(),pivot=new THREE.Vector3(),beadPose=new THREE.Object3D(),beadTip=new THREE.Vector3(),shadowPalm=new THREE.Vector3(),shadowTip=new THREE.Vector3();
  function configure(brush={},combProfile={}){profiles={brush,comb:combProfile};lastKey='';}
  function setControlSettings(next={}){settings=normalizeHandControls({...settings,...next});hand.setControls(settings);particles.setReduced(settings.reduceMotion);if(settings.reduceMotion)flickPulse=flickTarget=0;return {...settings};}
- function update({tool,color,angle=0,tilt=28,contact=false,x,z,radius=.25,tipY,y,surfaceY,trayScale=1,loading=false,loadColor,loadLevel,charge=1,speed,pressure=.6,flick=0,handedness}){
+ function update({tool,color,angle=0,tilt=28,contact=false,x,z,radius=.25,tipY,y,surfaceY,trayScale=1,bounds=null,loading=false,loadColor,loadLevel,charge=1,speed,pressure=.6,flick=0,handedness}){
   if(handedness&&handedness!==settings.handedness)setControlSettings({handedness});
   if(active!==tool){for(const [id,g] of Object.entries(groups))g.visible=id===tool;active=tool;flickPulse=flickTarget=0;}
   chargeNow=clamp(Number.isFinite(loadLevel)?loadLevel:Number.isFinite(charge)?charge:1);dipNow=loading;contactNow=contact;pressureNow=clamp(Number.isFinite(pressure)?pressure:.6);
-  currentColor=loading?(loadColor??color):color;wetInk.set(currentColor);ink.color.copy(dryInk).lerp(wetInk,loading?1:.12+.88*chargeNow);bristleMat.color.copy(ink.color);bristleMat.roughness=.82-.22*chargeNow;beadMat.color.copy(wetInk);
+  currentColor=loading?(loadColor??color):color;wetInk.set(currentColor);ink.color.copy(dryInk).lerp(wetInk,loading?1:.12+.88*chargeNow);bristleMat.color.set('#9b815a').lerp(wetInk,.20+.58*chargeNow);bristleMat.roughness=.82-.22*chargeNow;beadMat.color.copy(wetInk);broadHairMat.color.copy(bristleMat.color);broadHairMat.roughness=bristleMat.roughness;
   let now=typeof performance!=='undefined'?performance.now():Date.now();
   speedNow=Number.isFinite(speed)?clamp(speed):lastX===null?0:Math.min(1,Math.hypot(x-lastX,z-lastZ)/Math.max(1,now-lastTime)*120);
   lastX=x;lastZ=z;lastTime=now;if(flick>0)triggerFlick(flick,{visual:false});
-  const key=[tool,radius,profiles.brush.shape,profiles.brush.size,profiles.comb.teeth,profiles.comb.spacing,profiles.comb.stagger,profiles.comb.tip].join('|');
+  const key=[tool,radius,profiles.brush.shape,profiles.brush.size,profiles.comb.teeth,profiles.comb.spacing,profiles.comb.stagger,profiles.comb.tip,profiles.comb.curve,profiles.comb.wave].join('|');
   if(key!==lastKey){lastKey=key;const bp=profiles.brush,cp=profiles.comb,width=bp.shape==='fan'?2.2:bp.shape==='point'?.48:1;
-   bristles.forEach((o,i)=>{o.visible=bp.shape!=='point'||i>=3&&i<=7;o.position.copy(o.userData.modelPos);o.quaternion.copy(o.userData.modelQuat);o.position.x=(i-5)*.022*width;o.scale.x=bp.size??1;o.userData.restPos=o.position.clone();o.userData.restQuat=o.quaternion.clone();o.userData.length=o.geometry.parameters.height;o.userData.flex.reset();});
-   const offsets=combOffsets({teeth:cp.teeth??7,spacing:cp.spacing??.39,stagger:cp.stagger??0},radius,0);teeth.forEach((o,i)=>{o.visible=i<offsets.length;if(o.visible){o.position.x=offsets[i].x;o.position.z=.14+offsets[i].y;o.scale.x=Math.max(.65,(cp.tip??.17)/.17);}});bar.scale.x=Math.max(.18,(offsets.at(-1).x-offsets[0].x)+.075);
+   bristles.forEach((o,i)=>{o.visible=bp.shape!=='point'||i>=6&&i<=10;o.position.copy(o.userData.modelPos);o.quaternion.copy(o.userData.modelQuat);o.position.x=(i-8)*.012*width;o.scale.x=bp.size??1;o.userData.restPos=o.position.clone();o.userData.restQuat=o.quaternion.clone();o.userData.length=o.geometry.parameters.height;o.userData.flex.reset();});
+   const offsets=combOffsets({teeth:cp.teeth??7,spacing:cp.spacing??.39,stagger:cp.stagger??0,curve:cp.curve??0,wave:cp.wave??0},radius,0);teeth.forEach((o,i)=>{o.visible=i<offsets.length;if(o.visible){o.position.x=offsets[i].x;o.position.z=.14+offsets[i].y;o.scale.x=Math.max(.65,(cp.tip??.17)/.17);}});bar.scale.x=Math.max(.18,(offsets.at(-1).x-offsets[0].x)+.075);
+  }
+  if(tool==='broad'){
+   const w=broadHalfWidth(radius,pressureNow);broadHair.scale.x=Math.max(.002,w);broadFerrule.scale.x=Math.max(.055,w*.86);broadCrimp.scale.x=broadFerrule.scale.x;
   }
   const lift=tool==='spray'?(contact?.19:.31):tool==='drop'?(contact?.018:.10):(contact?.003:.09);
-  const requestedY=Number.isFinite(tipY)?tipY:Number.isFinite(y)?y:null;trayScaleNow=Math.max(.25,Number.isFinite(trayScale)?trayScale:1);surfaceNow=Number.isFinite(surfaceY)?surfaceY:requestedY!==null&&!loading?(tool==='spray'&&contact&&requestedY<.348?requestedY-.006:Math.max(.12,requestedY-lift)):.258;
-  root.position.set(x,requestedY??(.258+lift),z);yaw.rotation.y=-angle;basePitch=tool==='comb'?0:tilt*Math.PI/180;shaft.rotation.x=basePitch;
-  liquid.visible=chargeNow>.015||loading;liquid.scale.y=Math.max(.025,chargeNow);liquid.position.y=.16+.395*chargeNow;hand.setTarget({tool,contact,loading,speed:speedNow,charge:chargeNow,pressure:pressureNow});root.visible=true;updateShadow();
+  const requestedY=Number.isFinite(tipY)?tipY:Number.isFinite(y)?y:null;trayScaleNow=Math.max(.25,Number.isFinite(trayScale)?trayScale:1);trayBounds=bounds;surfaceNow=Number.isFinite(surfaceY)?surfaceY:requestedY!==null&&!loading?(tool==='spray'&&contact&&requestedY<.348?requestedY-.006:Math.max(.12,requestedY-lift)):.258;
+  root.position.set(x,requestedY??(.258+lift),z);yaw.rotation.y=-angle;basePitch=tool==='comb'?0:tool==='air'?Math.PI*.31:tilt*Math.PI/180;shaft.rotation.x=basePitch;
+  liquid.visible=chargeNow>.015||loading;liquid.scale.y=Math.max(.025,chargeNow);liquid.position.y=.16+.395*chargeNow;hand.setTarget({tool:tool==='broad'?'spray':tool,contact,loading,speed:speedNow,charge:chargeNow,pressure:pressureNow});root.visible=true;updateShadow();
  }
  function triggerFlick(strength=1,opts={}){
   const n=clamp(Number.isFinite(strength)?strength:1);if(!settings.reduceMotion){flickTarget=Math.max(flickTarget,n);hand.flick(n);}
@@ -74,14 +97,14 @@ export function createHeldTool(scene){
   if(active!=='spray'||chargeNow<.035&&!dipNow){wetTips.count=0;return;}
   let count=0;for(let i=0;i<bristles.length;i++){const b=bristles[i];if(!b.visible||i%2&&chargeNow<.72&&!dipNow)continue;
    b.userData.flex.tip(beadTip);beadTip.applyQuaternion(b.quaternion).add(b.position);beadPose.position.copy(beadTip);beadPose.quaternion.copy(b.quaternion);
-   const size=(dipNow?.024:.013+.009*chargeNow)*(1+.07*Math.sin(i*2.1)),elongation=1+.4*flickPulse;
+   const size=(dipNow?.016:.009+.006*chargeNow)*(1+.07*Math.sin(i*2.1)),elongation=1+.4*flickPulse;
    beadPose.scale.set(size/Math.sqrt(elongation),size*elongation,size/Math.sqrt(elongation));beadPose.updateMatrix();wetTips.setMatrixAt(count++,beadPose.matrix);
   }wetTips.count=count;wetTips.instanceMatrix.needsUpdate=true;
  }
- function updateShadow(){root.updateMatrixWorld(true);root.getWorldPosition(shadowTip);hand.root.getObjectByName('palm').getWorldPosition(shadowPalm);shadow.place({tipPosition:shadowTip,palmPosition:shadowPalm,surfaceY:surfaceNow,contact:contactNow,loading:dipNow,scale:trayScaleNow});}
+ function updateShadow(){root.updateMatrixWorld(true);root.getWorldPosition(shadowTip);hand.root.getObjectByName('palm').getWorldPosition(shadowPalm);shadow.place({tipPosition:shadowTip,palmPosition:shadowPalm,surfaceY:surfaceNow,contact:contactNow,loading:dipNow,scale:trayScaleNow,bounds:trayBounds,handVisible:showHand});}
  let deformationElapsed=0;
- function tick(dt=1/60){
-  dt=clamp(Number.isFinite(dt)?dt:1/60,.001,.08);particles.tick(dt);if(!root.visible){deformationElapsed=0;return;}deformationElapsed+=dt;const deform=deformationElapsed>=1/35,flexDt=Math.min(.08,deformationElapsed);if(deform)deformationElapsed=0;
+ function tick(dt=1/60,simTime=null){
+  dt=clamp(Number.isFinite(dt)?dt:1/60,.001,.08);particles.tick(dt,simTime);if(!root.visible){deformationElapsed=0;return;}deformationElapsed+=dt;const deform=deformationElapsed>=1/35,flexDt=Math.min(.08,deformationElapsed);if(deform)deformationElapsed=0;
   const alpha=1-Math.exp(-dt*23);flickPulse+=(flickTarget-flickPulse)*alpha;flickTarget*=Math.exp(-dt*15);hand.tick(dt);
   if(active==='spray'){
    shaft.rotation.x=basePitch+flickPulse*.18;
@@ -89,10 +112,10 @@ export function createHeldTool(scene){
     pivot.copy(axisY).multiplyScalar(b.userData.length*.5).applyQuaternion(b.userData.restQuat).add(b.userData.restPos);tmp.copy(axisY).multiplyScalar(-b.userData.length*.5).applyQuaternion(b.quaternion);b.position.copy(pivot).add(tmp);
     if(deform)b.userData.flex.tick(flexDt,{flick:flickPulse,pressure:pressureNow,speed:speedNow,contact:contactNow,loading:dipNow,reduced:settings.reduceMotion});
    }updateWetTips();
-  }else{shaft.rotation.x=basePitch;wetTips.count=0;}
+  }else{shaft.rotation.x=basePitch;wetTips.count=0;if(active==='broad'&&deform)broadFlex.tick(flexDt,{pressure:pressureNow,speed:speedNow,contact:contactNow,loading:dipNow,reduced:settings.reduceMotion});}
   const squeeze=active==='drop'?(contactNow?.045+.085*pressureNow:0)+flickPulse*.09:0;bulb.scale.set(1-squeeze,1.65+squeeze*.35,1-squeeze);updateShadow();
  }
- return {root,hand:hand.root,effectRoot:particles.root,particles,configure,update,tick,flick:triggerFlick,setControlSettings,
-  setAppearance(theme){const schemes={osmanli:['#b7a68a','#705b42'],iran:['#405e75','#bd9b64'],cin:['#48584c','#ab8a56'],japon:['#465a67','#c1bbaa'],hint:['#a05f50','#cda861'],arabic:['#d6c4a6','#a97c36']};hand.setAppearance(schemes[theme]??schemes.osmanli);particles.clear();},
+ return {root,hand:hand.root,effectRoot:particles.root,particles,configure,update,tick,flick:triggerFlick,setControlSettings,setHandVisible(value){showHand=value!==false;hand.root.visible=showHand;if(root.visible)updateShadow();else shadow.hide();},get handVisible(){return showHand;},
+  setAppearance(theme){const schemes={osmanli:['#b7a68a','#705b42'],iran:['#405e75','#bd9b64'],cin:['#48584c','#ab8a56'],japon:['#465a67','#c1bbaa'],hint:['#a05f50','#cda861'],arabic:['#d6c4a6','#a97c36'],italya:['#726e59','#b2a485'],meksika:['#8c5d4f','#d3b379'],afrika:['#8b6b48','#bda56f'],amerika:['#3f5468','#8793a5']};hand.setAppearance(schemes[theme]??schemes.osmanli);particles.clear();},
   hide(){root.visible=false;shadow.hide();lastX=null;lastZ=null;},get effectsActive(){return particles.count>0;},get controlSettings(){return {...settings};}};
 }

@@ -1,0 +1,21 @@
+// Raw floating pigment/coverage and independent wave normals for physically based UE water.
+#include "/Engine/Public/Platform.ush"
+int2 GridSize;
+StructuredBuffer<float4> Film;
+StructuredBuffer<float2> Wave;
+RWTexture2D<float4> PigmentLayer;
+RWTexture2D<float4> WaveNormalLayer;
+float H(int2 p){p=clamp(p,int2(0,0),GridSize-1);return Wave[p.y*GridSize.x+p.x].x;}
+[numthreads(8,8,1)]
+void MainCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(GridSize)))return;
+    int2 p=int2(id.xy);
+    float4 f=Film[p.y*GridSize.x+p.x];
+    float a=saturate(f.w);
+    float3 color=a>1e-5?saturate(f.rgb/a):float3(0.012,0.025,0.02);
+    PigmentLayer[p]=float4(color,a);
+    float2 slope=float2(H(p+int2(1,0))-H(p-int2(1,0)),H(p+int2(0,1))-H(p-int2(0,1)))*0.5;
+    float3 n=normalize(float3(-slope*10.0,1));
+    WaveNormalLayer[p]=float4(n*0.5+0.5,1);
+}

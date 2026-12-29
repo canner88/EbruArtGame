@@ -1,0 +1,11 @@
+# Unreal-generated, never source or authored Content
+/Binaries/
+/Build/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/.vs/
+*.sln
+*.vcxproj*
+/Plugins/*/Binaries/
+/Plugins/*/Intermediate/

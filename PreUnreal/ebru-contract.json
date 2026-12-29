@@ -1,0 +1,4151 @@
+{
+  "schemaVersion": 1,
+  "scope": {
+    "productionTheme": "osmanli",
+    "theme": {
+      "name": "Osmanlı",
+      "subtitle": "İznik Atölyesi",
+      "glyph": "✺",
+      "title": "Lacivert ve mercan",
+      "description": "Çini tonları, çiçeksi ritimler ve sıcak ahşapla esinlenen bir tekne.",
+      "accent": "#e4bd7a",
+      "bg": "#142b35",
+      "panel": "#203847",
+      "table": "#173846",
+      "wood": "#735037",
+      "rim": "#b99a64",
+      "ornament": "#5a9baa",
+      "foot": "#192934",
+      "palette": [
+        [
+          "Lacivert",
+          "#123b63"
+        ],
+        [
+          "Mercan",
+          "#b7463d"
+        ],
+        [
+          "Turkuaz",
+          "#3c8e9c"
+        ],
+        [
+          "Adaçayı",
+          "#72967a"
+        ],
+        [
+          "Altın",
+          "#c7a35f"
+        ],
+        [
+          "Fildişi",
+          "#f3ead4"
+        ],
+        [
+          "Koyu mürekkep",
+          "#182b3d"
+        ]
+      ],
+      "recipe": "Çini bahçesi",
+      "pattern": "flower"
+    },
+    "otherThemes": "QA only; not production scope"
+  },
+  "units": {
+    "physics": "normalized artistic coefficients, not calibrated SI material measurements",
+    "format": "centimeters",
+    "replay": "pixel coordinates"
+  },
+  "market": {
+    "categories": [
+      {
+        "id": "brush",
+        "name": "Fırçalar",
+        "icon": "✦"
+      },
+      {
+        "id": "pigment",
+        "name": "Boyalar",
+        "icon": "●"
+      },
+      {
+        "id": "needle",
+        "name": "Biz ve uçlar",
+        "icon": "⌁"
+      },
+      {
+        "id": "comb",
+        "name": "Taraklar",
+        "icon": "╫"
+      },
+      {
+        "id": "tray",
+        "name": "Tekneler",
+        "icon": "▱"
+      },
+      {
+        "id": "paper",
+        "name": "Kâğıtlar",
+        "icon": "▧"
+      }
+    ],
+    "items": [
+      {
+        "id": "brush-basic",
+        "category": "brush",
+        "name": "Çırak fırçası",
+        "tier": 0,
+        "price": 0,
+        "icon": "✦",
+        "detail": "7 damla · doğal geniş dağılım",
+        "effect": {
+          "drops": 7,
+          "scatter": 1.7,
+          "jitter": 1,
+          "shape": "round",
+          "size": 1
+        }
+      },
+      {
+        "id": "brush-rose",
+        "category": "brush",
+        "name": "Gül Dalı & At Kılı",
+        "tier": 1,
+        "price": 48,
+        "icon": "✦",
+        "detail": "9 damla · daha düzenli serpme",
+        "effect": {
+          "drops": 9,
+          "scatter": 1.38,
+          "jitter": 0.72,
+          "shape": "round",
+          "size": 0.92
+        }
+      },
+      {
+        "id": "brush-master",
+        "category": "brush",
+        "name": "İpek Yolu Usta Fırçası",
+        "tier": 2,
+        "price": 112,
+        "icon": "✦",
+        "detail": "12 ince damla · hassas serpme",
+        "effect": {
+          "drops": 12,
+          "scatter": 1.18,
+          "jitter": 0.42,
+          "shape": "round",
+          "size": 0.7
+        }
+      },
+      {
+        "id": "brush-fan",
+        "category": "brush",
+        "name": "Yelpaze Fırçası",
+        "tier": 1,
+        "price": 65,
+        "icon": "✦",
+        "detail": "16 ince damla · yatay yelpaze dağılımı",
+        "effect": {
+          "drops": 16,
+          "scatter": 2.2,
+          "jitter": 0.52,
+          "shape": "fan",
+          "size": 0.62
+        }
+      },
+      {
+        "id": "brush-sumi",
+        "category": "brush",
+        "name": "Sumi İnce Uç Fırçası",
+        "tier": 2,
+        "price": 98,
+        "icon": "✦",
+        "detail": "3 yoğun damla · dar uç, kontrollü iz",
+        "effect": {
+          "drops": 3,
+          "scatter": 0.42,
+          "jitter": 0.22,
+          "shape": "point",
+          "size": 1.45
+        }
+      },
+      {
+        "id": "pigment-basic",
+        "category": "pigment",
+        "name": "Atölye boyası",
+        "tier": 0,
+        "price": 0,
+        "icon": "●",
+        "detail": "Standart yayılma · ücretsiz pratik",
+        "effect": {
+          "spread": 1,
+          "opacity": 1,
+          "affinity": 1,
+          "softness": 0.15,
+          "grain": 1,
+          "density": 1
+        }
+      },
+      {
+        "id": "pigment-mineral",
+        "category": "pigment",
+        "name": "Özenle öğütülmüş pigment",
+        "tier": 1,
+        "price": 28,
+        "pack": 40,
+        "icon": "●",
+        "detail": "40 uygulama · %8 geniş yayılma",
+        "effect": {
+          "spread": 1.08,
+          "opacity": 0.96,
+          "affinity": 0.65,
+          "softness": 0.07,
+          "grain": 1.6,
+          "density": 1.12
+        }
+      },
+      {
+        "id": "pigment-master",
+        "category": "pigment",
+        "name": "Mücevher Pigmentleri",
+        "tier": 2,
+        "price": 57,
+        "pack": 70,
+        "icon": "●",
+        "detail": "70 uygulama · %16 geniş yayılma",
+        "effect": {
+          "spread": 1.16,
+          "opacity": 0.98,
+          "affinity": 0.8,
+          "softness": 0.1,
+          "grain": 0.55,
+          "density": 0.95
+        }
+      },
+      {
+        "id": "pigment-wash",
+        "category": "pigment",
+        "name": "Şeffaf Mürekkep",
+        "tier": 1,
+        "price": 34,
+        "pack": 45,
+        "icon": "●",
+        "detail": "45 uygulama · şeffaf, geniş ve kolay iç içe karışır",
+        "effect": {
+          "spread": 1.38,
+          "opacity": 0.6,
+          "affinity": 1.55,
+          "softness": 0.85,
+          "grain": 0.35,
+          "density": 0.68
+        }
+      },
+      {
+        "id": "pigment-earth",
+        "category": "pigment",
+        "name": "Yoğun Toprak Pigmenti",
+        "tier": 2,
+        "price": 48,
+        "pack": 35,
+        "icon": "●",
+        "detail": "35 uygulama · yoğun, granüllü, ağır ve dar yayılım",
+        "effect": {
+          "spread": 0.74,
+          "opacity": 1,
+          "affinity": 0.35,
+          "softness": 0.02,
+          "grain": 2.4,
+          "density": 1.65
+        }
+      },
+      {
+        "id": "needle-basic",
+        "category": "needle",
+        "name": "Çubuk biz",
+        "tier": 0,
+        "price": 0,
+        "icon": "⌁",
+        "detail": "Standart iz genişliği",
+        "effect": {
+          "tip": 1
+        }
+      },
+      {
+        "id": "needle-steel",
+        "category": "needle",
+        "name": "Çelik Hatip Biz",
+        "tier": 1,
+        "price": 36,
+        "icon": "⌁",
+        "detail": "%25 daha dar temas izi",
+        "effect": {
+          "tip": 0.75
+        }
+      },
+      {
+        "id": "needle-fine",
+        "category": "needle",
+        "name": "Kuyumcu İğnesi",
+        "tier": 2,
+        "price": 82,
+        "icon": "⌁",
+        "detail": "%45 daha dar temas izi",
+        "effect": {
+          "tip": 0.55
+        }
+      },
+      {
+        "id": "needle-wide",
+        "category": "needle",
+        "name": "Geniş ahşap biz",
+        "tier": 1,
+        "price": 42,
+        "icon": "✦",
+        "detail": "Geniş temas, yumuşak ve kalın iz",
+        "effect": {
+          "tip": 1.55
+        }
+      },
+      {
+        "id": "needle-micro",
+        "category": "needle",
+        "name": "Mikro metal biz",
+        "tier": 2,
+        "price": 96,
+        "icon": "✦",
+        "detail": "Çok ince detay, kontrollü keskin iz",
+        "effect": {
+          "tip": 0.33
+        }
+      },
+      {
+        "id": "comb-basic",
+        "category": "comb",
+        "name": "Çırak Tarağı",
+        "tier": 0,
+        "price": 0,
+        "icon": "╫",
+        "detail": "7 diş · dengeli klasik tarama",
+        "effect": {
+          "teeth": 7,
+          "spacing": 0.39,
+          "tip": 0.17,
+          "drag": 1,
+          "stagger": 0
+        }
+      },
+      {
+        "id": "comb-fine",
+        "category": "comb",
+        "name": "Usta İnce Tarak",
+        "tier": 1,
+        "price": 75,
+        "icon": "╫",
+        "detail": "19 ince diş · sık, hassas tarama",
+        "effect": {
+          "teeth": 19,
+          "spacing": 0.18,
+          "tip": 0.075,
+          "drag": 0.86,
+          "stagger": 0
+        }
+      },
+      {
+        "id": "comb-wide",
+        "category": "comb",
+        "name": "Geniş Gelgit Tarağı",
+        "tier": 1,
+        "price": 58,
+        "icon": "╫",
+        "detail": "5 kalın diş · derin ve geniş dalga",
+        "effect": {
+          "teeth": 5,
+          "spacing": 0.78,
+          "tip": 0.28,
+          "drag": 1.25,
+          "stagger": 0
+        }
+      },
+      {
+        "id": "comb-double",
+        "category": "comb",
+        "name": "Çift Sıra Tarak",
+        "tier": 2,
+        "price": 124,
+        "icon": "╫",
+        "detail": "15 şaşırtmalı diş · örgü desen",
+        "effect": {
+          "teeth": 15,
+          "spacing": 0.23,
+          "tip": 0.11,
+          "drag": 1.15,
+          "stagger": 0.26
+        }
+      },
+      {
+        "id": "comb-wave",
+        "category": "comb",
+        "name": "Kavisli Arabesk Tarak",
+        "tier": 2,
+        "price": 145,
+        "icon": "╫",
+        "detail": "11 diş · kavisli, ritmik çekiş",
+        "effect": {
+          "teeth": 11,
+          "spacing": 0.39,
+          "tip": 0.14,
+          "drag": 1.1,
+          "stagger": 0.45
+        }
+      },
+      {
+        "id": "comb-crescent",
+        "category": "comb",
+        "name": "Hilal Tarağı",
+        "tier": 1,
+        "price": 85,
+        "icon": "☾",
+        "detail": "9 diş · kıvrımlı hilal izi",
+        "effect": {
+          "teeth": 9,
+          "spacing": 0.48,
+          "tip": 0.15,
+          "drag": 1.06,
+          "stagger": 0,
+          "curve": 0.75
+        }
+      },
+      {
+        "id": "comb-scallop",
+        "category": "comb",
+        "name": "Sümbül Dalga Tarağı",
+        "tier": 2,
+        "price": 120,
+        "icon": "✿",
+        "detail": "13 diş · dalgalı çiçek ritmi",
+        "effect": {
+          "teeth": 13,
+          "spacing": 0.28,
+          "tip": 0.12,
+          "drag": 0.96,
+          "stagger": 0,
+          "wave": 0.46
+        }
+      },
+      {
+        "id": "comb-spaced",
+        "category": "comb",
+        "name": "Dörtlü Geniş Desen Tarağı",
+        "tier": 1,
+        "price": 55,
+        "icon": "╫",
+        "detail": "4 geniş diş · kalın paralel damar",
+        "effect": {
+          "teeth": 4,
+          "spacing": 1.18,
+          "tip": 0.33,
+          "drag": 1.3,
+          "stagger": 0
+        }
+      },
+      {
+        "id": "tray-basic",
+        "category": "tray",
+        "name": "Çırak teknesi",
+        "tier": 0,
+        "price": 0,
+        "icon": "▱",
+        "detail": "45 × 30 cm · orta boy, standart dalga",
+        "effect": {
+          "wave": 1,
+          "rim": null,
+          "scale": 1,
+          "cm": [
+            45,
+            30
+          ]
+        }
+      },
+      {
+        "id": "tray-brass",
+        "category": "tray",
+        "name": "Pirinç Atölye Teknesi",
+        "tier": 1,
+        "price": 95,
+        "icon": "▱",
+        "detail": "54 × 36 cm · geniş tekne, pirinç çerçeve",
+        "effect": {
+          "wave": 0.83,
+          "rim": "#efd197",
+          "scale": 1.2,
+          "cm": [
+            54,
+            36
+          ]
+        }
+      },
+      {
+        "id": "tray-silver",
+        "category": "tray",
+        "name": "Gümüş Usta Teknesi",
+        "tier": 2,
+        "price": 180,
+        "icon": "▱",
+        "detail": "60 × 40 cm · en geniş, daha sönük dalga",
+        "effect": {
+          "wave": 0.66,
+          "rim": "#c8d4d7",
+          "scale": 1.3333333333333333,
+          "cm": [
+            60,
+            40
+          ]
+        }
+      },
+      {
+        "id": "tray-pocket",
+        "category": "tray",
+        "name": "Mini Deneme Teknesi",
+        "tier": 1,
+        "price": 32,
+        "icon": "▱",
+        "detail": "30 × 20 cm · küçük alanda güçlü tepki",
+        "effect": {
+          "wave": 1.18,
+          "rim": "#bd8d69",
+          "scale": 0.6666666666666666,
+          "cm": [
+            30,
+            20
+          ]
+        }
+      },
+      {
+        "id": "tray-compact",
+        "category": "tray",
+        "name": "Seyahat Teknesi",
+        "tier": 1,
+        "price": 58,
+        "icon": "▱",
+        "detail": "36 × 24 cm · kompakt, canlı dalga",
+        "effect": {
+          "wave": 1.09,
+          "rim": "#9db5b4",
+          "scale": 0.8,
+          "cm": [
+            36,
+            24
+          ]
+        }
+      },
+      {
+        "id": "paper-basic",
+        "category": "paper",
+        "name": "Çırak kâğıdı",
+        "tier": 0,
+        "price": 0,
+        "icon": "▧",
+        "detail": "Standart renk tutma · ücretsiz pratik",
+        "effect": {
+          "retention": 0.94,
+          "tone": "#f4eddf",
+          "fiber": 0.7,
+          "bleed": 0.03
+        }
+      },
+      {
+        "id": "paper-cotton",
+        "category": "paper",
+        "name": "Pamuk Lifli Kâğıt",
+        "tier": 1,
+        "price": 24,
+        "pack": 6,
+        "icon": "▧",
+        "detail": "6 yaprak · daha canlı aktarım",
+        "effect": {
+          "retention": 0.98,
+          "tone": "#f7f1e6",
+          "fiber": 1.25,
+          "bleed": 0.055
+        }
+      },
+      {
+        "id": "paper-washi",
+        "category": "paper",
+        "name": "El Yapımı Usta Kâğıdı",
+        "tier": 2,
+        "price": 54,
+        "pack": 10,
+        "icon": "▧",
+        "detail": "10 yaprak · tam renk tutma",
+        "effect": {
+          "retention": 1,
+          "tone": "#f8f4ec",
+          "fiber": 0.4,
+          "bleed": 0
+        }
+      },
+      {
+        "id": "paper-kraft",
+        "category": "paper",
+        "name": "Doğal Lifli Kraft",
+        "tier": 1,
+        "price": 18,
+        "pack": 8,
+        "icon": "▧",
+        "detail": "8 yaprak · sıcak ton, kaba lif ve düşük tutma",
+        "effect": {
+          "retention": 0.85,
+          "tone": "#d7b889",
+          "fiber": 1.9,
+          "bleed": 0.085
+        }
+      },
+      {
+        "id": "paper-satin",
+        "category": "paper",
+        "name": "İpek Dokulu Saten Kâğıt",
+        "tier": 2,
+        "price": 62,
+        "pack": 8,
+        "icon": "▧",
+        "detail": "8 yaprak · düzgün yüzey, yüksek kontrast, az yayılma",
+        "effect": {
+          "retention": 0.995,
+          "tone": "#fff9ed",
+          "fiber": 0.16,
+          "bleed": 0.012
+        }
+      }
+    ]
+  },
+  "inventoryReference": {
+    "schemaVersion": 1,
+    "statusLegend": {
+      "functional": "Same general interaction, not verified commercial product",
+      "approximate": "Runtime family, not exact measurements",
+      "partial": "Some mechanism exists; full item/recipe not implemented",
+      "pending": "Reference only"
+    },
+    "records": [
+      {
+        "id": "bath-ready",
+        "category": "Banyo",
+        "name": "Hazır kitre",
+        "design": "Hızlı deneme; kıvam profili hazır",
+        "variant": "Ambalaj farkı yok",
+        "reference": "https://www.karinsanat.com/products/karin-sivi-kitre-1000-ml",
+        "status": "partial",
+        "runtime": [
+          "prep:kitre"
+        ]
+      },
+      {
+        "id": "bath-leaf",
+        "category": "Banyo",
+        "name": "Doğal yaprak kitre",
+        "design": "Hazırlama/süzme/dinlendirme; kıvam kontrolü",
+        "variant": "Reçete, oyun ayarı",
+        "reference": "https://www.karinsanat.com/products/karin-yaprak-kitre-gum-tragacanth-100-gr",
+        "status": "partial",
+        "runtime": [
+          "prep:kitre"
+        ]
+      },
+      {
+        "id": "bath-carra",
+        "category": "Banyo",
+        "name": "Deniz kadayıfı",
+        "design": "Farklı hazırlık profili; viskozluk karşılaştırması",
+        "variant": "Tek ürün; Japon ve diğerleri alternatif",
+        "reference": "https://www.karinsanat.com/products/karin-deniz-kadayifi-carragenan-250-gr",
+        "status": "partial",
+        "runtime": [
+          "prep:kitre"
+        ]
+      },
+      {
+        "id": "bath-gall",
+        "category": "Banyo",
+        "name": "Öd",
+        "design": "Yüzey gerilimi/yayılma ayarı",
+        "variant": "Kokusuz aynı mekanizma, ayrı eşya yok",
+        "reference": "https://www.karinsanat.com/products/karin-sigir-odu-250-ml",
+        "status": "functional",
+        "runtime": [
+          "prep:od"
+        ]
+      },
+      {
+        "id": "paint-ready",
+        "category": "Boya",
+        "name": "Hazır standart",
+        "design": "Kolay başlangıç ve dengeli damla",
+        "variant": "Ortak renk paleti",
+        "reference": "https://www.karinsanat.com/products/karin-kolay-ebru-boyasi-401-mavi-30-cc",
+        "status": "functional",
+        "runtime": [
+          "pigment-basic"
+        ]
+      },
+      {
+        "id": "paint-classic",
+        "category": "Boya",
+        "name": "Klasik ezilmiş pigment",
+        "design": "Geleneksel hazırlık, öd ve su ayarı",
+        "variant": "Ortak renk paleti",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-boyasi-401-pigment-mavi-105-ml",
+        "status": "approximate",
+        "runtime": [
+          "pigment-master",
+          "pigment-mineral"
+        ]
+      },
+      {
+        "id": "paint-earth",
+        "category": "Boya",
+        "name": "Mineral/oksit pigment",
+        "design": "Tane ve yoğunluk profili; ölçümlerle ayarlanır",
+        "variant": "Ortak doğal tonlar",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-boyasi-601-oksit-sari-105-ml",
+        "status": "functional",
+        "runtime": [
+          "pigment-earth",
+          "pigment-mineral"
+        ]
+      },
+      {
+        "id": "paint-light",
+        "category": "Boya",
+        "name": "Hafif zemin boyası",
+        "design": "Hat arka planına düşük örtücülük",
+        "variant": "Hafif tonlar; ayrı SKU yok",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-boyasi-902-zemin-renkleri-acik-mavi-105-ml",
+        "status": "functional",
+        "runtime": [
+          "pigment-wash"
+        ]
+      },
+      {
+        "id": "paint-metal",
+        "category": "Boya",
+        "name": "Metalik/sedef boya",
+        "design": "Optik yansıma/parıltı; fizik farkı ölçülmedikçe aynı",
+        "variant": "Altın/bakır/gümüş/sedef; neon sadece renk seçeneği",
+        "reference": "https://colorbox.com.tr/products/artdeco-metalik-ebru-boyasi-30ml-sedef-20",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "brush-mix",
+        "category": "Fırça",
+        "name": "Karıştırma fırçası",
+        "design": "Boya karıştırma, ayrı boya kaplarında",
+        "variant": "Gül dalı sap",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-at-kili-karistirma-fircasi",
+        "status": "partial",
+        "runtime": [
+          "prep"
+        ]
+      },
+      {
+        "id": "brush-small",
+        "category": "Fırça",
+        "name": "İnce serpme fırçası",
+        "design": "Düşük yük, küçük damlalar",
+        "variant": "Küçük yoğunluk",
+        "reference": "https://www.marmorierfarben.com/en/Small-Marbling-Sprinkle-Brush-with-Rose-Branch-Handle",
+        "status": "approximate",
+        "runtime": [
+          "brush-basic"
+        ]
+      },
+      {
+        "id": "brush-standard",
+        "category": "Fırça",
+        "name": "Standart at kılı serpme",
+        "design": "Genel desen, standart serpme",
+        "variant": "Ortak renk yükü",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-at-kili-serpme-fircasi",
+        "status": "functional",
+        "runtime": [
+          "brush-rose"
+        ]
+      },
+      {
+        "id": "brush-battal",
+        "category": "Fırça",
+        "name": "Battal fırçası",
+        "design": "Geniş zemin, daha çok ve iri damla",
+        "variant": "Orta-geniş demet",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-at-kili-battal-fircasi",
+        "status": "approximate",
+        "runtime": [
+          "brush-master"
+        ]
+      },
+      {
+        "id": "brush-thick",
+        "category": "Fırça",
+        "name": "Kalın battal fırçası",
+        "design": "Yüksek yük, büyük alan kaplama",
+        "variant": "Geniş demet",
+        "reference": "https://www.verasanat.com/urun/ayan-ebru-fircasi-kalin-battal",
+        "status": "approximate",
+        "runtime": [
+          "brush-master",
+          "brush-fan"
+        ]
+      },
+      {
+        "id": "comb-fine",
+        "category": "Tarak",
+        "name": "Sık tarak 5 mm",
+        "design": "İnce paralel desenler",
+        "variant": "Boy tekneye göre; 7 mm ara ayar",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-taragi-35-cm-5-mm-aralikli",
+        "status": "approximate",
+        "runtime": [
+          "comb-fine"
+        ]
+      },
+      {
+        "id": "comb-wide",
+        "category": "Tarak",
+        "name": "Geniş tarak 9 mm",
+        "design": "Daha geniş düzenli iz",
+        "variant": "Boy tekneye göre",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-taragi-35-cm-9-mm-aralikli",
+        "status": "approximate",
+        "runtime": [
+          "comb-wide"
+        ]
+      },
+      {
+        "id": "comb-wave",
+        "category": "Tarak",
+        "name": "Gelgit tarağı",
+        "design": "Geniş karşılıklı gelgit çizgisi",
+        "variant": "20/30 mm ayarı",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-gelgit-taragi-50-cm-2-cm-aralikli",
+        "status": "functional",
+        "runtime": [
+          "comb-wave"
+        ]
+      },
+      {
+        "id": "comb-bouquet",
+        "category": "Tarak",
+        "name": "Buket tarağı",
+        "design": "Şaşırtmalı floral/zikzak",
+        "variant": "40/50 mm ayarı",
+        "reference": "https://www.marmorierfarben.com/en/Marmorier-Kamm-Bukett-Zickzack-35cm-40mm-fuer-A4-Wannen",
+        "status": "approximate",
+        "runtime": [
+          "comb-crescent",
+          "comb-double"
+        ]
+      },
+      {
+        "id": "comb-hatip",
+        "category": "Tarak",
+        "name": "Hatip bölmeli tarak",
+        "design": "Bölümlü motif yerleşimi; gerçek geometri ayrıca doğrulanacak",
+        "variant": "6/9 bölmeli ayarı",
+        "reference": "https://www.verasanat.com/urun/ayan-ebru-hatip-taragi",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "biz-fine",
+        "category": "Biz",
+        "name": "Hassas biz 0,5 mm",
+        "design": "İnce çekiş/hatip detayı",
+        "variant": "0.7 mm ara ölçek",
+        "reference": "https://www.marmorierfarben.com/en/Karin-Marbling-Stylus-0-5mm",
+        "status": "approximate",
+        "runtime": [
+          "needle-micro",
+          "needle-fine"
+        ]
+      },
+      {
+        "id": "biz-medium",
+        "category": "Biz",
+        "name": "Orta biz 1,5 mm",
+        "design": "Şekillendirme ve orta iz",
+        "variant": "2 mm ara ölçek",
+        "reference": "https://www.marmorierfarben.com/en/Karin-Marbling-Stylus-1-5mm",
+        "status": "approximate",
+        "runtime": [
+          "needle-steel"
+        ]
+      },
+      {
+        "id": "biz-large",
+        "category": "Biz",
+        "name": "Kalın biz 3 mm",
+        "design": "Daha geniş şekil itişi",
+        "variant": "3 mm",
+        "reference": "https://www.marmorierfarben.com/en/Karin-Marbling-Stylus-3-0mm",
+        "status": "approximate",
+        "runtime": [
+          "needle-wide"
+        ]
+      },
+      {
+        "id": "biz-drop",
+        "category": "Biz",
+        "name": "Damla çubuğu 4 mm",
+        "design": "Daha yüksek boya dozu; işlev kalibrasyonu",
+        "variant": "4 mm; 5 mm ileri ölçü adayı",
+        "reference": "https://www.marmorierfarben.com/en/Karin-Marbling-Stylus-4-0mm",
+        "status": "partial",
+        "runtime": [
+          "tool:drop"
+        ]
+      },
+      {
+        "id": "biz-flower",
+        "category": "Biz",
+        "name": "Değişebilir çiçek ucu",
+        "design": "Çoklu uç ile çiçek yerleşimi",
+        "variant": "4/5/6/8/12 yaprak ve sümbül modülü",
+        "reference": "https://www.marmorierfarben.com/en/Ahsen-Marbling-Stylus-6-Petal-Flower",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "tray-a4",
+        "category": "Tekne",
+        "name": "A4 pratik teknesi",
+        "design": "Küçük masa, hafif oturum",
+        "variant": "A4, plastik/çelik görünüm",
+        "reference": "https://www.karinsanat.com/products/karin-paslanmaz-celik-ebru-teknesi-a4",
+        "status": "functional",
+        "runtime": [
+          "format:a4",
+          "format:a4p"
+        ]
+      },
+      {
+        "id": "tray-2535",
+        "category": "Tekne",
+        "name": "25×35 cm tekne",
+        "design": "Orta ölçek, ayarlı gerçek alan",
+        "variant": "304 çelik; iç/dış ölçü kontrolü",
+        "reference": "https://www.verasanat.com/urun/ayan-ebru-teknesi-25x35-cm-kod-304-paslanmaz-celik",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "tray-a3",
+        "category": "Tekne",
+        "name": "A3 sanat teknesi",
+        "design": "Daha geniş çizim alanı",
+        "variant": "A3, ayarlı oran",
+        "reference": "https://www.karinsanat.com/products/karin-paslanmaz-celik-ebru-teknesi-a3",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "tray-3550",
+        "category": "Tekne",
+        "name": "35×50 cm atölye teknesi",
+        "design": "Tam atölye ve uzun tarak",
+        "variant": "Ahşap/çelik görünüm, alt ışık ayarı",
+        "reference": "https://www.karinsanat.com/products/karin-paslanmaz-celik-ebru-teknesi-35x50-cm",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "tray-5171",
+        "category": "Tekne",
+        "name": "51×71 cm usta teknesi",
+        "design": "Geniş eser, daha çok yüzey ve alet mesafesi",
+        "variant": "Geniş alan; GPU yüküne göre kalite",
+        "reference": "https://www.karinsanat.com/products/karin-paslanmaz-celik-ebru-teknesi-51x72-cm",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "paper-white",
+        "category": "Kâğıt",
+        "name": "Beyaz 90 g/m²",
+        "design": "Standart referans baskı",
+        "variant": "A4 ve tekneye göre ebat",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-kagidi-beyaz-a4-90-gr-100-ad",
+        "status": "approximate",
+        "runtime": [
+          "paper-basic"
+        ]
+      },
+      {
+        "id": "paper-samua",
+        "category": "Kâğıt",
+        "name": "Şamua 70 g/m²",
+        "design": "İnce kâğıt profili; kaldırma ve kıvrım",
+        "variant": "Tekneye göre ebat",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-kagidi-samua-25x35cm-70-gr-100-ad",
+        "status": "approximate",
+        "runtime": [
+          "paper-cotton"
+        ]
+      },
+      {
+        "id": "paper-kraft",
+        "category": "Kâğıt",
+        "name": "Kraft 70 g/m²",
+        "design": "Kraft görünüm/lif; emme ayrı ölçülür",
+        "variant": "Doğal kahve ton",
+        "reference": "https://www.verasanat.com/urun/ayan-ebru-kagit-kraft-70-gr-35x50-cm-1-adet-fiyati",
+        "status": "approximate",
+        "runtime": [
+          "paper-kraft"
+        ]
+      },
+      {
+        "id": "paper-ivory",
+        "category": "Kâğıt",
+        "name": "Fildişi 80 g/m²",
+        "design": "Hat ve zemin tasarımı; kağıt tonu",
+        "variant": "Açık ton seçenekleri",
+        "reference": "https://www.verasanat.com/urun/ayan-ebru-kagit-fantazi-fildisi-80-gr-35x50-cm-50-li-paket",
+        "status": "approximate",
+        "runtime": [
+          "paper-washi"
+        ]
+      },
+      {
+        "id": "paper-heavy",
+        "category": "Kâğıt",
+        "name": "Kalın kâğıt 110 g/m²",
+        "design": "Daha rijit kaldırma adayı; kalite ölçülmeli",
+        "variant": "Ağır kağıt; siyah 100 g renk/alternatif",
+        "reference": "https://colorbox.com.tr/products/artdeco-ebru-kagidi-110gr-35x50cm",
+        "status": "approximate",
+        "runtime": [
+          "paper-satin"
+        ]
+      },
+      {
+        "id": "prep-muller",
+        "category": "Hazırlık",
+        "name": "Mermer desteseng",
+        "design": "Boya ezme ve tane boyu kontrolü",
+        "variant": "Cam ezici aynı işin alternatif görünümü",
+        "reference": "https://www.karinsanat.com/products/karin-yekpare-mermer-dest-i-seng-tasi-1280-gram",
+        "status": "partial",
+        "runtime": [
+          "prep"
+        ]
+      },
+      {
+        "id": "prep-jar",
+        "category": "Hazırlık",
+        "name": "Cam boya kabı",
+        "design": "Karıştırma, saklama, boya yükleme",
+        "variant": "105 ml temel; diğer hacimler parametrik",
+        "reference": "https://www.karinsanat.com/products/karistirma-kavanozu-cam-105-cc",
+        "status": "partial",
+        "runtime": [
+          "prep"
+        ]
+      },
+      {
+        "id": "prep-pipette",
+        "category": "Hazırlık",
+        "name": "Ölçekli pipet",
+        "design": "Hassas doz ve damlatma; hava üfleme modu ayrı işlev",
+        "variant": "Boyut parametresi",
+        "reference": "https://www.umraniyehobisanat.com/urun/koza-olcekli-pipet-5li",
+        "status": "partial",
+        "runtime": [
+          "tool:drop",
+          "tool:air"
+        ]
+      },
+      {
+        "id": "prep-piset",
+        "category": "Hazırlık",
+        "name": "Dar boyunlu suluk",
+        "design": "Kontrollü su verme/durulama",
+        "variant": "250 ml; kap hacmi ayrı SKU değil",
+        "reference": "https://www.karinsanat.com/products/karin-suluk-dar-boyun-250-ml",
+        "status": "partial",
+        "runtime": [
+          "prep"
+        ]
+      },
+      {
+        "id": "fx-spread",
+        "category": "Efekt",
+        "name": "Yayılma artırıcı",
+        "design": "Var olan pigment filminde itme/boşluk; yeni pigment eklemez",
+        "variant": "Sabun benzeri görsel devre, gerçek kimya tarifi yok",
+        "reference": "https://colorbox.com.tr/products/artdeco-ebru-boyalari-icin-yayilma-arttirici-30ml",
+        "status": "functional",
+        "runtime": [
+          "tool:soap"
+        ]
+      },
+      {
+        "id": "fx-mask",
+        "category": "Efekt",
+        "name": "Arap zamkı maskesi",
+        "design": "Akkase/negatif alan maskesi",
+        "variant": "Katı ve sıvı tek mekanizma",
+        "reference": "https://www.karinsanat.com/products/karin-sivi-arap-zamki-100-ml",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "fx-tiger",
+        "category": "Efekt",
+        "name": "Kaplan gözü damlası",
+        "design": "Yalnız seçili damlada halkalı / kırçıllı efekt",
+        "variant": "Damlaya özel; tüm boya havuzuna yayılmaz",
+        "reference": "https://www.karinsanat.com/products/karin-kaplan-gozu-sivisi-100-ml",
+        "status": "functional",
+        "runtime": [
+          "tool:tiger"
+        ]
+      },
+      {
+        "id": "fx-neft",
+        "category": "Efekt",
+        "name": "Neftli desen (sanal)",
+        "design": "Desende küçük boşluklar; gerçek kimyasal ürün veya tarif değil",
+        "variant": "Sadece sanal eğitim efekti",
+        "reference": "https://islamansiklopedisi.org.tr/ebr%C3%BB",
+        "status": "pending",
+        "runtime": []
+      },
+      {
+        "id": "care-clean",
+        "category": "Bakım",
+        "name": "Yüzey temizleme kâğıdı",
+        "design": "Artık pigmenti temizleme; atık muhasebesi",
+        "variant": "Ebat parametresi",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-temizleme-kagidi-35x50-200-ad",
+        "status": "partial",
+        "runtime": [
+          "tool:reset"
+        ]
+      },
+      {
+        "id": "care-dry",
+        "category": "Bakım",
+        "name": "Kurutma rafı",
+        "design": "Baskıyı kurutma ve eser saklama",
+        "variant": "10/20 raf aynı işlev",
+        "reference": "https://www.karinsanat.com/products/karin-ebru-acik-kurutma-rafi-10-raf-ayous-sasi-60x80",
+        "status": "partial",
+        "runtime": [
+          "paper-contact"
+        ]
+      }
+    ]
+  },
+  "formats": {
+    "classic": {
+      "label": "3:2 · 45 × 30 cm",
+      "cm": [
+        45,
+        30
+      ],
+      "world": {
+        "width": 9.03,
+        "depth": 6.06
+      }
+    },
+    "a4": {
+      "label": "A4 yatay · 29,7 × 21 cm",
+      "cm": [
+        29.7,
+        21
+      ],
+      "world": {
+        "width": 5.9597999999999995,
+        "depth": 4.2139999999999995
+      }
+    },
+    "a4p": {
+      "label": "A4 dikey · 21 × 29,7 cm",
+      "cm": [
+        21,
+        29.7
+      ],
+      "world": {
+        "width": 4.2139999999999995,
+        "depth": 5.9597999999999995
+      }
+    },
+    "wide": {
+      "label": "16:9 · 48 × 27 cm",
+      "cm": [
+        48,
+        27
+      ],
+      "world": {
+        "width": 9.631999999999998,
+        "depth": 5.417999999999999
+      }
+    },
+    "fourthree": {
+      "label": "4:3 · 40 × 30 cm",
+      "cm": [
+        40,
+        30
+      ],
+      "world": {
+        "width": 8.026666666666667,
+        "depth": 6.02
+      }
+    },
+    "square": {
+      "label": "1:1 · 30 × 30 cm",
+      "cm": [
+        30,
+        30
+      ],
+      "world": {
+        "width": 6.02,
+        "depth": 6.02
+      }
+    }
+  },
+  "floors": {
+    "wood": {
+      "label": "Doğal ahşap",
+      "roughness": 0.7,
+      "metalness": 0,
+      "tint": 0,
+      "black": 0
+    },
+    "stone": {
+      "label": "Açık taş",
+      "roughness": 0.63,
+      "metalness": 0,
+      "tint": 0.56,
+      "black": 0
+    },
+    "copper": {
+      "label": "Dövme bakır",
+      "roughness": 0.4,
+      "metalness": 0.74,
+      "tint": 0.87,
+      "black": 0
+    },
+    "marble": {
+      "label": "Beyaz mermer",
+      "roughness": 0.36,
+      "metalness": 0,
+      "tint": 0.8,
+      "black": 0
+    },
+    "basalt": {
+      "label": "Siyah bazalt",
+      "roughness": 0.62,
+      "metalness": 0,
+      "tint": 1,
+      "black": 1
+    }
+  },
+  "physics": {
+    "defaults": {
+      "fluidity": 0.5,
+      "eddy": 0.5,
+      "tension": 0.5,
+      "wave": 0.5
+    },
+    "presets": {
+      "traditional": {
+        "fluidity": 0.23,
+        "eddy": 0.23,
+        "tension": 0.75,
+        "wave": 0.3,
+        "mix": 0.12
+      },
+      "balanced": {
+        "fluidity": 0.5,
+        "eddy": 0.5,
+        "tension": 0.5,
+        "wave": 0.5,
+        "mix": 0.3
+      },
+      "free": {
+        "fluidity": 0.86,
+        "eddy": 0.82,
+        "tension": 0.3,
+        "wave": 0.72,
+        "mix": 0.8
+      }
+    },
+    "fields": [
+      "fluidity",
+      "eddy",
+      "tension",
+      "wave",
+      "mix",
+      "kitre",
+      "od"
+    ],
+    "labels": {
+      "fluidity": "Akışkanlık / atalet",
+      "eddy": "Girdap gücü",
+      "tension": "Yüzey gerilimi",
+      "wave": "Dalga hassasiyeti",
+      "mix": "Renk karışımı",
+      "kitre": "Kitre / kıvam",
+      "od": "Öd / yayılma"
+    },
+    "lab": [
+      {
+        "id": "soap-dispersion",
+        "title": "Dağıtıcı ve boya sınırı",
+        "procedure": "Aynı büyüklükte farklı iki pigment alanı ve ortada tek renksiz dağıtıcı dokunuş. Önce/sonra yayılma alanı, pigment-film kütle vekili, yer değiştiren renk ve basınç ölçümleri.",
+        "watch": "Mayu örneğinde deterjanlı müdahaleye verilen yerel yanıtı görsel olarak gözle. Video konsantrasyonu, viskozite ve piksel ölçüsü kalibre edilmemiştir.",
+        "params": {
+          "kitre": 0.06,
+          "od": 0.5,
+          "mix": 0.12,
+          "fluidity": 0.5,
+          "eddy": 0.5,
+          "tension": 0.5,
+          "wave": 0.5,
+          "soap": 0.72,
+          "dropRadius": 50,
+          "steps": 100,
+          "force": 35,
+          "sectors": 6
+        },
+        "refs": [
+          "mayu"
+        ]
+      },
+      {
+        "id": "tiger-eye",
+        "title": "Kaplan gözü / halka yapısı",
+        "procedure": "Tek merkezli iki katman ve tiger-eye halka etkisi; seçili tohumu ve yarıçapı A/B arasında aynı tut. Gözlenen halka, yayılma ve kütle vekili sayıları.",
+        "watch": "Halka konturu ve iç/dış doku ilişkisine bak. Tarihsel malzeme reçetesi veya kaynakla bire bir görünüm eşleşmesi iddiası yoktur.",
+        "params": {
+          "kitre": 0.62,
+          "od": 0.5,
+          "mix": 0.21,
+          "fluidity": 0.5,
+          "eddy": 0.5,
+          "tension": 0.5,
+          "wave": 0.5,
+          "soap": 0.35,
+          "dropRadius": 64,
+          "steps": 90,
+          "force": 22,
+          "sectors": 6
+        },
+        "refs": [
+          "tigerEye",
+          "garip"
+        ]
+      },
+      {
+        "id": "radial-growth",
+        "title": "Tek damla yayılımı",
+        "procedure": "Aynı rengi ve merkez noktasını kullanarak başlangıç/final yarıçap, alan ve çevre renk farkı ölç. Kıvam, gerilim, yayılma ve damla çapını değiştir.",
+        "watch": "Dairesel büyüme sırasında pigmentin yüzeyi nasıl yerinden ittiğini gözle; referans videosundan metre, zaman veya gram dönüşümü çıkarılmaz.",
+        "params": {
+          "kitre": 0.48,
+          "od": 0.66,
+          "mix": 0.2,
+          "fluidity": 0.5,
+          "eddy": 0.5,
+          "tension": 0.5,
+          "wave": 0.5,
+          "soap": 0.65,
+          "dropRadius": 46,
+          "steps": 100,
+          "force": 20,
+          "sectors": 6
+        },
+        "refs": [
+          "garip",
+          "mayu"
+        ]
+      },
+      {
+        "id": "pressure-flow",
+        "title": "Yönlü çekiş ve basınç",
+        "procedure": "Aynı başlangıç rengiyle kontrollü yönlü kuvvet uygula; projeksiyon öncesi/sonrası artık, akış RMS ve değişen piksel sayısı karşılaştırılır.",
+        "watch": "Garip Ay hareketlerinde çekişin yönü, kıvrım ve yüzeyin sönüşü niteliksel esindir; süre ve ölçek eşleşmesi ölçülmüş değildir.",
+        "params": {
+          "kitre": 0.43,
+          "od": 0.5,
+          "mix": 0.38,
+          "fluidity": 0.61,
+          "eddy": 0.46,
+          "tension": 0.5,
+          "wave": 0.5,
+          "soap": 0.65,
+          "dropRadius": 48,
+          "steps": 120,
+          "force": 95,
+          "sectors": 6
+        },
+        "refs": [
+          "garip"
+        ]
+      },
+      {
+        "id": "film-retention",
+        "title": "Pigment filmi ve renk korunumu",
+        "procedure": "Aynı pigment dağılımını sabit sayıda adım taşı. Film kütle vekili, renk farkı, değişen piksel ve basınç/akış sayılarını kaydet.",
+        "watch": "Kütle vekili gerçek gram veya film kalınlığı değildir. Referans anlatı yalnızca görsel fikir; sayıların tümü gerçek test çıktısından gelir.",
+        "params": {
+          "kitre": 0.55,
+          "od": 0.5,
+          "mix": 0.15,
+          "fluidity": 0.52,
+          "eddy": 0.5,
+          "tension": 0.5,
+          "wave": 0.5,
+          "soap": 0.65,
+          "dropRadius": 48,
+          "steps": 180,
+          "force": 65,
+          "sectors": 6
+        },
+        "refs": [
+          "garip",
+          "tigerEye"
+        ]
+      }
+    ],
+    "sources": {
+      "mayu": "https://www.youtube.com/watch?v=VfamHhme-Sc",
+      "garip": "https://www.youtube.com/watch?v=QpTvVEnfVcA",
+      "garipTechnique": "https://www.youtube.com/watch?v=vckH2SLCJjY",
+      "tigerEye": "https://www.youtube.com/watch?v=VPPYIYndna0"
+    }
+  },
+  "preparation": {
+    "purposes": {
+      "balanced": {
+        "name": "Dengeli battal",
+        "description": "Kontrollü komşu halka ve dengeli renk açılımı.",
+        "water": 0.65,
+        "kitre": 0.65,
+        "od": 0.5,
+        "pigment": 0.6
+      },
+      "fine": {
+        "name": "İnce damar",
+        "description": "Daha kıvamlı yüzey ve dar, hassas renk izleri.",
+        "water": 0.62,
+        "kitre": 0.72,
+        "od": 0.4,
+        "pigment": 0.66
+      },
+      "broad": {
+        "name": "Geniş yayılım",
+        "description": "Daha akıcı banyo, daha hafif ve genişleyen renk alanları.",
+        "water": 0.78,
+        "kitre": 0.46,
+        "od": 0.62,
+        "pigment": 0.48
+      }
+    },
+    "materials": {
+      "name": "Atölye hazırlığı",
+      "water": 0.65,
+      "pigment": 0.6,
+      "labels": {
+        "water": "Su / seyreltme",
+        "kitre": "Kıvamlandırıcı (kitre)",
+        "od": "Yüzey etkin bileşen (öd)",
+        "pigment": "Pigment yoğunluğu"
+      },
+      "traits": {
+        "spread": 1,
+        "opacity": 1,
+        "density": 1,
+        "affinity": 1,
+        "softness": 1,
+        "grain": 1
+      },
+      "fictional": false
+    }
+  },
+  "hand": {
+    "handedness": "right",
+    "speedGain": 1,
+    "pressureGain": 1,
+    "rotationGain": 1,
+    "tiltGain": 1,
+    "velocityPressure": 0.18,
+    "smoothing": 52,
+    "reduceMotion": false
+  },
+  "autoStyles": {
+    "battal": "Battal",
+    "gelgit": "Gelgit",
+    "tarakli": "Taraklı",
+    "hatip": "Hatip · halkalı motif",
+    "cicek": "Çiçek kompozisyonu",
+    "rastgele": "Sürpriz"
+  },
+  "paper": {
+    "edges": [
+      "top",
+      "bottom",
+      "left",
+      "right"
+    ],
+    "contact": [
+      16,
+      12
+    ]
+  },
+  "artwork": {
+    "mime": "application/x-ebru-atlas",
+    "maxWidth": 2880,
+    "maxHeight": 1920,
+    "maxBytes": 22122520
+  },
+  "replay": {
+    "size": [
+      512,
+      384
+    ],
+    "coordinates": "pixel-space, x right y down; adapter handles vertical flip",
+    "dt": 0.016666666666666666,
+    "boundary": [
+      {
+        "x": 256,
+        "y": 192,
+        "radius": 70
+      },
+      {
+        "x": 4,
+        "y": 192,
+        "radius": 70
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "radius": 70
+      }
+    ],
+    "base": {
+      "x": 215,
+      "y": 190,
+      "radius": 70,
+      "color": "#ff0000"
+    },
+    "growth": [
+      {
+        "x": 280,
+        "y": 190,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 280,
+        "y": 190,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 280,
+        "y": 190,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 280,
+        "y": 190,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 271.29165124598853,
+        "y": 222.5,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 271.29165124598853,
+        "y": 222.5,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 271.29165124598853,
+        "y": 222.5,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 271.29165124598853,
+        "y": 222.5,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 247.5,
+        "y": 246.2916512459885,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 247.5,
+        "y": 246.2916512459885,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 247.5,
+        "y": 246.2916512459885,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 247.5,
+        "y": 246.2916512459885,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 215,
+        "y": 255,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 215,
+        "y": 255,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 215,
+        "y": 255,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 215,
+        "y": 255,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 182.5,
+        "y": 246.29165124598853,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 182.5,
+        "y": 246.29165124598853,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 182.5,
+        "y": 246.29165124598853,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 182.5,
+        "y": 246.29165124598853,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 158.70834875401147,
+        "y": 222.5,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 158.70834875401147,
+        "y": 222.5,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 158.70834875401147,
+        "y": 222.5,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 158.70834875401147,
+        "y": 222.5,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 150,
+        "y": 190,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 150,
+        "y": 190,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 150,
+        "y": 190,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 150,
+        "y": 190,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 158.70834875401147,
+        "y": 157.50000000000003,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 158.70834875401147,
+        "y": 157.50000000000003,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 158.70834875401147,
+        "y": 157.50000000000003,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 158.70834875401147,
+        "y": 157.50000000000003,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 182.49999999999997,
+        "y": 133.7083487540115,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 182.49999999999997,
+        "y": 133.7083487540115,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 182.49999999999997,
+        "y": 133.7083487540115,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 182.49999999999997,
+        "y": 133.7083487540115,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 215,
+        "y": 125,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 215,
+        "y": 125,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 215,
+        "y": 125,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 215,
+        "y": 125,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 247.5,
+        "y": 133.7083487540115,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 247.5,
+        "y": 133.7083487540115,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 247.5,
+        "y": 133.7083487540115,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 247.5,
+        "y": 133.7083487540115,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 271.2916512459885,
+        "y": 157.49999999999997,
+        "color": "#0000ff",
+        "radius": 9.5,
+        "previous": 0,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 271.2916512459885,
+        "y": 157.49999999999997,
+        "color": "#0000ff",
+        "radius": 13.435028842544403,
+        "previous": 9.5,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 271.2916512459885,
+        "y": 157.49999999999997,
+        "color": "#0000ff",
+        "radius": 16.454482671904334,
+        "previous": 13.435028842544403,
+        "filmMassRadius": 19
+      },
+      {
+        "x": 271.2916512459885,
+        "y": 157.49999999999997,
+        "color": "#0000ff",
+        "radius": 19,
+        "previous": 16.454482671904334,
+        "filmMassRadius": 19
+      }
+    ],
+    "comb": [
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 140,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 140,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 150,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 150,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 160,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 160,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 170,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 170,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 180,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 180,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 190,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 190,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 200,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 200,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 210,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 210,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 220,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 220,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 230,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 230,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 240,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 240,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 250,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 250,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 260,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 260,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 270,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 270,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 280,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 280,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "dt": 0.016666666666666666,
+        "impulses": [
+          {
+            "x": 290,
+            "y": 100,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 110,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 120,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 130,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 140,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 150,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 160,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 170,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 180,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 190,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 200,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 210,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 220,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 230,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 240,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 250,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 260,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 270,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          },
+          {
+            "x": 290,
+            "y": 280,
+            "dx": 10,
+            "dy": 0,
+            "radius": 5
+          }
+        ]
+      }
+    ]
+  },
+  "acceptance": {
+    "idealAbsRelative": 0.01,
+    "repeatedRedAbsRelative": 0.01,
+    "edgeAndCornerRelative": 0.01,
+    "maxFarChange": 0,
+    "farX": 420,
+    "finite": true,
+    "notes": "No global pigment rescale or fabricated metrics. Separate surface solver and display optics. Recalibrate geometry and GPU readback independently on each engine."
+  }
+}

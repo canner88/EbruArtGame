@@ -1,9 +1,10 @@
+import {ACTIVE_TRAY_FORMAT,formatPixels} from './tray-formats.js';
 // Pixel-space marbling approximation. It is an artistic deformation, not a CFD solver.
 export const RESOLUTIONS={balanced:[1440,960],hd:[1920,1280],ultra:[2880,1920]};
 export function normalizeResolution(value){return Object.hasOwn(RESOLUTIONS,value)?value:'hd';}
 let requested='hd';try{if(typeof location!=='undefined')requested=new URLSearchParams(location.search).get('resolution')||localStorage.getItem('ebru-resolution-v1')||'hd';}catch{}
 export const RESOLUTION=normalizeResolution(requested);
-export const [WIDTH,HEIGHT]=RESOLUTIONS[RESOLUTION];
+export const [WIDTH,HEIGHT]=formatPixels(ACTIVE_TRAY_FORMAT,RESOLUTIONS[RESOLUTION]);
 export const RES_SCALE=WIDTH/960;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 export function hexRgb(hex) {

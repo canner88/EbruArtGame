@@ -14,23 +14,32 @@ const FICTIONAL_MATERIALS={
  amerika:{name:'Modern neon döküş karışımı',water:.86,pigment:.48,labels:{water:'Neon döküş suyu',kitre:'Akış taşıyıcı (oyun)',od:'Serbest yayılım düzenleyici (oyun)',pigment:'Canlı neon tonları'},traits:{spread:1.31,opacity:.94,density:.78,affinity:1.28,softness:1.34,grain:.83}}
 };
 export function regionalPreparationMaterials(theme){const p=FICTIONAL_MATERIALS[theme]??OLD_MATERIAL;return {...p,fictional:!!FICTIONAL_MATERIALS[theme],labels:{...p.labels},traits:{...p.traits}};}
-export function prepDefaults(theme='osmanli'){
- const b=regionalBath(theme),m=regionalPreparationMaterials(theme);
- return {water:m.water,kitre:b.kitre,od:b.od,pigment:m.pigment,stir:0,rest:0,mix:[],name:''};
+export const OTTOMAN_PREP_PURPOSES=Object.freeze({balanced:{name:'Dengeli battal',description:'Kontrollü komşu halka ve dengeli renk açılımı.',water:.65,kitre:.65,od:.50,pigment:.60},fine:{name:'İnce damar',description:'Daha kıvamlı yüzey ve dar, hassas renk izleri.',water:.62,kitre:.72,od:.40,pigment:.66},broad:{name:'Geniş yayılım',description:'Daha akıcı banyo, daha hafif ve genişleyen renk alanları.',water:.78,kitre:.46,od:.62,pigment:.48}});
+export function preparationPurpose(theme,id='balanced'){
+ if(theme==='osmanli'){const key=Object.hasOwn(OTTOMAN_PREP_PURPOSES,id)?id:'balanced';return {id:key,...OTTOMAN_PREP_PURPOSES[key]};}
+ const b=regionalBath(theme),m=regionalPreparationMaterials(theme);return {id:'balanced',name:b.name,description:b.detail,water:m.water,kitre:b.kitre,od:b.od,pigment:m.pigment};
+}
+export function prepDefaults(theme='osmanli',purpose='balanced'){
+ const p=preparationPurpose(theme,purpose);return {water:p.water,kitre:p.kitre,od:p.od,pigment:p.pigment,purpose:p.id,stir:0,rest:0,mix:[],name:''};
 }
 export function normalizePrep(raw={},theme='osmanli'){
- const d=prepDefaults(theme);
- return {water:cap(n(raw?.water,d.water),.35,1),kitre:cap(n(raw?.kitre,d.kitre)),od:cap(n(raw?.od,d.od)),pigment:cap(n(raw?.pigment,d.pigment)),stir:Math.floor(cap(n(raw?.stir,0),0,4)),rest:Math.floor(cap(n(raw?.rest,0),0,3)),mix:normalizeComponents(raw?.mix),name:typeof raw?.name==='string'?raw.name.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,48):''};
+ const d=prepDefaults(theme,raw?.purpose);
+ return {water:cap(n(raw?.water,d.water),.35,1),kitre:cap(n(raw?.kitre,d.kitre)),od:cap(n(raw?.od,d.od)),pigment:cap(n(raw?.pigment,d.pigment)),purpose:d.purpose,stir:Math.floor(cap(n(raw?.stir,0),0,4)),rest:Math.floor(cap(n(raw?.rest,0),0,3)),mix:normalizeComponents(raw?.mix),name:typeof raw?.name==='string'?raw.name.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,48):''};
 }
 export function evaluatePreparation(raw={},theme='osmanli'){
- const recipe=normalizePrep(raw,theme),target=regionalBath(theme),materials=regionalPreparationMaterials(theme);
- const dilution=materials.water/recipe.water,kitre=cap(recipe.kitre*dilution),od=cap(recipe.od*dilution);
- const materialQuality=.30*close(kitre,target.kitre,.60)+.24*close(od,target.od,.58)+.14*close(recipe.pigment,materials.pigment,.60)+.12*close(recipe.water,materials.water,.65);
+ const recipe=normalizePrep(raw,theme),baseline=regionalBath(theme),materials=regionalPreparationMaterials(theme),purpose=preparationPurpose(theme,recipe.purpose);
+ const dilution=materials.water/recipe.water,nominalKitre=cap(recipe.kitre*dilution),nominalOd=cap(recipe.od*dilution),targetDilution=materials.water/purpose.water,target={kitre:cap(purpose.kitre*targetDilution),od:cap(purpose.od*targetDilution),water:purpose.water,pigment:purpose.pigment};
+ const materialQuality=.30*close(nominalKitre,target.kitre,.60)+.24*close(nominalOd,target.od,.58)+.14*close(recipe.pigment,purpose.pigment,.60)+.12*close(recipe.water,purpose.water,.65);
  const stirred=Math.min(1,recipe.stir/3),settled=recipe.rest/3;
+ // Educational normalized bath readiness. In the Ottoman game model, incomplete
+ // blending/hydration leaves less effective viscosity and dispersant activity.
+ // These are not real chemical kinetics or measured mixture ratios.
+ const kitre=theme==='osmanli'?cap(nominalKitre*(.83+.10*stirred+.07*settled)):nominalKitre;
+ const od=theme==='osmanli'?cap(nominalOd*(.82+.14*stirred+.04*settled)):nominalOd;
  const readiness=.20*(.58*stirred+.42*settled),quality=Math.round(100*cap(materialQuality+readiness));
  const load=cap(recipe.pigment*dilution*(.6/materials.pigment),0,1.25),heavy=cap((load-.6)/.65),pale=cap((.6-load)/.6);
- const thick=cap((kitre-target.kitre)/.45),thin=cap((target.kitre-kitre)/.45);
- const lowOd=cap((target.od-od)/.45),highOd=cap((od-target.od)/.45);
+ const thick=cap((kitre-baseline.kitre)/.45),thin=cap((baseline.kitre-kitre)/.45);
+ const lowOd=cap((baseline.od-od)/.45),highOd=cap((od-baseline.od)/.45);
  const unrested=(1-stirred)*.65+(1-settled)*.35;
  const pigment={spread:round(cap(1+.24*highOd+.18*thin-.34*lowOd-.29*thick-.3*heavy-.12*unrested,.28,1.55)),
   opacity:round(cap(1-.57*pale-.10*unrested,.28,1)),
@@ -42,17 +51,18 @@ export function evaluatePreparation(raw={},theme='osmanli'){
  const notes=[];
  if(recipe.stir<3)notes.push('Tam karışmadı: pigment yer yer taneli kalabilir.');
  if(recipe.rest<3)notes.push('Banyo yeterince dinlenmedi: yüzey düzensizliği ve bulanıklık artar.');
- if(thick>.21)notes.push('Bölgesel hedefe göre çok kıvamlı: damla zor büyür, izler yavaş hareket eder.');
- else if(thin>.21)notes.push('Bölgesel hedefe göre çok ince: damla genişler, sınırlar daha kolay bozulur.');
- if(lowOd>.21)notes.push('Yüzey etkin bileşen az: pigmentin açılımı zayıflar.');
- else if(highOd>.21)notes.push('Yüzey etkin bileşen fazla: renkler fazla açılıp komşu renkleri itebilir.');
+ if(thick>.21)notes.push('Klasik dengeye göre daha kıvamlı: damla zor büyür, izler yavaş hareket eder.');
+ else if(thin>.21)notes.push('Klasik dengeye göre daha akıcı: damla genişler, sınırlar daha kolay bozulur.');
+ if(lowOd>.21)notes.push('Yüzey etkin bileşen düşük: pigmentin açılımı zayıflar.');
+ else if(highOd>.21)notes.push('Yüzey etkin bileşen yüksek: renkler daha çok açılıp komşu renkleri itebilir.');
  if(heavy>.25)notes.push('Pigment yoğun: dar ve daha ağır damlalar.');
  else if(pale>.25)notes.push('Pigment seyrek: açık, ince ve saydam renk.');
  if(!notes.length)notes.push('Atölye eğitim hedefiyle uyumlu: kontrollü damla ve düzgün yüzey.');
  if(materials.fictional)notes.push(materials.name+': kültürel sanat esinli, yalnızca oyun için tasarlanmış malzeme davranışı.');
  const mix=blendPigments(recipe.mix);if(mix&&mix.components.length>1)notes.push('Optik karışım, seçili pigmentin dokusunu ve yayılımını oyun modeli içinde değiştirir.');
- return {theme,kitre:round(kitre),od:round(od),quality,pigment,mix,mixedColor:mix?.color??null,name:recipe.name,notes,recipe:{...recipe,mix:normalizeComponents(recipe.mix)},
-  materials:{name:materials.name,fictional:materials.fictional},target:{kitre:target.kitre,od:target.od,water:materials.water,pigment:materials.pigment},test:{radius:round(pigment.spread),opacity:pigment.opacity,grain:pigment.grain,density:pigment.density}};
+ const checks=Object.fromEntries(['water','kitre','od','pigment'].map(k=>{const delta=recipe[k]-purpose[k];return [k,{target:purpose[k],value:recipe[k],delta:round(delta),direction:Math.abs(delta)<=.035?'ok':delta<0?'increase':'decrease'}];}));
+ return {theme,kitre:round(kitre),od:round(od),nominal:{kitre:round(nominalKitre),od:round(nominalOd)},purpose:{id:purpose.id,name:purpose.name,description:purpose.description},checks,readiness:{stirred,settled,ready:stirred===1&&settled===1},quality,pigment,mix,mixedColor:mix?.color??null,name:recipe.name,notes,recipe:{...recipe,mix:normalizeComponents(recipe.mix)},
+  materials:{name:materials.name,fictional:materials.fictional},target:{kitre:round(target.kitre),od:round(target.od),water:target.water,pigment:target.pigment},test:{radius:round(pigment.spread),opacity:pigment.opacity,grain:pigment.grain,density:pigment.density}};
 }
 export function applyPreparedPigment(effect={},prep){
  if(!prep?.pigment)return {...effect};
@@ -64,6 +74,8 @@ export class PreparationSession{
  constructor(theme){this.theme=theme;this.reset();}
  reset(){this.recipe=prepDefaults(this.theme);this.tested=false;return this;}
  set(k,value){if(!['water','kitre','od','pigment'].includes(k))return this;const next=normalizePrep({...this.recipe,[k]:value},this.theme);if(next[k]!==this.recipe[k]){next.stir=0;next.rest=0;this.tested=false;}this.recipe=next;return this;}
+ setPurpose(id){const old=this.recipe;this.recipe={...prepDefaults(this.theme,id),name:old.name,mix:normalizeComponents(old.mix)};this.tested=false;return this;}
+ correct(k){const p=preparationPurpose(this.theme,this.recipe.purpose);return Object.hasOwn(p,k)&&['water','kitre','od','pigment'].includes(k)?this.set(k,p[k]):this;}
  setMix(raw){const mix=normalizeComponents(raw);if(JSON.stringify(mix)!==JSON.stringify(this.recipe.mix)){this.recipe.mix=mix;this.recipe.stir=0;this.recipe.rest=0;this.tested=false;}return this;}
  setName(raw){this.recipe.name=normalizePrep({...this.recipe,name:raw},this.theme).name;return this;}
  loadRecipe(raw,name){this.recipe=normalizePrep({...raw,name:name??raw?.name},this.theme);this.tested=false;return this;}

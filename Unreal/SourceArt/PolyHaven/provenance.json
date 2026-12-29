@@ -1,0 +1,56 @@
+[
+  {
+    "asset": "wood_table_001",
+    "map": "Diffuse",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_diff_2k.jpg",
+    "bytes": 924532,
+    "md5": "a36483628b915dabf82961ab2a62a85c",
+    "path": "wood_table_001\\wood_table_001_diff_2k.jpg",
+    "license": "CC0 (https://polyhaven.com/license)"
+  },
+  {
+    "asset": "wood_table_001",
+    "map": "nor_dx",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_nor_dx_2k.jpg",
+    "bytes": 369744,
+    "md5": "853d360a40d1bc60ccfb0ad00505d117",
+    "path": "wood_table_001\\wood_table_001_nor_dx_2k.jpg",
+    "license": "CC0 (https://polyhaven.com/license)"
+  },
+  {
+    "asset": "wood_table_001",
+    "map": "Rough",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_rough_2k.jpg",
+    "bytes": 963377,
+    "md5": "a291ec6bc35b9827175cdd1592c62e03",
+    "path": "wood_table_001\\wood_table_001_rough_2k.jpg",
+    "license": "CC0 (https://polyhaven.com/license)"
+  },
+  {
+    "asset": "dark_wood",
+    "map": "Diffuse",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_diff_2k.jpg",
+    "bytes": 2894186,
+    "md5": "f6e205a05ff7f1b45c675795b18ea0f5",
+    "path": "dark_wood\\dark_wood_diff_2k.jpg",
+    "license": "CC0 (https://polyhaven.com/license)"
+  },
+  {
+    "asset": "dark_wood",
+    "map": "nor_dx",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_nor_dx_2k.jpg",
+    "bytes": 1599505,
+    "md5": "155dfa696ca6418f228766ba6458e74a",
+    "path": "dark_wood\\dark_wood_nor_dx_2k.jpg",
+    "license": "CC0 (https://polyhaven.com/license)"
+  },
+  {
+    "asset": "dark_wood",
+    "map": "Rough",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_rough_2k.jpg",
+    "bytes": 2325418,
+    "md5": "e270e270d5feb0281bce7a49e801a64b",
+    "path": "dark_wood\\dark_wood_rough_2k.jpg",
+    "license": "CC0 (https://polyhaven.com/license)"
+  }
+]

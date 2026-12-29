@@ -1,10 +1,18 @@
+import {TIGER_GLSL} from './tiger-eye.js';
+import {ACTIVE_TRAY_FORMAT,TRAY_WORLD} from './tray-formats.js';
+import {RESOLUTION} from './engine.js';
 import * as THREE from 'three';
 import { FastFluidPasses } from './gpu-passes.js';
-import { PAVEL_TRANSPORT } from './pavel-advection.js';
+import { PAVEL_TRANSPORT,PAVEL_PIGMENT_TRANSPORT } from './pavel-advection.js';
 import { normalizeFlowMode } from './flow-clock.js';
 import {surfaceMotion,normalizePhysics,filmTraits,PHYSICS_DEFAULT,PHYSICS_PRESETS} from './film-flow.js';
 import {waveParameters,waveImpulse,WAVE_LIMIT} from './surface-wave.js';
 import {regionalPhysics} from './regional-physics.js';
+import {RADIAL_FILM_GLSL,finiteDiskArea,displacementReach} from './finite-film.js';
+import {FILM_RECONSTRUCTION_GLSL} from './film-reconstruction.js';
+import {CENTERED_EDGE_GLSL,uniformBathPixels} from './film-edge.js';
+import {MASS_FLUX_GLSL,massTransportSubsteps} from './mass-transport.js';
+import {SOAP_DISPERSION_GLSL,dispersionGeometry} from './soap-dispersion.js';
 
 const VERT=`varying vec2 uv0; void main(){uv0=uv;gl_Position=vec4(position.xy,0.0,1.0);}`;
 const HEAD=`precision highp float; varying vec2 uv0; uniform vec2 cell;`;
@@ -62,14 +70,15 @@ void main(){gl_FragColor=vec4(texture2D(fine,uv0).x+bl(coarse,uv0,coarseCell).x,
 const GRAD=HEAD+`uniform sampler2D pressure,src;
 void main(){float p=texture2D(pressure,uv0).x,l=texture2D(pressure,uv0-vec2(cell.x,0)).x,b=texture2D(pressure,uv0-vec2(0,cell.y)).x;
 vec2 v=texture2D(src,uv0).xy-vec2(p-l,p-b);if(uv0.x<cell.x)v.x=0.;if(uv0.y<cell.y)v.y=0.;gl_FragColor=vec4(clamp(v,vec2(-220.),vec2(220.)),0.,1.);}`;
-const DEPOSIT=HEAD+BILERP+`uniform sampler2D src;uniform vec2 dyeCell,point;uniform vec3 pigment;uniform float aspect,rad,previousRad,seed,blend,softness,opacity,grainGain;
-void main(){vec2 delta=(uv0-point)*vec2(aspect,1.);float dist=length(delta),ang=atan(delta.y,delta.x);float radius=rad*(1.+.035*sin(ang*3.+seed)+.022*sin(ang*7.-seed)+.009*sin(ang*17.+seed));
+const DEPOSIT=HEAD+BILERP+FILM_RECONSTRUCTION_GLSL+CENTERED_EDGE_GLSL+RADIAL_FILM_GLSL+TIGER_GLSL+`uniform sampler2D src;uniform vec2 dyeCell,point;uniform vec3 pigment;uniform float aspect,rad,previousRad,seed,blend,softness,opacity,grainGain,tigerEye,bareFilm;
+void main(){vec2 delta=(uv0-point)*vec2(aspect,1.);float dist=length(delta);vec4 map=filmRadial(delta,point,aspect,rad,previousRad,seed);float radius=map.x,oldRadius=map.y;
+if(radius<=1e-8){gl_FragColor=texture2D(src,uv0);return;}
+vec2 source=point+(delta/vec2(aspect,1.))*(map.z/max(dist,1e-8));
 float grain=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.019*grainGain;
-float oldRadius=previousRad*(radius/max(rad,.00001));float area=max(0.,radius*radius-oldRadius*oldRadius);
-if(dist<=radius){float m=smoothstep(0.,max(dyeCell.y*(1.25+softness*4.),.0003),radius-dist);
- if(oldRadius>0.){vec2 source=point+(delta/vec2(aspect,1.))*oldRadius/max(radius,.00001);vec3 film=bl(src,source,dyeCell).rgb;vec3 edge=bl(src,uv0,dyeCell).rgb;gl_FragColor=vec4(mix(edge,film,m),1.);}
- else{vec3 under=bl(src,uv0,dyeCell).rgb;vec3 fresh=clamp(pigment+grain,0.,1.);float k=clamp(blend*(.35+.65*(dist/max(radius,.0001))),0.,.85);vec3 mixed=exp(mix(log(max(fresh,vec3(.018))),log(max(under,vec3(.018))),k));gl_FragColor=vec4(mix(under,mixed,m*opacity),1.);}}
-else {float locality=1.-smoothstep(radius,radius*5.,dist);float k=sqrt(max(0.,1.-area*locality/max(dist*dist,1e-8)));gl_FragColor=vec4(bl(src,point+(delta/vec2(aspect,1.))*k,dyeCell).rgb,1.);}}`;
+float halfEdge=.5*max(dyeCell.y*(.35+softness*4.),.0003);if(dist<=radius||(bareFilm>.5&&oldRadius<=0.&&dist<radius+halfEdge)){float m=bareFilm>.5?filmEdgeCoverage(dist,radius,halfEdge):smoothstep(0.,2.*halfEdge,radius-dist);
+ if(oldRadius>0.){gl_FragColor=vec4(filmReconstruct(src,source,dyeCell),1.);}
+ else{vec3 under=dist<=radius?bl(src,uv0,dyeCell).rgb:filmReconstruct(src,source,dyeCell);vec3 fresh=clamp(pigment+grain,0.,1.);if(tigerEye>.5){float q=dist/max(radius,1e-8),a=dist>1e-8?atan(delta.y,delta.x):0.;float halo=tigerHalo(q,a,seed);vec3 iris=mix(vec3(.90,.82,.67),under,.24);fresh=clamp(mix(fresh,iris,halo)+grain*.8,0.,1.);}float k=clamp(blend*(.35+.65*(dist/max(radius,.0001))),0.,.85);vec3 mixed=k==0.?fresh:exp(mix(log(max(fresh,vec3(.018))),log(max(under,vec3(.018))),k));gl_FragColor=vec4(mix(under,mixed,m*opacity),1.);}}
+else {if(abs(map.z-dist)<dyeCell.y*.0001){gl_FragColor=texture2D(src,uv0);return;}gl_FragColor=vec4(filmReconstruct(src,source,dyeCell),1.);}}`;
 // Artistic pigment interpenetration (a local, bounded diffusion approximation; not calibrated chemistry).
 const DYE_MIX=HEAD+BILERP+`uniform sampler2D src,flow,materialField;uniform vec2 dyeCell;uniform float amount;
 void main(){vec3 c=texture2D(src,uv0).rgb;vec2 v=texture2D(flow,uv0).xy;
@@ -81,12 +90,24 @@ vec3 a=bl(src,uv0+d,dyeCell).rgb,b=bl(src,uv0-d,dyeCell).rgb;float k=localMix*(.
 vec3 ab=sqrt(max(a,vec3(.018))*max(b,vec3(.018)));vec3 m=mix((a+b)*.5,ab,.55*localMix);gl_FragColor=vec4(clamp(mix(c,m,k),0.,1.),1.);}`;
 // Pigment-specific surface film: signed density and surfactant coefficients, plus coverage.
 // Low-resolution field follows the same velocity, independent of the printed pigment texture.
-const MATERIAL_DEPOSIT=HEAD+`uniform sampler2D src;uniform vec2 point;uniform vec3 traits;uniform float aspect,rad;
-void main(){vec2 delta=(uv0-point)*vec2(aspect,1.);float d=length(delta);float local=1.-smoothstep(rad*.72,rad+cell.y, d);vec3 m=texture2D(src,uv0).rgb;gl_FragColor=vec4(mix(m,traits,local),1.);}`;
-const MATERIAL_DEPOSIT_MANY=HEAD+`uniform sampler2D src;uniform vec4 points[19],properties[19];uniform float aspect,count;
-void main(){vec3 m=texture2D(src,uv0).rgb;for(int i=0;i<19;i++){if(float(i)>=count)break;vec4 p=points[i];vec2 delta=(uv0-p.xy)*vec2(aspect,1.);float d=length(delta);if(d>p.z+cell.y)continue;float local=1.-smoothstep(p.z*.72,p.z+cell.y,d);m=mix(m,properties[i].rgb,local);}gl_FragColor=vec4(m,1.);}`;
+// Material coefficients follow the same non-uniform ring inverse map as dye.
+// This stores material/coverage, not yet measured areal mass or thickness.
+const MATERIAL_CLEAR=HEAD+`void main(){gl_FragColor=vec4(0.);}`;
+// The alpha channel is a normalized areal film-mass proxy. It follows the
+// finite inverse map Jacobian at deposition; advection is not yet proven
+// conservative and imported/legacy RGB cannot restore historical mass.
+const MATERIAL_DEPOSIT=HEAD+BILERP+RADIAL_FILM_GLSL+`uniform sampler2D src;uniform vec2 point,dyeCell;uniform vec3 traits;uniform float aspect,rad,previousRad,seed,softness,freshMass;
+void main(){vec2 delta=(uv0-point)*vec2(aspect,1.);float dist=length(delta);vec4 map=filmRadial(delta,point,aspect,rad,previousRad,seed);float radius=map.x,oldRadius=map.y;
+if(radius<=1e-8){gl_FragColor=texture2D(src,uv0);return;}
+vec2 source=point+(delta/vec2(aspect,1.))*(map.z/max(dist,1e-8));
+if(dist<=radius){float m=smoothstep(0.,max(dyeCell.y*(1.25+softness*4.),.0003),radius-dist);vec4 edge=bl(src,uv0,cell);
+ if(oldRadius>0.){vec4 film=bl(src,source,cell);film.a*=map.w;gl_FragColor=film;}
+ else{gl_FragColor=mix(edge,vec4(traits,freshMass),m);}}
+else{vec4 film=bl(src,source,cell);film.a*=map.w;gl_FragColor=film;}}`;
+const SOAP_DISPERSION=HEAD+BILERP+RADIAL_FILM_GLSL+SOAP_DISPERSION_GLSL;
 const MATERIAL_ADVECT=HEAD+BILERP+TRACE+`uniform sampler2D src,flow;uniform float dt,mobility;
-void main(){vec3 m=bl(src,trace(flow,uv0,dt,mobility),cell).rgb;gl_FragColor=vec4(clamp(m,vec3(-.8,-.8,0.),vec3(.85,.85,1.)),1.);}`;
+void main(){vec4 m=bl(src,trace(flow,uv0,dt,mobility),cell);gl_FragColor=vec4(clamp(m.rgb,vec3(-.8,-.8,0.),vec3(.85,.85,1.)),texture2D(src,uv0).a);}`;
+const MASS_FLUX=HEAD+MASS_FLUX_GLSL;
 const MATERIAL_STRESS=HEAD+`uniform sampler2D src,film;uniform float dt,stress;
 void main(){vec3 m=texture2D(film,uv0).rgb;vec2 v=texture2D(src,uv0).xy;float l=texture2D(film,uv0-vec2(cell.x,0.)).y,r=texture2D(film,uv0+vec2(cell.x,0.)).y,b=texture2D(film,uv0-vec2(0.,cell.y)).y,t=texture2D(film,uv0+vec2(0.,cell.y)).y;vec2 grad=vec2(r-l,t-b);
 v*=exp(-clamp(m.x,-.35,.8)*m.z*dt*1.65);v-=grad*dt*stress;gl_FragColor=vec4(clamp(v,vec2(-220.),vec2(220.)),0.,1.);}`;
@@ -118,6 +139,7 @@ gl_FragColor=vec4(clamp(z.rgb,lo.rgb,hi.rgb)*damp,1.);}`;
 // divided into ordered blocks; per-point position, stroke vector and radius
 // are retained, even when neighboring teeth overlap.
 export const MAX_SPLATS=19;
+const boundedImpulse=value=>Number.isFinite(value)?Math.max(-220,Math.min(220,value)):0;
 export function packSplats(list,w,h,gw,gh,motion,traits,kitre,trayWaveGain=1,offset=0){
  const points=new Float32Array(MAX_SPLATS*4),effects=new Float32Array(MAX_SPLATS*4);
  let count=0;
@@ -125,8 +147,8 @@ export function packSplats(list,w,h,gw,gh,motion,traits,kitre,trayWaveGain=1,off
   const s=list[j];if(!s||![s.px,s.py,s.dx,s.dy,s.radius].every(Number.isFinite))continue;
   let dx=s.dx*gw/w*23*motion.impulse,dy=-s.dy*gh/h*23*motion.impulse;
   const f=Math.hypot(dx,dy);if(f>220){dx*=220/f;dy*=220/f;}
-  const radial=Math.max(-220,Math.min(220,Number.isFinite(s.radial)?s.radial:0));
-  const swirl=Math.max(-220,Math.min(220,Number.isFinite(s.swirl)?s.swirl:0));
+  const radial=boundedImpulse(s.radial);
+  const swirl=boundedImpulse(s.swirl);
   const r=Math.max(0,s.radius)/h,i=count*4;
   points.set([s.px/w,1-s.py/h,dx,dy],i);
   effects.set([r,radial,swirl*motion.impulse*traits.swirlGain,
@@ -137,11 +159,11 @@ export function packSplats(list,w,h,gw,gh,motion,traits,kitre,trayWaveGain=1,off
 }
 
 // Exact affected area of DEPOSIT: maximal scalloped radius is 1.066*r,
-// and its local displacement is identically zero beyond five radii. Add
+// and its local displacement is identically zero beyond thirteen radii. Add
 // three pixels for edge filtering/rounding. Rect uses WebGL bottom-left.
 export function depositRect(px,py,r,w,h){
  if(![px,py,r,w,h].every(Number.isFinite)||w<=0||h<=0)return null;
- const span=Math.max(1,r)*5.34+3;
+ const span=Math.max(1,r)*1.066*displacementReach(Math.max(1,r)/h)+3;
  const x0=Math.max(0,Math.floor(px-span)),x1=Math.min(w,Math.ceil(px+span));
  const y0=Math.max(0,Math.floor(h-py-span)),y1=Math.min(h,Math.ceil(h-py+span));
  return x1>x0&&y1>y0?[x0,y0,x1-x0,y1-y0]:null;
@@ -153,27 +175,38 @@ function target(w,h,type){return new THREE.WebGLRenderTarget(w,h,{type,format:TH
 function pair(w,h,type){return {read:target(w,h,type),write:target(w,h,type),swap(){let q=this.read;this.read=this.write;this.write=q;}};}
 export class FluidSurface{
  constructor(renderer,w,h){
-  this.renderer=renderer;this.w=w;this.h=h;this.gw=w>=2880?384:w>=1920?288:240;this.gh=Math.round(this.gw*h/w);this.mixAmount=.12;this.cell=new THREE.Vector2(1/this.gw,1/this.gh);this.dyeCell=new THREE.Vector2(1/w,1/h);this.params=bathProperties();this.physics=normalizePhysics(PHYSICS_DEFAULT);this.flowMode='auto';this.regionalTheme='osmanli';this.iterations=38;this.seconds=0;this.dirty=false;this.steps=0;this.slowFrames=0;this.fast=false;
+  this.renderer=renderer;this.w=w;this.h=h;this.gw=ACTIVE_TRAY_FORMAT==='classic'?(w>=2880?384:w>=1920?288:240):Math.max(96,Math.round(w/7.5/16)*16);this.gh=ACTIVE_TRAY_FORMAT==='classic'?Math.round(this.gw*h/w):Math.max(96,Math.round(this.gw*h/w/16)*16);this.mixAmount=.12;this.cell=new THREE.Vector2(1/this.gw,1/this.gh);this.dyeCell=new THREE.Vector2(1/w,1/h);this.params=bathProperties();this.physics=normalizePhysics(PHYSICS_DEFAULT);this.flowMode='auto';this.regionalTheme='osmanli';this.iterations=38;this.seconds=0;this.dirty=false;this.steps=0;this.slowFrames=0;this.fast=false;
   const gl=renderer.getContext();if(!gl.getExtension('EXT_color_buffer_float'))throw new Error('Float render target unavailable');
-  this.v=pair(this.gw,this.gh,THREE.HalfFloatType);this.vForward=target(this.gw,this.gh,THREE.HalfFloatType);this.vBackward=target(this.gw,this.gh,THREE.HalfFloatType);this.pressure=pair(this.gw,this.gh,THREE.HalfFloatType);this.curl=target(this.gw,this.gh,THREE.HalfFloatType);this.div=target(this.gw,this.gh,THREE.HalfFloatType);
-  this.materialFilm=pair(this.gw,this.gh,THREE.HalfFloatType);this.materialActive=false;this.wave=pair(this.gw,this.gh,THREE.HalfFloatType);if(gl.getExtension('OES_texture_float_linear'))for(const t of [this.wave.read,this.wave.write]){t.texture.minFilter=THREE.LinearFilter;t.texture.magFilter=THREE.LinearFilter;}this.levels=[{pressure:this.pressure,div:this.div,cell:this.cell,residual:target(this.gw,this.gh,THREE.HalfFloatType)}];for(let i=1;i<5;i++){const x=this.gw>>i,y=this.gh>>i;this.levels.push({pressure:pair(x,y,THREE.HalfFloatType),div:target(x,y,THREE.HalfFloatType),cell:new THREE.Vector2(1/x,1/y),residual:target(x,y,THREE.HalfFloatType)});}
+  const velocityType=w>=2880||(ACTIVE_TRAY_FORMAT!=='classic'&&RESOLUTION==='ultra')?THREE.FloatType:THREE.HalfFloatType;this.v=pair(this.gw,this.gh,velocityType);this.vForward=target(this.gw,this.gh,velocityType);this.vBackward=target(this.gw,this.gh,velocityType);this.pressure=pair(this.gw,this.gh,THREE.HalfFloatType);this.curl=target(this.gw,this.gh,THREE.HalfFloatType);this.div=target(this.gw,this.gh,THREE.HalfFloatType);
+  this.materialFilm=pair(this.gw,this.gh,THREE.FloatType);this.materialActive=false;this.materialStressActive=false;this.wave=pair(this.gw,this.gh,THREE.HalfFloatType);if(gl.getExtension('OES_texture_float_linear'))for(const t of [this.wave.read,this.wave.write]){t.texture.minFilter=THREE.LinearFilter;t.texture.magFilter=THREE.LinearFilter;}this.levels=[{pressure:this.pressure,div:this.div,cell:this.cell,residual:target(this.gw,this.gh,THREE.HalfFloatType)}];for(let i=1;i<5;i++){const x=this.gw>>i,y=this.gh>>i;this.levels.push({pressure:pair(x,y,THREE.HalfFloatType),div:target(x,y,THREE.HalfFloatType),cell:new THREE.Vector2(1/x,1/y),residual:target(x,y,THREE.HalfFloatType)});}
   this.dye=pair(w,h,THREE.UnsignedByteType);this.forward=target(w,h,THREE.UnsignedByteType);this.backward=target(w,h,THREE.UnsignedByteType);this.dropBase=target(w,h,THREE.UnsignedByteType);for(const t of [this.dye.read,this.dye.write]){t.texture.minFilter=THREE.LinearFilter;t.texture.magFilter=THREE.LinearFilter;}
   this.qScene=new THREE.Scene();this.qCam=new THREE.Camera();this.qMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial());this.qMesh.frustumCulled=false;this.qScene.add(this.qMesh);this.materials=new Map();
   this.uploadTexture=new THREE.DataTexture(new Uint8Array(w*h*4),w,h,THREE.RGBAFormat,THREE.UnsignedByteType);this.uploadTexture.colorSpace=THREE.NoColorSpace;this.uploadTexture.flipY=true;this.uploadTexture.unpackAlignment=1;this.uploadTexture.needsUpdate=true;this.readback=new Uint8Array(w*h*4);
   this.runner=null;try{const targets=[this.v.read,this.v.write,this.vForward,this.vBackward,this.pressure.read,this.pressure.write,this.curl,this.div,this.wave.read,this.wave.write,this.materialFilm.read,this.materialFilm.write,this.dye.read,this.dye.write,this.forward,this.backward,this.dropBase,...this.levels.flatMap(l=>[l.pressure.read,l.pressure.write,l.div,l.residual])];this.runner=new FastFluidPasses(renderer,[...new Set(targets)],this.uploadTexture);}catch(e){console.info('Fluid fast path unavailable',e.message);}
   this.clearMotion();this.resetMaterial();this.pass('zero',ZERO,{},this.dye.read);this.diagnostic=this.validateProjection();this.clearMotion();
  }
- beginDrop(){this.pass('copy',COPY,{src:this.dye.read.texture},this.dropBase);}
+ beginDrop(){this.pass('copy',COPY,{src:this.dye.read.texture},this.dropBase);this.dropBaseUniform=this.uniformBath===true;}
  depositValues(px,py,r,color,fromBase=false,profile={},previousRadius=0){
   const rgb=new THREE.Vector3(parseInt(color.slice(1,3),16)/255,parseInt(color.slice(3,5),16)/255,parseInt(color.slice(5,7),16)/255);
-  return {src:fromBase?this.dropBase.texture:this.dye.read.texture,dyeCell:this.dyeCell,point:new THREE.Vector2(px/this.w,1-py/this.h),pigment:rgb,aspect:this.w/this.h,rad:Math.max(1,r)/this.h,previousRad:Math.max(0,Math.min(r,previousRadius))/this.h,seed:px*.0205+py*.0185,blend:Math.min(.85,this.mixAmount*(profile.affinity??1)),softness:profile.softness??.15,opacity:profile.opacity??1,grainGain:profile.grain??1};
+  return {src:fromBase?this.dropBase.texture:this.dye.read.texture,dyeCell:this.dyeCell,point:new THREE.Vector2(px/this.w,1-py/this.h),pigment:rgb,aspect:this.w/this.h,rad:Math.max(1,r)/this.h,previousRad:Math.max(0,Math.min(r,previousRadius))/this.h,seed:px*.0205+py*.0185,blend:Math.min(.85,this.mixAmount*(profile.affinity??1)),softness:profile.softness??.15,opacity:profile.opacity??1,grainGain:profile.grain??1,tigerEye:profile.tigerEye===1?1:0,bareFilm:(fromBase?this.dropBaseUniform:this.uniformBath)===true?1:0};
  }
  deposit(px,py,r,color,fromBase=false,profile={},previousRadius=0,skipMaterial=false){
-  this.pass('deposit',DEPOSIT,this.depositValues(px,py,r,color,fromBase,profile,previousRadius),this.dye.write);this.dye.swap();this.dirty=true;if(!skipMaterial)this.depositMaterial(px,py,r,profile);
+  this.pass('deposit',DEPOSIT,this.depositValues(px,py,r,color,fromBase,profile,previousRadius),this.dye.write);this.dye.swap();this.uniformBath=false;this.dirty=true;if(!skipMaterial)this.depositMaterial(px,py,r,profile,previousRadius);
  }
- depositMaterial(px,py,r,profile={}){const p=materialCoefficients(profile);if(!this.materialActive&&Math.abs(p.density)+Math.abs(p.affinity)<.0001)return;this.materialActive=true;this.pass('materialDeposit',MATERIAL_DEPOSIT,{src:this.materialFilm.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),traits:new THREE.Vector3(p.density,p.affinity,p.coverage),aspect:this.w/this.h,rad:Math.max(1,r)/this.h},this.materialFilm.write);this.materialFilm.swap();}
- depositMaterialBatch(list){if(!list.length)return;const mapped=list.map(d=>({...d,traits:materialCoefficients(d.profile)}));if(!this.materialActive&&!mapped.some(d=>Math.abs(d.traits.density)+Math.abs(d.traits.affinity)>1e-4))return;this.materialActive=true;for(let off=0;off<mapped.length;off+=MAX_SPLATS){const points=new Float32Array(MAX_SPLATS*4),properties=new Float32Array(MAX_SPLATS*4),n=Math.min(MAX_SPLATS,mapped.length-off);for(let i=0;i<n;i++){const d=mapped[off+i],t=d.traits;points.set([d.px/this.w,1-d.py/this.h,Math.max(1,d.r)/this.h,0],i*4);properties.set([t.density,t.affinity,t.coverage,0],i*4);}this.pass('materialDepositMany',MATERIAL_DEPOSIT_MANY,{src:this.materialFilm.read.texture,points,properties,aspect:this.w/this.h,count:n},this.materialFilm.write);this.materialFilm.swap();}}
- resetMaterial(){this.batch(()=>{this.pass('zero',ZERO,{},this.materialFilm.read);this.pass('zero',ZERO,{},this.materialFilm.write);});this.materialActive=false;}
+ depositMaterial(px,py,r,profile={},previousRadius=0){
+  const p=materialCoefficients(profile),seed=px*.0205+py*.0185,rad=Math.max(1,r)/this.h;const freshArea=previousRadius>0?1:Math.max(1e-12,finiteDiskArea(rad,px/this.w,1-py/this.h,this.w/this.h,seed)),finalRad=Math.max(r,profile.filmMassRadius??r)/this.h;const freshMass=previousRadius>0?0:Math.PI*finalRad*finalRad*(1+p.density)*p.coverage/freshArea;
+  this.materialActive=true;this.materialStressActive=!!this.materialStressActive||Math.abs(p.density)+Math.abs(p.affinity)>1e-4;this.pass('materialDeposit',MATERIAL_DEPOSIT,{src:this.materialFilm.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),dyeCell:this.dyeCell??new THREE.Vector2(1/this.w,1/this.h),traits:new THREE.Vector3(p.density,p.affinity,p.coverage),aspect:this.w/this.h,rad:Math.max(1,r)/this.h,previousRad:Math.max(0,Math.min(r,previousRadius))/this.h,seed,softness:profile.softness??.15,freshMass},this.materialFilm.write);this.materialFilm.swap();
+ }
+ // Open a bare bath hole without depositing new pigment or material.
+ disperse(px,py,r,bathColor='#ece5d3',previousRadius=0){
+  const g=dispersionGeometry(px,py,r,this.w,this.h,previousRadius);if(!g||typeof bathColor!=='string'||!/^#[0-9a-f]{6}$/i.test(bathColor))return false;
+  const bath=new THREE.Vector3(...[1,3,5].map(i=>parseInt(bathColor.slice(i,i+2),16)/255)),values={point:new THREE.Vector2(g.x,g.y),bath,aspect:g.aspect,rad:g.rad,previousRad:g.previousRad,seed:g.seed};
+  return this.batch(()=>{this.pass('soapDispersion',SOAP_DISPERSION,{...values,src:this.dye.read.texture,srcCell:this.dyeCell,materialPass:0},this.dye.write);this.pass('soapDispersion',SOAP_DISPERSION,{...values,src:this.materialFilm.read.texture,srcCell:this.cell,materialPass:1},this.materialFilm.write);this.dye.swap();this.materialFilm.swap();this.uniformBath=false;this.dirty=true;return true;});
+ }
+ // Low-resolution sequential passes preserve the exact material warp
+ // and order rather than overwrite unrelated material coefficients.
+ depositMaterialBatch(list){if(!list.length)return;for(const d of list)FluidSurface.prototype.depositMaterial.call(this,d.px,d.py,d.r,d.profile,d.previousRadius??0);}
+ resetMaterial(){this.batch(()=>{this.pass('materialClear',MATERIAL_CLEAR,{},this.materialFilm.read);this.pass('materialClear',MATERIAL_CLEAR,{},this.materialFilm.write);});this.materialActive=false;this.materialStressActive=false;}
  // Each stroke still deposits in order, sampling the actual pigment film
  // produced by the preceding droplet. No averaging of overlapping colors.
  // Scissored write/copy preserves the authoritative read target and bypasses
@@ -192,14 +225,14 @@ export class FluidSurface{
      try{
       q.draw('deposit',DEPOSIT,{cell:this.cell,...this.depositValues(px,py,r,color,false,profile,previousRadius)},this.dye.write,rect);
       q.draw('copy',COPY,{cell:this.cell,src:this.dye.write.texture},this.dye.read,rect);
-      this.dirty=true;count++;draws+=2;scissored++;pixels+=area*2;
+      this.uniformBath=false;this.dirty=true;count++;draws+=2;scissored++;pixels+=area*2;
      }catch(e){
       console.warn('Fluid regional deposit fallback',e.message);q.dispose();this.runner=null;
       // A failed write has not changed the authoritative read texture.
      }
-     if(this.runner===q){materialDrops.push({px,py,r,profile});continue;}
+     if(this.runner===q){materialDrops.push({px,py,r,profile,previousRadius});continue;}
     }
-    this.deposit(px,py,r,color,fromBase,profile,previousRadius,true);materialDrops.push({px,py,r,profile});count++;draws++;pixels+=full;
+    this.deposit(px,py,r,color,fromBase,profile,previousRadius,true);materialDrops.push({px,py,r,profile,previousRadius});count++;draws++;pixels+=full;
    }this.depositMaterialBatch(materialDrops);return {count,draws,scissored,pixels};
   });
  }
@@ -220,9 +253,12 @@ export class FluidSurface{
   this.qMesh.material=mat;const old=this.renderer.getRenderTarget();this.renderer.setRenderTarget(dst);this.renderer.render(this.qScene,this.qCam);this.renderer.setRenderTarget(old);
  }
  clearMotion(){this.batch(()=>{for(const t of [this.v.read,this.v.write,this.vForward,this.vBackward,this.pressure.read,this.pressure.write,this.curl,this.div,this.wave.read,this.wave.write])this.pass('zero',ZERO,{},t);});this.seconds=0;}
- upload(pixels,clear=false){this.uploadTexture.image.data.set(pixels);this.uploadTexture.needsUpdate=true;if(this.runner)this.renderer.initTexture(this.uploadTexture);if(clear){this.clearMotion();this.resetMaterial();}this.pass('copy',COPY,{src:this.uploadTexture},this.dye.read);this.dirty=false;}
+ upload(pixels,clear=false){this.uniformBath=uniformBathPixels(pixels);this.dropBaseUniform=false;this.uploadTexture.image.data.set(pixels);this.uploadTexture.needsUpdate=true;if(this.runner)this.renderer.initTexture(this.uploadTexture);if(clear){this.clearMotion();this.resetMaterial();}this.pass('copy',COPY,{src:this.uploadTexture},this.dye.read);this.dirty=false;}
  read(pixels){if(!this.dirty)return false;this.renderer.readRenderTargetPixels(this.dye.read,0,0,this.w,this.h,this.readback);const n=this.w*4;for(let y=0;y<this.h;y++)pixels.set(this.readback.subarray((this.h-y-1)*n,(this.h-y)*n),y*n);this.dirty=false;return true;}
- splat(px,py,dx,dy,radius,radial=0,swirl=0){return this.batch(()=>{const p=this.params,m=this.motion();const force=new THREE.Vector2(dx*this.gw/this.w*23*m.impulse,-dy*this.gh/this.h*23*m.impulse);force.clampLength(0,220);
+ splat(px,py,dx,dy,radius,radial=0,swirl=0){
+  if(![px,py,dx,dy,radius].every(Number.isFinite))return;
+  radial=boundedImpulse(radial);swirl=boundedImpulse(swirl);
+  return this.batch(()=>{const p=this.params,m=this.motion();const force=new THREE.Vector2(dx*this.gw/this.w*23*m.impulse,-dy*this.gh/this.h*23*m.impulse);force.clampLength(0,220);
   this.pass('splat',SPLAT,{src:this.v.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),force,aspect:this.w/this.h,rad:Math.max(.013,radius/this.h),radial,swirl:swirl*m.impulse*filmTraits(this.physics).swirlGain},this.v.write);this.v.swap();const amp=waveImpulse(dx,dy,radius,this.h,radial,p.kitre,this.trayWaveGain??1,filmTraits(this.physics));this.pass('waveSplat',WAVE_SPLAT,{src:this.wave.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),aspect:this.w/this.h,rad:Math.max(.014,radius/this.h*.55),amplitude:amp},this.wave.write);this.wave.swap();this.seconds=Math.max(this.seconds,m.settle);});
  }
  splatMany(list){
@@ -258,11 +294,11 @@ export class FluidSurface{
   const vis=Math.min(.29,m.visc*dt*30),vel={flow:this.v.read.texture,src:this.v.read.texture,srcCell:this.cell,dt,damp:1,mobility:1};
   if(this.transportMode==='pavel')this.pass('pavelVelocity',PAVEL_TRANSPORT,{...vel,dissipation:decay},this.v.write);
   else{this.pass('advect',ADVECT,vel,this.vForward);this.pass('advect',ADVECT,{...vel,src:this.vForward.texture,dt:-dt},this.vBackward);this.pass('correct',CORRECT,{flow:this.v.read.texture,original:this.v.read.texture,forwardTex:this.vForward.texture,backwardTex:this.vBackward.texture,dyeCell:this.cell,dt,mobility:1,damp:Math.exp(-decay*dt)},this.v.write);}this.v.swap();
-  this.pass('diffuse',DIFFUSE,{src:this.v.read.texture,film:this.materialFilm.read.texture,smoothness:vis,dt,stress:this.materialActive?28+35*this.params.od:0},this.v.write);this.v.swap();
+  this.pass('diffuse',DIFFUSE,{src:this.v.read.texture,film:this.materialFilm.read.texture,smoothness:vis,dt,stress:this.materialStressActive?28+35*this.params.od:0},this.v.write);this.v.swap();
   this.pass('curl',CURL,{src:this.v.read.texture},this.curl);this.pass('vortex',VORTEX,{src:this.v.read.texture,curl:this.curl.texture,dt,strength:m.vorticity*(.30+.70*life)},this.v.write);this.v.swap();const adapt=this.flowMode==='auto'&&this.fast;if(!adapt||this.steps%2===0)this.project(adapt);
-  if(this.materialActive&&this.steps%2===0){this.pass('materialAdvect',MATERIAL_ADVECT,{src:this.materialFilm.read.texture,flow:this.v.read.texture,dt:dt*2,mobility:m.mobility},this.materialFilm.write);this.materialFilm.swap();}
+  if(this.materialActive&&this.steps%2===0){this.pass('materialAdvect',MATERIAL_ADVECT,{src:this.materialFilm.read.texture,flow:this.v.read.texture,dt:dt*2,mobility:m.mobility},this.materialFilm.write);this.materialFilm.swap();const substeps=massTransportSubsteps(dt*2,m.mobility),massDt=dt*2*m.mobility/substeps;for(let j=0;j<substeps;j++){this.pass('massFlux',MASS_FLUX,{src:this.materialFilm.read.texture,flow:this.v.read.texture,dt:massDt},this.materialFilm.write);this.materialFilm.swap();}}
   const values={flow:this.v.read.texture,src:this.dye.read.texture,srcCell:this.dyeCell,dt,damp:1,mobility:m.mobility};
-  if(this.transportMode==='pavel'){this.pass('pavelPigment',PAVEL_TRANSPORT,{...values,dissipation:0},this.dye.write);}else{this.pass('advect',ADVECT,values,this.forward);this.pass('advect',ADVECT,{...values,src:this.forward.texture,dt:-dt},this.backward);
+  if(this.transportMode==='pavel'){this.pass('pavelPigment',PAVEL_PIGMENT_TRANSPORT,{...values,dissipation:0},this.dye.write);}else{this.pass('advect',ADVECT,values,this.forward);this.pass('advect',ADVECT,{...values,src:this.forward.texture,dt:-dt},this.backward);
   this.pass('correct',CORRECT,{flow:this.v.read.texture,original:this.dye.read.texture,forwardTex:this.forward.texture,backwardTex:this.backward.texture,dyeCell:this.dyeCell,dt,mobility:m.mobility,damp:1},this.dye.write);}this.dye.swap();if(this.mixAmount>.015&&this.steps%2===0){this.pass('dyeMix',DYE_MIX,{src:this.dye.read.texture,flow:this.v.read.texture,materialField:this.materialFilm.read.texture,dyeCell:this.dyeCell,amount:this.mixAmount},this.dye.write);this.dye.swap();}this.dirty=true;this.steps++;return true;});
  }
  // Isolated diagnostic: synchronized GPU work, not inferred frames/sec.
@@ -278,11 +314,11 @@ export class FluidSurface{
   // drivers gl.finish alone can be dominated by command submission; explicit
   // framebuffer readback is an observable synchronization point. The reported
   // milliseconds are wall-clock per sample, including amortized readback cost.
-  const syncHalf=new Uint16Array(4),syncDye=new Uint8Array(4);
-  const syncRake=()=>{this.renderer.readRenderTargetPixels(this.v.read,Math.floor(this.gw*.53),Math.floor(this.gh*.52),1,1,syncHalf);this.renderer.readRenderTargetPixels(this.wave.read,Math.floor(this.gw*.53),Math.floor(this.gh*.52),1,1,syncHalf);gl.finish();};
+  const syncHalf=new Uint16Array(4),syncVelocity=this.v.read.texture.type===THREE.FloatType?new Float32Array(4):syncHalf,syncDye=new Uint8Array(4);
+  const syncRake=()=>{this.renderer.readRenderTargetPixels(this.v.read,Math.floor(this.gw*.53),Math.floor(this.gh*.52),1,1,syncVelocity);this.renderer.readRenderTargetPixels(this.wave.read,Math.floor(this.gw*.53),Math.floor(this.gh*.52),1,1,syncHalf);gl.finish();};
   const syncBrush=()=>{this.renderer.readRenderTargetPixels(this.dye.read,Math.floor(this.w*.48),Math.floor(this.h*.57),1,1,syncDye);gl.finish();};
-  const grab=t=>{const b=new Uint16Array(this.gw*this.gh*4);this.renderer.readRenderTargetPixels(t,0,0,this.gw,this.gh,b);return b;};
-  const delta=(a,b)=>{let e=0,n=0,max=0,finite=true;for(let i=0;i<a.length;i+=4)for(let j=0;j<2;j++){const x=THREE.DataUtils.fromHalfFloat(a[i+j]),y=THREE.DataUtils.fromHalfFloat(b[i+j]);if(!Number.isFinite(x)||!Number.isFinite(y)){finite=false;continue;}const d=Math.abs(x-y);e+=d*d;n+=x*x;max=Math.max(max,d);}return {relativeRms:Math.sqrt(e/Math.max(n,1e-12)),maxAbs:max,finite};};
+  const grab=t=>{const b=t.texture.type===THREE.FloatType?new Float32Array(this.gw*this.gh*4):new Uint16Array(this.gw*this.gh*4);this.renderer.readRenderTargetPixels(t,0,0,this.gw,this.gh,b);return b;};
+  const delta=(a,b)=>{let e=0,n=0,max=0,finite=true;for(let i=0;i<a.length;i+=4)for(let j=0;j<2;j++){const x=a instanceof Float32Array?a[i+j]:THREE.DataUtils.fromHalfFloat(a[i+j]),y=b instanceof Float32Array?b[i+j]:THREE.DataUtils.fromHalfFloat(b[i+j]);if(!Number.isFinite(x)||!Number.isFinite(y)){finite=false;continue;}const d=Math.abs(x-y);e+=d*d;n+=x*x;max=Math.max(max,d);}return {relativeRms:Math.sqrt(e/Math.max(n,1e-12)),maxAbs:max,finite};};
   const paintDelta=(a,b)=>{let e=0,n=0,max=0,changedPixels=0,alphaOK=true;for(let i=0;i<a.length;i+=4){let changed=false;for(let j=0;j<3;j++){const d=Math.abs(a[i+j]-b[i+j]);e+=d;n++;max=Math.max(max,d);changed||=d>2;}if(changed)changedPixels++;if(a[i+3]!==b[i+3]||b[i+3]!==255)alphaOK=false;}return {meanAbs:e/n,maxAbs:max,changedPixels,alphaOK};};
   const sequentialSplat=()=>this.batch(()=>{for(const a of teeth)this.splat(a.px,a.py,a.dx,a.dy,a.radius,a.radial,a.swirl);return {count:teeth.length,draws:teeth.length*2};});
   const batchedSplat=()=>this.splatMany(teeth);
@@ -296,9 +332,21 @@ export class FluidSurface{
    const vd=delta(v0,v1),wd=delta(w0,w1);
    out.rake={sequential:s0,batched:s1,velocity:vd,wave:wd,speedup:s0.ms/Math.max(.0001,s1.ms),pass:s1.count===19&&s1.draws===2&&vd.finite&&wd.finite&&vd.relativeRms<.025&&wd.relativeRms<.025};
    const b0=brushRun(sequentialDeposit),b1=brushRun(batchedDeposit),{image:a,material:m0,...p0}=b0,{image:b,material:m1,...p1}=b1,diff=paintDelta(a,b),fieldDiff=delta(m0,m1);
-   out.brush={sequential:p0,batched:p1,quality:diff,materialField:fieldDiff,materialPasses:{sequential:drops.length,batched:Math.ceil(drops.length/MAX_SPLATS)},speedup:p0.ms/Math.max(.0001,p1.ms),pixelRatio:p1.pixels/p0.pixels,pass:p1.count===drops.length&&fieldDiff.finite&&fieldDiff.relativeRms<.025&&diff.alphaOK&&diff.meanAbs<.08&&diff.changedPixels<this.w*this.h*.004};
+   out.brush={sequential:p0,batched:p1,quality:diff,materialField:fieldDiff,materialPasses:{sequential:drops.length,batched:drops.length},speedup:p0.ms/Math.max(.0001,p1.ms),pixelRatio:p1.pixels/p0.pixels,pass:p1.count===drops.length&&fieldDiff.finite&&fieldDiff.relativeRms<.025&&diff.alphaOK&&diff.meanAbs<.08&&diff.changedPixels<this.w*this.h*.004};
    return {...out,backend:this.backend,pass:out.rake.pass&&out.brush.pass};
   }catch(e){return {...out,pass:false,reason:String(e)};}finally{this.upload(pixels,true);}
+ }
+ compareDispersion(pixels){
+  const savedMix=this.mixAmount,base=new Uint8ClampedArray(pixels.length),bath='#ece5d3',x=this.w*.5,y=this.h*.5,r=this.h*.08;
+  const material=()=>{const b=new Float32Array(this.gw*this.gh*4);this.renderer.readRenderTargetPixels(this.materialFilm.read,0,0,this.gw,this.gh,b);let mass=0,coverage=0,finite=true;for(let i=0;i<b.length;i+=4){mass+=b[i+3];coverage+=b[i+2];finite&&=Number.isFinite(b[i+3])&&b[i+3]>=0;}return {mass:mass/(this.gw*this.gh),coverage:coverage/(this.gw*this.gh),finite};};
+  const centerField=()=>{const c=new Float32Array(4);this.renderer.readRenderTargetPixels(this.materialFilm.read,Math.floor(this.gw*.5),Math.floor(this.gh*.5),1,1,c);return {coverage:c[2],mass:c[3]};};
+  try{
+   for(let i=0;i<base.length;i+=4){base[i]=236;base[i+1]=229;base[i+2]=211;base[i+3]=255;}
+   this.setMix(0);this.upload(base,true);this.deposit(x,y,r,'#c12837');const before=material(),beforeOuter=this.samplePigment(x+r*1.22,y),beforeCenter=this.samplePigment(x,y);
+   this.disperse(x,y,r*.5,bath,0);const stage=material(),stageCenter=this.samplePigment(x,y);this.disperse(x,y,r,bath,r*.5);const after=material(),field=centerField(),center=this.samplePigment(x,y),outer=this.samplePigment(x+r*1.22,y);
+   const massDrift=before.mass>0?Math.abs(after.mass-before.mass)/before.mass:Infinity;
+   return {pass:before.finite&&after.finite&&before.mass>0&&massDrift<.06&&stageCenter===bath&&center===bath&&field.coverage<.01&&field.mass<.01&&beforeOuter===bath&&outer!==bath&&beforeCenter!==bath,before,stage,after,massDrift,center,stageCenter,outer,beforeOuter,field};
+  }catch(e){return {pass:false,error:String(e)};}finally{this.setMix(savedMix);this.upload(pixels,true);}
  }
  compareTransport(pixels){
  const previous=this.flowMode,gl=this.renderer.getContext();const results={};let images={};
@@ -321,20 +369,36 @@ export class FluidSurface{
  compareMix(pixels){const previous=this.mixAmount,out={};try{for(const amount of [0,1]){this.setMix(amount);this.upload(pixels,true);const x=this.w*.5,y=this.h*.5,r=this.h*.115;this.deposit(x-r*.31,y,r,'#e64535',false,{});this.deposit(x+r*.15,y,r,'#214be0',false,{});let buf=new Uint8ClampedArray(pixels.length);this.read(buf);const i=(Math.round(y)*this.w+Math.round(x))*4;const overlap=Array.from(buf.slice(i,i+4));this.splat(x,y,22*this.w/960,10*this.h/640,r,18,42);for(let k=0;k<8;k++)this.step(1/60);this.read(buf);let alpha=true,changed=0;for(let k=0;k<buf.length;k+=4){if(buf[k+3]!==255)alpha=false;if(Math.abs(buf[k]-pixels[k])+Math.abs(buf[k+1]-pixels[k+1])+Math.abs(buf[k+2]-pixels[k+2])>3)changed++;}out[amount===0?'separate':'blend']={overlap,alpha,changed};}
  const a=out.separate,b=out.blend;const diff=a.overlap.slice(0,3).reduce((sum,v,i)=>sum+Math.abs(v-b.overlap[i]),0);return {...out,overlapRGBDifference:diff,pass:diff>12&&a.alpha&&b.alpha&&a.changed>0&&b.changed>0};}catch(e){return {pass:false,error:String(e)}}finally{this.setMix(previous);this.upload(pixels,true);}}
  comparePhysics(pixels){const saved=this.physics,amount=this.mixAmount,mode=this.flowMode,out={};try{this.setMix(.5);this.setFlowMode('detail');for(const key of ['traditional','free']){this.setPhysics(PHYSICS_PRESETS[key]);this.upload(pixels,true);this.splat(this.w*.49,this.h*.48,55*this.w/960,20*this.h/640,70*this.h/640,0,45);for(let i=0;i<42;i++)this.step(1/60,1/60);out[key]={motion:this.motionStats(),wave:this.validateWave().peak,spread:filmTraits(this.physics).spread};}return {...out,pass:out.free.motion.rms>out.traditional.motion.rms*1.10&&out.free.wave>out.traditional.wave*1.1&&out.free.spread>out.traditional.spread};}catch(e){return {pass:false,reason:String(e)};}finally{this.setPhysics(saved);this.setMix(amount);this.setFlowMode(mode);this.steps=0;this.upload(pixels,true);}}
- motionStats(){const b=new Uint16Array(this.gw*this.gh*4);this.renderer.readRenderTargetPixels(this.v.read,0,0,this.gw,this.gh,b);let sum=0,peak=0;for(let i=0;i<b.length;i+=4){const speed=Math.hypot(THREE.DataUtils.fromHalfFloat(b[i]),THREE.DataUtils.fromHalfFloat(b[i+1]));if(!Number.isFinite(speed))return {rms:Infinity,peak:Infinity};sum+=speed*speed;peak=Math.max(peak,speed);}return {rms:Math.sqrt(sum/(b.length/4)),peak};}
- compareFilmDynamics(pixels){const previousMode=this.flowMode,previousMix=this.mixAmount;const cx=this.w*.5,cy=this.h*.5,r=this.h*.12,base=new Uint8ClampedArray(pixels.length),small=new Uint8ClampedArray(pixels.length),grown=new Uint8ClampedArray(pixels.length),after=new Uint8ClampedArray(pixels.length);
+ motionStats(){const b=this.v.read.texture.type===THREE.FloatType?new Float32Array(this.gw*this.gh*4):new Uint16Array(this.gw*this.gh*4);this.renderer.readRenderTargetPixels(this.v.read,0,0,this.gw,this.gh,b);let sum=0,peak=0;for(let i=0;i<b.length;i+=4){const speed=b instanceof Float32Array?Math.hypot(b[i],b[i+1]):Math.hypot(THREE.DataUtils.fromHalfFloat(b[i]),THREE.DataUtils.fromHalfFloat(b[i+1]));if(!Number.isFinite(speed))return {rms:Infinity,peak:Infinity};sum+=speed*speed;peak=Math.max(peak,speed);}return {rms:Math.sqrt(sum/(b.length/4)),peak};}
+ // Explicit P0 classical fixture. Distinct from free-flow smoke: no new force
+ // during the one-second rest, and pigment readback precedes optical render.
+ compareClassicalSettlement(pixels){
+  const saved={mode:this.flowMode,mix:this.mixAmount,physics:this.physics},base=new Uint8ClampedArray(pixels.length),before=new Uint8ClampedArray(pixels.length),after=new Uint8ClampedArray(pixels.length);
+  try{
+   for(let i=0;i<base.length;i+=4){base[i]=240;base[i+1]=237;base[i+2]=227;base[i+3]=255;}
+   this.setFlowMode('detail');this.setPhysics(PHYSICS_PRESETS.traditional);this.setMix(.12);this.upload(base,true);
+   const x=this.w*.5,y=this.h*.5,r=this.h*.13;this.deposit(x-r*.55,y,r,'#b7463d');this.deposit(x+r*.55,y,r,'#315a81');this.dirty=true;this.read(before);
+   this.splat(x,y,20*this.w/960,4*this.h/640,r*.9,0,0);
+   for(let i=0;i<6;i++)this.step(1/60,1/60);const early=this.motionStats();
+   for(let i=0;i<60;i++)this.step(1/60,1/60);const late=this.motionStats();this.dirty=true;this.read(after);
+   let changed=0;for(let i=0;i<before.length;i+=4)if(Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+Math.abs(before[i+2]-after[i+2])>12)changed++;
+   const ratio=early.rms>0?late.rms/early.rms:Infinity;
+   return {pass:early.rms>.1&&ratio<=.1&&changed>this.w*this.h*.001,early,late,ratio,changed,target:.1};
+  }catch(e){return {pass:false,error:String(e)};}finally{this.setFlowMode(saved.mode);this.setMix(saved.mix);this.setPhysics(saved.physics);this.steps=0;this.upload(pixels,true);}
+ }
+ compareFilmDynamics(pixels){const previousMode=this.flowMode,previousMix=this.mixAmount,previousPhysics=this.physics;const cx=this.w*.5,cy=this.h*.5,r=this.h*.12,base=new Uint8ClampedArray(pixels.length),small=new Uint8ClampedArray(pixels.length),grown=new Uint8ClampedArray(pixels.length),after=new Uint8ClampedArray(pixels.length);
   const countRed=a=>{let n=0;for(let i=0;i<a.length;i+=4)if(a[i]-a[i+2]>65&&a[i]-a[i+1]>55)n++;return n;};
   const diff=(a,b)=>{let changed=0,alpha=true;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>12)changed++;if(b[i+3]!==255)alpha=false;}return {changed,alpha};};
   try{for(let i=0;i<base.length;i+=4){base[i]=240;base[i+1]=237;base[i+2]=227;base[i+3]=255;}this.setFlowMode('detail');this.setMix(.0);this.upload(base,true);this.deposit(cx,cy,r*.24,'#c12837');this.read(small);for(let k=1;k<=8;k++)this.deposit(cx,cy,r*(.24+.76*k/8),'#c12837',false,{},r*(.24+.76*(k-1)/8));this.read(grown);
    const initialRed=countRed(small),grownRed=countRed(grown),farUnchanged=base.slice(0,4).every((x,i)=>x===grown[i])&&base.slice(-4).every((x,i)=>x===grown[grown.length-4+i]);
-   this.setMix(.8);this.deposit(cx+r*.86,cy-r*.4,r*.92,'#2355a9');this.splat(cx,cy,76*this.w/960,24*this.h/640,r*1.3,0,58);
+   this.setPhysics(PHYSICS_PRESETS.free);this.setMix(.8);this.deposit(cx+r*.86,cy-r*.4,r*.92,'#2355a9');this.splat(cx,cy,76*this.w/960,24*this.h/640,r*1.3,0,58);
    for(let i=0;i<24;i++)this.step(1/60,1/60);this.read(grown);const early=this.motionStats();
    for(let i=0;i<72;i++)this.step(1/60,1/60);this.read(after);const late=this.motionStats(),pigment=diff(grown,after);
    const pass=initialRed>0&&grownRed>initialRed*8&&farUnchanged&&early.rms>0&&late.rms>early.rms*.06&&late.rms<early.rms*.95&&pigment.changed>this.w*this.h*.003&&pigment.alpha;
    return {pass,initialRed,grownRed,farUnchanged,early,late,remainingRatio:late.rms/early.rms,changedAfterRelease:pigment.changed,alpha:pigment.alpha};
-  }catch(e){return {pass:false,error:String(e)};}finally{this.setFlowMode(previousMode);this.setMix(previousMix);this.steps=0;this.upload(pixels,true);}
+  }catch(e){return {pass:false,error:String(e)};}finally{this.setFlowMode(previousMode);this.setMix(previousMix);this.setPhysics(previousPhysics);this.steps=0;this.upload(pixels,true);}
  }
- waveFieldStats(){const b=new Uint16Array(this.gw*this.gh*4);this.renderer.readRenderTargetPixels(this.wave.read,0,0,this.gw,this.gh,b);let peak=0,energy=0,moment=0,far=0;const scale=this.trayScale??1;for(let y=0;y<this.gh;y++)for(let x=0;x<this.gw;x++){const a=THREE.DataUtils.fromHalfFloat(b[(y*this.gw+x)*4]);if(!Number.isFinite(a))return {finite:false};const r=Math.hypot((x+.5-this.gw/2)*9.03*scale/this.gw,(y+.5-this.gh/2)*6.06*scale/this.gh),e=a*a;peak=Math.max(peak,Math.abs(a));energy+=e;moment+=e*r;if(r>.55)far+=e;}return {finite:true,peak,rms:Math.sqrt(energy/(this.gw*this.gh)),radius:moment/Math.max(energy,1e-12),farFraction:far/Math.max(energy,1e-12)};}
+ waveFieldStats(){const b=new Uint16Array(this.gw*this.gh*4);this.renderer.readRenderTargetPixels(this.wave.read,0,0,this.gw,this.gh,b);let peak=0,energy=0,moment=0,far=0;const scale=this.trayScale??1;for(let y=0;y<this.gh;y++)for(let x=0;x<this.gw;x++){const a=THREE.DataUtils.fromHalfFloat(b[(y*this.gw+x)*4]);if(!Number.isFinite(a))return {finite:false};const r=Math.hypot((x+.5-this.gw/2)*TRAY_WORLD.width*scale/this.gw,(y+.5-this.gh/2)*TRAY_WORLD.depth*scale/this.gh),e=a*a;peak=Math.max(peak,Math.abs(a));energy+=e;moment+=e*r;if(r>.55)far+=e;}return {finite:true,peak,rms:Math.sqrt(energy/(this.gw*this.gh)),radius:moment/Math.max(energy,1e-12),farFraction:far/Math.max(energy,1e-12)};}
  compareWavePropagation(){try{this.clearMotion();this.splat(this.w*.5,this.h*.5,0,0,17*this.h/640,25,0);for(let i=0;i<6;i++)this.advanceWave(1/60);const early=this.waveFieldStats();for(let i=0;i<36;i++)this.advanceWave(1/60);const late=this.waveFieldStats();for(let i=0;i<90;i++)this.advanceWave(1/60);const quiet=this.waveFieldStats();const pass=early.finite&&late.finite&&quiet.finite&&early.peak>0&&late.radius>early.radius*1.6&&late.farFraction>early.farFraction+.1&&quiet.rms<late.rms&&Math.max(early.peak,late.peak,quiet.peak)<=WAVE_LIMIT+.001;return {pass,early,late,quiet};}catch(e){return {pass:false,reason:String(e)};}finally{this.clearMotion();}}
  validateWave(){try{this.clearMotion();this.splat(this.w*.5,this.h*.5,0,0,44*this.h/640,40,0);this.advanceWave(1/60);const b=new Uint16Array(this.gw*this.gh*4);this.renderer.readRenderTargetPixels(this.wave.read,0,0,this.gw,this.gh,b);let peak=0;for(let i=0;i<b.length;i+=4)peak=Math.max(peak,Math.abs(THREE.DataUtils.fromHalfFloat(b[i])));return {peak,pass:Number.isFinite(peak)&&peak>.00001&&peak<WAVE_LIMIT+.001};}catch(e){return {pass:false,reason:e.message};}finally{this.clearMotion();}}
  benchmark(pixels){const previousMode=this.flowMode;this.setFlowMode('detail');const fast=this.runner,gl=this.renderer.getContext();const run=(backend)=>{this.runner=backend;this.slowFrames=0;this.fast=false;this.steps=0;this.upload(pixels,true);this.splat(this.w*.47,this.h*.43,20*this.w/960,15*this.h/640,45*this.h/640,0,0);for(let i=0;i<2;i++)this.step(.033);gl.finish();const start=performance.now();for(let i=0;i<8;i++)this.step(.033);gl.finish();return (performance.now()-start)/8;};let original=null,batched=null;try{if(fast){original=run(null);batched=run(fast);if(this.runner!==fast)batched=null;}}catch(e){console.info('Fluid bench unavailable',e.message);batched=null;}finally{if(fast&&batched!==null)this.runner=fast;else if(!batched)this.runner=null;this.steps=0;this.slowFrames=0;this.fast=false;this.upload(pixels,true);this.setFlowMode(previousMode);}return {threeMs:original,batchedMs:batched,speedup:original&&batched?original/batched:null,frameBudgetMs:33.3};}

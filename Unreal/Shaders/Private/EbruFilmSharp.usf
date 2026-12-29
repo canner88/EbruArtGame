@@ -1,0 +1,59 @@
+// G2c: conservative flux-corrected transport. The donor-cell update provides
+// a positive low-order solution. Shared antidiffusion is limited by all four
+// pigment/coverage channels. This preserves bounds and RGB/coverage consistency.
+#include "/EbruSurface/Private/EbruFilmTransport.usf"
+RWStructuredBuffer<float4> PositiveBudgetOut;
+RWStructuredBuffer<float4> NegativeBudgetOut;
+StructuredBuffer<float4> PositiveBudget;
+StructuredBuffer<float4> NegativeBudget;
+float4 Anti(float speed,float4 left,float4 right)
+{
+    return 0.5*(abs(speed)-speed*speed)*(right-left);
+}
+[numthreads(8,8,1)]
+void BudgetCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(GridSize))) return;
+    int2 p=int2(id.xy);
+    float4 c=Film(p);
+    float4 a=Film(p-int2(1,0)), b=Film(p+int2(1,0));
+    float4 d=Film(p-int2(0,1)), e=Film(p+int2(0,1));
+    float ul=U(p), ur=U(p+int2(1,0)), vb=V(p), vt=V(p+int2(0,1));
+    float4 lo=c+Flux(ul,a,c)-Flux(ur,c,b)+Flux(vb,d,c)-Flux(vt,c,e);
+    float4 dl=Anti(ul,a,c), dr=-Anti(ur,c,b), db=Anti(vb,d,c), dt=-Anti(vt,c,e);
+    float4 inc=max(dl,0)+max(dr,0)+max(db,0)+max(dt,0);
+    float4 dec=-min(dl,0)-min(dr,0)-min(db,0)-min(dt,0);
+    float4 hi=min(max(c,max(max(a,b),max(d,e))),1.0);
+    float4 low=max(min(c,min(min(a,b),min(d,e))),0.0);
+    uint i=id.y*GridSize.x+id.x;
+    PositiveBudgetOut[i]=saturate(max(hi-lo,0.0)/max(inc,1e-12));
+    NegativeBudgetOut[i]=saturate(max(lo-low,0.0)/max(dec,1e-12));
+}
+uint Index(int2 p)
+{
+    p=clamp(p,int2(0,0),GridSize-1);
+    return p.y*GridSize.x+p.x;
+}
+float4 LimitedFlux(float speed,int2 l,int2 r,float4 a,float4 b)
+{
+    float4 delta=Anti(speed,a,b);
+    float4 PL=PositiveBudget[Index(l)], NL=NegativeBudget[Index(l)];
+    float4 PR=PositiveBudget[Index(r)], NR=NegativeBudget[Index(r)];
+    float limiter=1.0;
+    [unroll] for(int i=0;i<4;++i)
+    {
+        if(delta[i]>1e-12) limiter=min(limiter,min(NL[i],PR[i]));
+        else if(delta[i]<-1e-12) limiter=min(limiter,min(PL[i],NR[i]));
+    }
+    return Flux(speed,a,b)+limiter*delta;
+}
+[numthreads(8,8,1)]
+void SharpCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(GridSize))) return;
+    int2 p=int2(id.xy), l=p-int2(1,0), r=p+int2(1,0), b=p-int2(0,1), t=p+int2(0,1);
+    float4 c=Film(p);
+    OutputFilm[id.y*GridSize.x+id.x]=c
+        +LimitedFlux(U(p),l,p,Film(l),c)-LimitedFlux(U(r),p,r,c,Film(r))
+        +LimitedFlux(V(p),b,p,Film(b),c)-LimitedFlux(V(t),p,t,c,Film(t));
+}

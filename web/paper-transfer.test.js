@@ -76,3 +76,28 @@ test('proof cancellation consumes no sheet and only calls cancel once',()=>{
 });
 
 test('invalid paper initialization reports error and releases pending transfer exactly once',()=>{let cancelled=0,errors=0;assert.throws(()=>openPaperTransfer({pixels,width:2,height,paper,onCancel:()=>cancelled++,onError:()=>errors++}));assert.equal(cancelled,1);assert.equal(errors,1);});
+
+import {frontContact,edgeMotion} from './paper-contact.js';
+import {consumePaperFilm} from './paper-transfer.js';
+test('selected edge drives gradual actual contact; lifting from a different edge records new release front',()=>{
+ const s=new PaperTransferSession();assert(s.setEdge('left'));s.sample(.25,600,0);assert(s.contact.coverage>.15&&s.contact.coverage<.35);assert(!s.setEdge('right'));
+ const partial=s.stats.contactProfile;assert(partial.coverage[0]>.9);assert(partial.coverage[partial.cols-1]<.01);
+ while(s.phase==='place')s.advanceSlowly();assert.equal(s.contact.coverage,1);assert(s.setEdge('bottom'));s.sample(.25,600,0);
+ assert(s.contact.releasedFraction>.15&&s.contact.releasedFraction<.35);const release=s.stats.contactProfile;assert(release.release.at(-1)>.9);assert(release.release[0]<.01);
+ while(s.phase==='lift')s.advanceSlowly();assert.equal(s.contact.releasedFraction,1);assert(s.stats.contactProfile.dwellMs.some(ms=>ms>1000));assert(s.stats.contactProfile.dwellMs.every(ms=>ms>=0));
+ assert(frontContact(.1,.5,.25,0,'left')>frontContact(.9,.5,.25,0,'left'));assert(edgeMotion(25,0,'left','place',100,100).delta>0);assert(edgeMotion(-25,0,'left','lift',100,100).delta>0);
+});
+test('successful paper pickup depletes actual artwork only once, preserves source and reserve pixels',()=>{
+ const s=new PaperTransferSession();while(s.phase!=='dry')s.advanceSlowly();
+ const actual=pixels.slice(),prepared=actual.slice();for(let y=0;y<height;y++)for(let x=0;x<width/4;x++){const i=(y*width+x)*4;prepared.fill(255,i,i+4);}
+ const result=consumePaperFilm({pixels:actual,preparedPixels:prepared,width,height,paper,stats:s.stats});
+ assert.equal(result.coveredPercent,75);assert(result.removedPercent>65&&result.removedPercent<75);assert.deepEqual(result.pixels.slice(0,4),actual.slice(0,4));assert.notDeepEqual(result.pixels.slice(width*4-4,width*4),actual.slice(width*4-4,width*4));assert.deepEqual(actual,pixels);
+ const next=consumePaperFilm({pixels:result.pixels,width,height,paper,stats:s.stats});assert(next.removedPercent>90);const i=(width-1)*4;assert(next.pixels[i]>=result.pixels[i]);assert(next.pixels[i]>230);
+});
+test('fast placement leaves more pigment than controlled transfer and an existing background stays unchanged',()=>{
+ const slow=new PaperTransferSession();while(slow.phase!=='dry')slow.advanceSlowly();
+ const quick=new PaperTransferSession();quick.sample(1,20,.8);quick.sample(1,20,.8);
+ const a=consumePaperFilm({pixels,width,height,paper,stats:slow.stats}),b=consumePaperFilm({pixels,width,height,paper,stats:quick.stats});assert(a.removedPercent>b.removedPercent);assert(a.removedPercent>90);
+ const blank=new Uint8ClampedArray(width*height*4);for(let i=0;i<blank.length;i+=4){blank[i]=236;blank[i+1]=229;blank[i+2]=211;blank[i+3]=255;}
+ const empty=consumePaperFilm({pixels:blank,width,height,paper,stats:slow.stats});assert.equal(empty.removedPercent,0);assert.deepEqual(empty.pixels,blank);
+});

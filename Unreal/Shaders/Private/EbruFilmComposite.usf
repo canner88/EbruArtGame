@@ -1,0 +1,43 @@
+// Native lab surface composite; static optical approximation, not a water solver.
+#include "/Engine/Public/Platform.ush"
+int2 GridSize;
+int LinerMode;
+float Backlight;
+StructuredBuffer<float4> Film;
+StructuredBuffer<float2> Wave;
+RWTexture2D<float4> Surface;
+float Height(int2 p){p=clamp(p,int2(0,0),GridSize-1);return Wave[p.y*GridSize.x+p.x].x;}
+float Hash(float2 p){ return frac(sin(dot(p,float2(127.1,311.7)))*43758.5453); }
+[numthreads(8,8,1)]
+void MainCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(GridSize))) return;
+    float2 uv=(float2(id.xy)+0.5)/float2(GridSize);
+    int2 px=int2(id.xy);
+    float2 slope=float2(Height(px+int2(1,0))-Height(px-int2(1,0)),Height(px+int2(0,1))-Height(px-int2(0,1)))*0.5;
+    float2 clearUV=uv+slope*0.035;
+    float grain=sin(clearUV.y*155.0+sin(clearUV.x*12.0)*1.35)*0.023
+        +sin(clearUV.y*610.0+sin(clearUV.x*54.0)*1.8)*0.009+0.007*(Hash(float2(id.xy))-0.5);
+    float seam=smoothstep(0.002,0.004,abs(frac(uv.y*5.0)-0.5));
+    float edge=min(min(uv.x,1-uv.x),min(uv.y,1-uv.y));
+    float3 wood=float3(0.56,0.39,0.22)+grain;
+    float veins=pow(abs(sin(clearUV.x*33.0+clearUV.y*15.0+sin(clearUV.x*17.0)*2.0)),12.0);
+    float speck=Hash(floor(clearUV*float2(700,500)))-0.5;
+    float3 liner=wood;
+    if(LinerMode==1) liner=float3(0.48,0.20,0.08)+grain*0.7+speck*0.015;
+    if(LinerMode==2) liner=float3(0.75,0.72,0.62)+speck*0.025;
+    if(LinerMode==3) liner=float3(0.065,0.075,0.08)+speck*0.012;
+    if(LinerMode==4) liner=float3(0.63,0.65,0.65)-float3(0.14,0.15,0.16)*veins+speck*0.009;
+    float3 bath=lerp(liner*0.88,liner*1.12,smoothstep(0,0.035,edge))*lerp(0.92,1.0,seam);
+    bath=lerp(bath,min(liner*1.45+0.13,1.0),saturate(Backlight)*0.80);
+
+    float4 p=Film[id.y*GridSize.x+id.x];
+    float coverage=saturate(p.w);
+    // Surface-bound premultiplication keeps the liner visible in unpainted regions.
+    float3 rgb=bath*(1-coverage)+max(p.rgb,0)*(1.0+0.18*saturate(Backlight));
+    float glint=0.032*exp(-pow((uv.y-0.24-0.12*uv.x)*9.0,2.0));
+    float3 normal=normalize(float3(-slope*9.0,1.0));
+    float spec=pow(saturate(dot(normal,normalize(float3(0.24,0.15,1.0)))),64);
+    rgb=rgb+glint*(1.0-0.7*coverage)+float3(0.18,0.20,0.21)*spec*0.42;
+    Surface[id.xy]=float4(saturate(rgb),1);
+}

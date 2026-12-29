@@ -20,7 +20,7 @@ class MockAudioContext{
   resume(){this.state='running';return Promise.resolve();}
   close(){this.state='closed';return Promise.resolve();}
 }
-test('sound uses unlocked noise buffers only, throttles repeated events, mutes and cleans up',async()=>{
+test('sound uses unlocked procedural buffers only, throttles repeated events, mutes and cleans up',async()=>{
   audioContextCount=0;
   const a=new AsmrEngine({AudioContextClass:MockAudioContext,random:()=>.3});
   assert.equal(a.soundEvent('drop'),false);assert.equal(audioContextCount,0);
@@ -87,4 +87,29 @@ test('WebM timestamp scaling preserves the encoded payload and rejects audio tra
   const invalid=elem('18538067',Buffer.concat([info,both,payload]));
   assert.throws(()=>scaleWebMTimestamps(invalid,4),/Ses izli/);
   assert.throws(()=>scaleWebMTimestamps(new Uint8Array([1,2,3]),4));
+});
+
+// Every requested tool has its own original profile; burst aliases share
+// the same cooldown and no accumulation can exceed the polyphony budget.
+test('new tool effects are distinct; quiet bounded scheduling and procedural bubble decay',async()=>{
+ const a=new AsmrEngine({AudioContextClass:MockAudioContext,settings:{enabled:true,volume:1},random:()=>.5});
+ assert(await a.unlock());const samples=a.bubble.getChannelData(0);
+ assert(samples.some(v=>Math.abs(v)>.15));
+ assert(samples.slice(-10).every(v=>Math.abs(v)<.002));
+ assert(samples.every(v=>Number.isFinite(v)&&Math.abs(v)<=1));
+ const profiles=new Map();
+ for(const kind of ['drop','soap','spray','brush','broad','needle','comb','air','swirl','water','rinse','paper-place','paper-lift','paper']){
+  a.stopVoices();a.context.currentTime+=1;const begin=a.context.sources.length;
+  assert(a.soundEvent(kind,{intensity:1}),kind);
+  const events=a.context.sources.slice(begin);
+  profiles.set(kind,JSON.stringify(events.map(s=>[s.started[0]-a.context.currentTime,s.started[2],s.buffer===a.bubble])));
+  assert(events.every(s=>s.started[2]>0&&s.started[2]<.6));
+  assert(!a.soundEvent(kind,{intensity:1}),kind+' cooldown');
+ }
+ assert.equal(new Set(profiles.values()).size,profiles.size);
+ a.stopVoices();a.context.currentTime+=1;assert(a.soundEvent('soap'));a.context.currentTime+=.1;assert(!a.soundEvent('dispersant'));
+ a.context.currentTime+=.1;assert(a.soundEvent('dispersant'));assert(!a.soundEvent('drop')); // global gate
+ a.stopVoices();a.context.currentTime+=1;assert(!a.soundEvent('drop',{intensity:0}));assert(!a.soundEvent('drop',{volume:0}));
+ for(let i=0;i<100;i++){a.context.currentTime+=1;a.soundEvent('rinse');assert(a.active.size<=14);}
+ a.configure({enabled:false,volume:1});assert.equal(a.active.size,0);a.dispose();
 });

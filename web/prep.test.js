@@ -70,3 +70,25 @@ test('four new fictional preparation profiles have distinct material roles and a
  const copied=regionalPreparationMaterials('afrika');copied.traits.grain=99;assert.equal(regionalPreparationMaterials('afrika').traits.grain,1.53);
  assert.equal(regionalPreparationMaterials('osmanli').fictional,false);
 });
+
+import {preparationPurpose,OTTOMAN_PREP_PURPOSES} from './prep.js';
+test('Ottoman purpose presets provide distinct nominal and fully prepared bath targets',()=>{
+ const results={};for(const purpose of Object.keys(OTTOMAN_PREP_PURPOSES)){const s=new PreparationSession('osmanli');s.setPurpose(purpose);assert.equal(s.recipe.purpose,purpose);s.stir().stir().stir().rest().rest().rest();const p=s.result();assert.equal(p.quality,100);assert.equal(p.kitre,p.target.kitre);assert.equal(p.od,p.target.od);assert(p.readiness.ready);assert(Object.values(p.checks).every(c=>c.direction==='ok'));results[purpose]=p;}
+ assert(results.fine.kitre>results.balanced.kitre);assert(results.fine.pigment.spread<results.balanced.pigment.spread);
+ assert(results.broad.kitre<results.balanced.kitre);assert(results.broad.pigment.spread>results.balanced.pigment.spread);assert(results.broad.pigment.opacity<results.balanced.pigment.opacity);
+ assert.equal(preparationPurpose('japon','broad').id,'balanced');
+ assert.equal(preparationPurpose('osmanli','__proto__').id,'balanced');assert.equal(prepDefaults('osmanli','constructor').kitre,.65);
+});
+test('mixing and resting change actual Ottoman bath before target is reached',()=>{
+ const s=new PreparationSession('osmanli'),fresh=s.result();assert.equal(fresh.nominal.kitre,.65);assert.equal(fresh.nominal.od,.50);assert(fresh.kitre<fresh.nominal.kitre&&fresh.od<fresh.nominal.od);assert(!fresh.readiness.ready);
+ s.stir().stir().stir();const mixed=s.result();assert(mixed.kitre>fresh.kitre&&mixed.od>fresh.od);assert(!mixed.readiness.ready);assert(mixed.quality>fresh.quality);
+ s.rest().rest().rest();const ready=s.result();assert.equal(ready.kitre,.65);assert.equal(ready.od,.50);assert(ready.readiness.ready);assert.equal(ready.quality,100);assert(ready.pigment.grain<mixed.pigment.grain);
+ const card=materialTestCard(fresh,{radius:48}),done=materialTestCard(ready,{radius:48});assert.notEqual(card.growthMs,done.growthMs);assert.notEqual(card.radius,done.radius);
+});
+test('ingredient guide uses normalized target, and corrective actions preserve custom color recipe',()=>{
+ const s=new PreparationSession('osmanli');s.setName('Lacivert deneyi').setMix([{color:'#010203',weight:60},{color:'#ad3012',weight:40}]).setPurpose('fine');
+ assert.equal(s.recipe.name,'Lacivert deneyi');assert.equal(s.recipe.mix.length,2);assert.equal(s.recipe.stir,0);
+ s.set('water',.4).set('od',.8);let p=s.result();assert.equal(p.checks.water.direction,'increase');assert.equal(p.checks.od.direction,'decrease');
+ s.correct('water').correct('od');p=s.result();assert.equal(p.checks.water.direction,'ok');assert.equal(p.checks.od.direction,'ok');assert.equal(s.recipe.mix[0].weight,60);
+ const clone=new PreparationSession('osmanli').loadRecipe(s.recipe);assert.equal(clone.recipe.purpose,'fine');assert.equal(normalizePrep({water:.65,kitre:.65,od:.5,pigment:.6},'osmanli').purpose,'balanced');
+});

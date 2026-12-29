@@ -1,13 +1,13 @@
 {
   "name": "ebru-art-game-web",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4174 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
-    "test": "node --test engine.test.js",
+    "test": "node --test \"*.test.js\"",
     "desktop": "electron .",
     "desktop:qa": "electron . --qa-smoke"
   },

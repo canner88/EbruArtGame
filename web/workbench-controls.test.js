@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {workbenchScope,workbenchSpread,airCone} from './workbench-controls.js';
+test('only Ottoman open; legacy regression coverage preserved',()=>{assert.ok(workbenchScope().themeAllowed('osmanli'));assert.equal(workbenchScope().themeAllowed('japon'),false);assert.ok(workbenchScope(true).themeAllowed('japon'));});
+test('spread factor changes radius monotonically, defaults below original',()=>{assert.ok(workbenchSpread(.38)<.6);assert.ok(workbenchSpread(0)<workbenchSpread(.5));assert.equal(workbenchSpread(1),1);assert.equal(workbenchSpread(.38,true),1);assert.equal(workbenchSpread(-5),workbenchSpread(0));});
+
+test('air cone moves in heading, widens and remains within bath',()=>{const a=airCone({x:100,y:100},null,Math.PI/2,20,.6,.7,200,200);assert.equal(a.length,9);assert(a.every(x=>x.dx>0&&x.px>=100));assert(a[8].radius>a[0].radius);const b=airCone({x:199,y:100},null,Math.PI/2,20,.6,.7,200,200);assert.equal(b.length,0);});
+import {combOffsets} from './tool-control.js';import {MARKET} from './shop.js';
+test('eight actual comb profiles include curved and sinusoidal teeth',()=>{const combs=MARKET.filter(x=>x.category==='comb');assert.equal(combs.length,8);const offsets=combs.map(x=>combOffsets(x.effect,100,0));assert.equal(new Set(offsets.map(o=>JSON.stringify(o))).size,8);const curved=offsets[combs.findIndex(x=>x.id==='comb-crescent')];assert(curved[0].y>curved[4].y);});

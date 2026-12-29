@@ -8,7 +8,7 @@ export function cleanDraft(key,data){
  if(!validDraftKey(key)||!data||!Number.isInteger(data.width)||!Number.isInteger(data.height)||data.width<1||data.height<1||data.width>2880||data.height>1920)return null;
  const pixels=data.pixels instanceof Uint8ClampedArray?data.pixels:data.pixels instanceof ArrayBuffer?new Uint8ClampedArray(data.pixels):null;
  if(!pixels||pixels.length!==data.width*data.height*4)return null;
- return {key,width:data.width,height:data.height,pixels,color:/^#[0-9a-f]{6}$/i.test(data.color)?data.color:'#174f71',kitre:bounded(data.kitre,0,1,.65),od:bounded(data.od,0,1,.5),operationCount:Math.floor(bounded(data.operationCount,0,1e8,0)),technique:data.technique&&typeof data.technique==='object'?data.technique:null,load:data.load&&typeof data.load==='object'?data.load:null,updated:Number.isFinite(data.updated)?data.updated:Date.now()};
+ return {key,width:data.width,height:data.height,pixels,color:/^#[0-9a-f]{6}$/i.test(data.color)?data.color:'#174f71',kitre:bounded(data.kitre,0,1,.65),od:bounded(data.od,0,1,.5),filmConsumed:data.filmConsumed===true,operationCount:Math.floor(bounded(data.operationCount,0,1e8,0)),origin:['manual','example','imported','legacy'].includes(data.origin)?data.origin:'legacy',technique:data.technique&&typeof data.technique==='object'?data.technique:null,load:data.load&&typeof data.load==='object'?data.load:null,updated:Number.isFinite(data.updated)?data.updated:Date.now()};
 }
 export function resizeDraftPixels(src,sw,sh,dw,dh){
  if(sw===dw&&sh===dh)return new Uint8ClampedArray(src);const out=new Uint8ClampedArray(dw*dh*4);

@@ -1,0 +1,25 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { MARKET, MARKET_CATEGORIES } from '../../web/shop.js';
+import { TRAY_FORMATS, worldTray } from '../../web/tray-formats.js';
+import { TRAY_FLOORS } from '../../web/tray-floor.js';
+import { PHYSICS_PRESETS, PHYSICS_DEFAULT } from '../../web/film-flow.js';
+import { FLOW_SETTING_KEYS, FLOW_SETTING_LABELS } from '../../web/physics-profiles.js';
+import { OTTOMAN_PREP_PURPOSES, regionalPreparationMaterials } from '../../web/prep.js';
+import { THEMES } from '../../web/themes.js';
+import { DEFAULT_HAND_CONTROLS } from '../../web/tool-control.js';
+import { AUTO_STYLES } from '../../web/auto-ebru.js';
+import { ARTWORK_MAX_WIDTH, ARTWORK_MAX_HEIGHT, ARTWORK_MAX_BYTES, ARTWORK_MIME } from '../../web/artwork-file.js';
+import { PAPER_EDGES, CONTACT_COLS, CONTACT_ROWS } from '../../web/paper-contact.js';
+import { LAB_SCENARIOS, LAB_SOURCE_URLS } from '../../web/physics-lab.js';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const refs=JSON.parse(fs.readFileSync(path.join(root,'inventory-reference.json'),'utf8'));
+const rings=Array.from({length:12},(_,i)=>({x:215+65*Math.cos(2*Math.PI*i/12),y:190+65*Math.sin(2*Math.PI*i/12)}));
+const replay={size:[512,384],coordinates:'pixel-space, x right y down; adapter handles vertical flip',dt:1/60,boundary:[{x:256,y:192,radius:70},{x:4,y:192,radius:70},{x:4,y:4,radius:70}],base:{x:215,y:190,radius:70,color:'#ff0000'},growth:rings.flatMap(({x,y})=>Array.from({length:4},(_,i)=>({x,y,color:'#0000ff',radius:19*Math.sqrt((i+1)/4),previous:19*Math.sqrt(i/4),filmMassRadius:19}))),comb:Array.from({length:16},(_,i)=>({dt:1/60,impulses:Array.from({length:19},(_,k)=>({x:140+10*i,y:100+10*k,dx:10,dy:0,radius:5}))}))};
+const contract={schemaVersion:1,scope:{productionTheme:'osmanli',theme:THEMES.osmanli,otherThemes:'QA only; not production scope'},units:{physics:'normalized artistic coefficients, not calibrated SI material measurements',format:'centimeters',replay:'pixel coordinates'},market:{categories:MARKET_CATEGORIES,items:MARKET},inventoryReference:refs,formats:Object.fromEntries(Object.entries(TRAY_FORMATS).map(([id,value])=>[id,{...value,world:worldTray(id)}])),floors:TRAY_FLOORS,physics:{defaults:PHYSICS_DEFAULT,presets:PHYSICS_PRESETS,fields:FLOW_SETTING_KEYS,labels:FLOW_SETTING_LABELS,lab:LAB_SCENARIOS,sources:LAB_SOURCE_URLS},preparation:{purposes:OTTOMAN_PREP_PURPOSES,materials:regionalPreparationMaterials('osmanli')},hand:DEFAULT_HAND_CONTROLS,autoStyles:AUTO_STYLES,paper:{edges:PAPER_EDGES,contact:[CONTACT_COLS,CONTACT_ROWS]},artwork:{mime:ARTWORK_MIME,maxWidth:ARTWORK_MAX_WIDTH,maxHeight:ARTWORK_MAX_HEIGHT,maxBytes:ARTWORK_MAX_BYTES},replay,acceptance:{idealAbsRelative:0.01,repeatedRedAbsRelative:0.01,edgeAndCornerRelative:0.01,maxFarChange:0,farX:420,finite:true,notes:'No global pigment rescale or fabricated metrics. Separate surface solver and display optics. Recalibrate geometry and GPU readback independently on each engine.'}};
+const json=JSON.stringify(contract,null,2)+'\n';
+const file=path.join(root,'ebru-contract.json');
+if(process.argv.includes('--check')){if(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')!==json)throw Error('Contract stale');}
+else fs.writeFileSync(file,json);
+console.log('Contract:',MARKET.length,'market items,',refs.records.length,'reference families,',Object.keys(TRAY_FORMATS).length,'formats');

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {tigerMask,tigerProfile,dropTigerEnabled} from './tiger-eye.js';
+test('black core, radiating jagged separation, light annulus, bounded edge',()=>{assert.equal(tigerMask(0,0,2),0);assert(tigerMask(.7,0,2)>.75);assert(tigerMask(1,0,2)<.01);const hs=Array.from({length:128},(_,i)=>tigerMask(.43,i*Math.PI*2/128,2));assert(Math.max(...hs)-Math.min(...hs)>.20);assert(hs.every(x=>x>=0&&x<=1));});
+test('normal pigment profile preserved; special behavior is explicit',()=>{const p={affinity:.8,opacity:.5};assert.equal(tigerProfile(p,false),p);assert.deepEqual(p,{affinity:.8,opacity:.5});assert.equal(tigerProfile(p,true).tigerEye,1);assert.equal(tigerProfile(p,true).affinity,.1);});
+
+test('exclusive manual drop behavior rejects spray, shaping tools, normal drops and automatic plans',()=>{assert(dropTigerEnabled('drop','tiger'));for(const tool of ['spray','needle','comb','swirl','air','dispersant'])assert(!dropTigerEnabled(tool,'tiger'));assert(!dropTigerEnabled('drop','normal'));assert(!dropTigerEnabled('drop','tiger',true));});

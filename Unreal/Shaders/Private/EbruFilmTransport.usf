@@ -1,0 +1,64 @@
+// G2b: divergence-free prescribed surface flow, conservative donor-cell flux.
+// A shared face transfers exactly the same quantity out of one cell and into its neighbour.
+// The stream function is zero on all walls, giving zero normal velocity there.
+#include "/Engine/Public/Platform.ush"
+int2 GridSize;
+float Strength;
+float2 ToolCenter;
+float2 ToolDirection;
+float ToolRadius;
+int ToolMode;
+StructuredBuffer<float4> InputFilm;
+RWStructuredBuffer<float4> OutputFilm;
+float Psi(int2 v)
+{
+    if (any(v <= 0) || any(v >= GridSize)) return 0.0;
+    if(ToolMode!=0)
+    {
+        float2 d=float2(v)-ToolCenter;
+        float r=max(ToolRadius,4.0);
+        float radial=exp(-0.5*dot(d,d)/(r*r));
+        float edge=min(min(v.x,v.y),min(GridSize.x-v.x,GridSize.y-v.y));
+        float wall=smoothstep(0.0,r,float(edge));
+        if(ToolMode==3)
+        {
+            float2 perp=float2(-ToolDirection.y,ToolDirection.x);
+            float sigma=max(3.0,r*0.23);
+            float sum=0;
+            [unroll] for(int tooth=-2;tooth<=2;++tooth)
+            {
+                float2 t=d-perp*(tooth*r*0.65);
+                sum+=(t.y*ToolDirection.x-t.x*ToolDirection.y)*exp(-0.5*dot(t,t)/(sigma*sigma));
+            }
+            return Strength*sum*wall;
+        }
+        float shape=ToolMode==2?r:(d.y*ToolDirection.x-d.x*ToolDirection.y);
+        return Strength*shape*radial*wall;
+    }
+    float2 uv = float2(v) / float2(GridSize);
+    return Strength * min(GridSize.x, GridSize.y) / 6.28318530718
+         * sin(6.28318530718 * uv.x) * sin(3.14159265359 * uv.y);
+}
+float U(int2 v) { return Psi(v+int2(0,1))-Psi(v); }
+float V(int2 v) { return Psi(v)-Psi(v+int2(1,0)); }
+float4 Film(int2 p)
+{
+    p = clamp(p, int2(0,0), GridSize-1);
+    return InputFilm[p.y*GridSize.x+p.x];
+}
+float4 Flux(float speed, float4 left, float4 right)
+{
+    return max(speed,0.0)*left + min(speed,0.0)*right;
+}
+[numthreads(8,8,1)]
+void MainCS(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= uint2(GridSize))) return;
+    int2 p=int2(id.xy);
+    float4 c=Film(p);
+    float4 l=Flux(U(p), Film(p-int2(1,0)), c);
+    float4 r=Flux(U(p+int2(1,0)), c, Film(p+int2(1,0)));
+    float4 b=Flux(V(p), Film(p-int2(0,1)), c);
+    float4 t=Flux(V(p+int2(0,1)), c, Film(p+int2(0,1)));
+    OutputFilm[p.y*GridSize.x+p.x]=c+l-r+b-t;
+}

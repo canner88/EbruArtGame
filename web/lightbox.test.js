@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {normalizeLightbox,transmittedPigment} from './lightbox.js';
+test('lightbox off preserves color; warm illumination brightens a red without bleaching',()=>{const rgb=[.42,.055,.024];assert.deepEqual(transmittedPigment(rgb,0),rgb);const on=transmittedPigment(rgb,.8,.7,0);assert(on[0]>rgb[0]&&on[0]-on[2]>rgb[0]-rgb[2]);assert(on.every(Number.isFinite));assert.deepEqual(normalizeLightbox(2,-4),{strength:1,warmth:0});});

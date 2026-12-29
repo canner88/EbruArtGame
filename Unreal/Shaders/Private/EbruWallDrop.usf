@@ -1,0 +1,75 @@
+// Closed-domain pressure-potential drop experiment. Units are numerical texels, not calibrated physical units.
+// Weighted Jacobi on a coarse Neumann grid, conservative capacity-limited fine-grid flux, pigment insertion only into free coverage.
+#include "/Engine/Public/Platform.ush"
+int2 GridSize;
+int2 PressureSize;
+float2 Center;
+float Radius;
+float4 Pigment;
+StructuredBuffer<float> RHS;
+StructuredBuffer<float> Pressure;
+RWStructuredBuffer<float> NextPressure;
+StructuredBuffer<float4> InputFilm;
+StructuredBuffer<float2> Budget;
+RWStructuredBuffer<float2> NextBudget;
+RWStructuredBuffer<float4> OutputFilm;
+
+uint PIx(int2 p){ p=clamp(p,int2(0,0),PressureSize-1); return p.y*PressureSize.x+p.x; }
+uint FIx(int2 p){ p=clamp(p,int2(0,0),GridSize-1); return p.y*GridSize.x+p.x; }
+[numthreads(8,8,1)]
+void PressureCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(PressureSize))) return;
+    int2 p=int2(id.xy); uint i=PIx(p); float sum=0, degree=0;
+    if(p.x>0){sum+=Pressure[PIx(p-int2(1,0))];++degree;}
+    if(p.x<PressureSize.x-1){sum+=Pressure[PIx(p+int2(1,0))];++degree;}
+    if(p.y>0){sum+=Pressure[PIx(p-int2(0,1))];++degree;}
+    if(p.y<PressureSize.y-1){sum+=Pressure[PIx(p+int2(0,1))];++degree;}
+    NextPressure[i]=lerp(Pressure[i],(sum+RHS[i])/max(degree,1),0.8);
+}
+float PAt(int2 p)
+{
+    float2 q=(float2(p)+0.5)*float2(PressureSize)/float2(GridSize)-0.5;
+    int2 low=int2(floor(q)); float2 f=frac(q);
+    return lerp(lerp(Pressure[PIx(low)],Pressure[PIx(low+int2(1,0))],f.x),
+                lerp(Pressure[PIx(low+int2(0,1))],Pressure[PIx(low+int2(1,1))],f.x),f.y);
+}
+// Shared normal face speed, exactly zero on the domain walls.
+// CFL cap bounds a donor's outgoing fraction to <= 0.96 even before limiting.
+float U(int2 v){if(v.x<=0||v.x>=GridSize.x)return 0;return clamp(8*(PAt(v-int2(1,0))-PAt(v)),-0.24,0.24);}
+float V(int2 v){if(v.y<=0||v.y>=GridSize.y)return 0;return clamp(8*(PAt(v-int2(0,1))-PAt(v)),-0.24,0.24);}
+[numthreads(8,8,1)]
+void CapacityCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(GridSize)))return; int2 p=int2(id.xy);
+    const float c=saturate(InputFilm[FIx(p)].w);
+    const float ul=U(p),ur=U(p+int2(1,0)),vb=V(p),vt=V(p+int2(0,1));
+    float outgoing=c*(max(-ul,0)+max(ur,0)+max(-vb,0)+max(vt,0));
+    float incoming=max(ul,0)*InputFilm[FIx(p-int2(1,0))].w+max(-ur,0)*InputFilm[FIx(p+int2(1,0))].w
+        +max(vb,0)*InputFilm[FIx(p-int2(0,1))].w+max(-vt,0)*InputFilm[FIx(p+int2(0,1))].w;
+    NextBudget[FIx(p)]=float2(saturate(c/max(outgoing,1e-7)),saturate((1-c)/max(incoming,1e-7)));
+}
+float4 Flux(float speed,int2 left,int2 right)
+{
+    uint a=FIx(left),b=FIx(right);
+    return speed>=0 ? InputFilm[a]*(speed*min(Budget[a].x,Budget[b].y))
+                    : InputFilm[b]*(speed*min(Budget[b].x,Budget[a].y));
+}
+[numthreads(8,8,1)]
+void TransferCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(GridSize)))return;
+    int2 p=int2(id.xy), l=p-int2(1,0),r=p+int2(1,0),b=p-int2(0,1),t=p+int2(0,1);
+    OutputFilm[FIx(p)]=InputFilm[FIx(p)]+Flux(U(p),l,p)-Flux(U(r),p,r)+Flux(V(p),b,p)-Flux(V(t),p,t);
+}
+[numthreads(8,8,1)]
+void DepositCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(GridSize)))return;
+    uint i=FIx(int2(id.xy));
+    float4 c=InputFilm[i];
+    float mask=saturate(Radius+0.5-length(float2(id.xy)-Center));
+    float added=mask*max(0,1-c.w);
+    // Fill real unused surface area only; old pigment cannot be overwritten.
+    OutputFilm[i]=c+Pigment*added;
+}

@@ -17,11 +17,16 @@ export const MARKET=[
  {id:'needle-basic',category:'needle',name:'Çubuk biz',tier:0,price:0,icon:'⌁',detail:'Standart iz genişliği',effect:{tip:1}},
  {id:'needle-steel',category:'needle',name:'Çelik Hatip Biz',tier:1,price:36,icon:'⌁',detail:'%25 daha dar temas izi',effect:{tip:.75}},
  {id:'needle-fine',category:'needle',name:'Kuyumcu İğnesi',tier:2,price:82,icon:'⌁',detail:'%45 daha dar temas izi',effect:{tip:.55}},
+ {id:'needle-wide',category:'needle',name:'Geniş ahşap biz',tier:1,price:42,icon:'✦',detail:'Geniş temas, yumuşak ve kalın iz',effect:{tip:1.55}},
+ {id:'needle-micro',category:'needle',name:'Mikro metal biz',tier:2,price:96,icon:'✦',detail:'Çok ince detay, kontrollü keskin iz',effect:{tip:.33}},
  {id:'comb-basic',category:'comb',name:'Çırak Tarağı',tier:0,price:0,icon:'╫',detail:'7 diş · dengeli klasik tarama',effect:{teeth:7,spacing:.39,tip:.17,drag:1,stagger:0}},
  {id:'comb-fine',category:'comb',name:'Usta İnce Tarak',tier:1,price:75,icon:'╫',detail:'19 ince diş · sık, hassas tarama',effect:{teeth:19,spacing:.18,tip:.075,drag:.86,stagger:0}},
  {id:'comb-wide',category:'comb',name:'Geniş Gelgit Tarağı',tier:1,price:58,icon:'╫',detail:'5 kalın diş · derin ve geniş dalga',effect:{teeth:5,spacing:.78,tip:.28,drag:1.25,stagger:0}},
  {id:'comb-double',category:'comb',name:'Çift Sıra Tarak',tier:2,price:124,icon:'╫',detail:'15 şaşırtmalı diş · örgü desen',effect:{teeth:15,spacing:.23,tip:.11,drag:1.15,stagger:.26}},
  {id:'comb-wave',category:'comb',name:'Kavisli Arabesk Tarak',tier:2,price:145,icon:'╫',detail:'11 diş · kavisli, ritmik çekiş',effect:{teeth:11,spacing:.39,tip:.14,drag:1.10,stagger:.45}},
+ {id:'comb-crescent',category:'comb',name:'Hilal Tarağı',tier:1,price:85,icon:'☾',detail:'9 diş · kıvrımlı hilal izi',effect:{teeth:9,spacing:.48,tip:.15,drag:1.06,stagger:0,curve:.75}},
+ {id:'comb-scallop',category:'comb',name:'Sümbül Dalga Tarağı',tier:2,price:120,icon:'✿',detail:'13 diş · dalgalı çiçek ritmi',effect:{teeth:13,spacing:.28,tip:.12,drag:.96,stagger:0,wave:.46}},
+ {id:'comb-spaced',category:'comb',name:'Dörtlü Geniş Desen Tarağı',tier:1,price:55,icon:'╫',detail:'4 geniş diş · kalın paralel damar',effect:{teeth:4,spacing:1.18,tip:.33,drag:1.3,stagger:0}},
  {id:'tray-basic',category:'tray',name:'Çırak teknesi',tier:0,price:0,icon:'▱',detail:'45 × 30 cm · orta boy, standart dalga',effect:{wave:1,rim:null,scale:1,cm:[45,30]}},
  {id:'tray-brass',category:'tray',name:'Pirinç Atölye Teknesi',tier:1,price:95,icon:'▱',detail:'54 × 36 cm · geniş tekne, pirinç çerçeve',effect:{wave:.83,rim:'#efd197',scale:1.2,cm:[54,36]}},
  {id:'tray-silver',category:'tray',name:'Gümüş Usta Teknesi',tier:2,price:180,icon:'▱',detail:'60 × 40 cm · en geniş, daha sönük dalga',effect:{wave:.66,rim:'#c8d4d7',scale:4/3,cm:[60,40]}},
@@ -53,9 +58,11 @@ export function activeProduct(state,category){
  const p=products[state.market.equipped[category]];
  return p?.category===category&&marketStock(state,p.id)>0?p:basic(category);
 }
+export function marketUnlock(state,p){if(!p||p.tier<2||marketStock(state,p.id)>0)return true;return (Number(state.mastery?.xp)||0)>=220||(Number(state.completed)||0)>=3;}
 export function buyProduct(state,id){
  const p=products[id];if(!p||p.price===0)return {ok:false,reason:'Bu başlangıç malzemesi zaten ücretsiz.'};
  const current=marketStock(state,id);
+ if(!marketUnlock(state,p))return {ok:false,reason:'Usta malzemesi: Kalfa rütbesi (220 XP) veya 3 sipariş ile açılır.'};
  if(!p.pack&&current)return {ok:false,reason:'Bu ürün çantanda zaten var.'};
  if(!Number.isFinite(state.coins)||state.coins<p.price)return {ok:false,reason:'Yeterli atölye puanın yok.'};
  if(current+(p.pack||1)>99999)return {ok:false,reason:'Stok sınırına ulaştın.'};

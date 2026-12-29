@@ -1,3 +1,4 @@
+import {TRAY_WORLD} from './tray-formats.js';
 // Original shallow tray wave model, inspired by GPU height-field water examples.
 // World coordinates match the 9.03 × 6.06 model tray; time is seconds.
 // Not calibrated material chemistry. CFL limit is kept below 1 on every substep.
@@ -5,7 +6,7 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 export const WAVE_LIMIT=.092;
 export function waveParameters(gw,gh,trayScale,kitre,traits,dt=1/60){
  const scale=clamp(trayScale||1,.65,1.35),k=clamp(kitre,0,1);
- const w=9.03*scale,h=6.06*scale;
+ const w=TRAY_WORLD.width*scale,h=TRAY_WORLD.depth*scale;
  const speed=(1.10+1.90*(1-k))*Math.sqrt(traits.waveStiffness??1);
  const cx=speed/(60*w/gw),cy=speed/(60*h/gh),maxCfl=Math.sqrt(cx*cx+cy*cy)*dt*60;
  const substeps=Math.max(1,Math.ceil(maxCfl/.82));

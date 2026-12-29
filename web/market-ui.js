@@ -1,4 +1,4 @@
-import { MARKET,MARKET_CATEGORIES,marketStock,activeProduct,buyProduct,equipProduct } from './shop.js';
+import { MARKET,MARKET_CATEGORIES,marketStock,activeProduct,buyProduct,equipProduct,marketUnlock } from './shop.js';
 function productArt(p){
  const base=['#998563','#7da99e','#cba96a'][p.tier], shine=['#d5c6a3','#c5e8d6','#f8d88c'][p.tier], dark=['#67543e','#446f68','#846238'][p.tier];
  let shape='';
@@ -33,10 +33,10 @@ export function mountMarket(state,onChange){
    const hero=document.createElement('div');hero.className='market-hero';hero.append(productArt(product),text('span',tiers[product.tier],'market-tier'));card.append(hero);
    card.append(text('h3',product.name),text('p',product.detail,'market-detail'));
    const stock=product.price===0?'Sınırsız':q?(product.pack?q+' adet stokta':'Çantanda'):'Henüz yok';
-   card.append(text('p',selected?'✓ Seçili · '+stock:stock,'market-stock'));
+   card.append(text('p',selected?'✓ Seçili · '+stock:stock,'market-stock'));if(!marketUnlock(state,product))card.append(text('p','🔒 Kalfa · 220 XP veya 3 sipariş','market-lock'));
    const actions=document.createElement('div');actions.className='market-action';
    if(product.price&&(product.pack||!q)){
-    const buy=text('button',(q?'Stok ekle':'Satın al')+' · '+product.price+' puan','button primary');buy.type='button';buy.disabled=state.coins<product.price;buy.addEventListener('click',()=>{const result=buyProduct(state,product.id);if(result.ok){if(product.id==='tray-brass')state.trayLevel=1;if(product.id==='comb-fine')state.toolLevel=1;onChange(product);}render();$('marketFeedback').textContent=result.reason;});actions.append(buy);
+    const buy=text('button',(q?'Stok ekle':'Satın al')+' · '+product.price+' puan','button primary');buy.type='button';buy.disabled=state.coins<product.price||!marketUnlock(state,product);buy.addEventListener('click',()=>{const result=buyProduct(state,product.id);if(result.ok){if(product.id==='tray-brass')state.trayLevel=1;if(product.id==='comb-fine')state.toolLevel=1;onChange(product);}render();$('marketFeedback').textContent=result.reason;});actions.append(buy);
    }
    if(q>0){
     const equip=text('button',selected?'Kullanılıyor':'Seç','button subtle');equip.type='button';equip.disabled=selected;equip.addEventListener('click',()=>{const result=equipProduct(state,product.id);if(result.ok)onChange(product);render();$('marketFeedback').textContent=result.reason;});actions.append(equip);
@@ -44,7 +44,7 @@ export function mountMarket(state,onChange){
    card.append(actions);$('marketGrid').append(card);
   }
  }
- function open(){filter='brush';$('marketFeedback').textContent='Başlangıç malzemeleri her zaman ücretsiz. Yalnızca oyun puanı kullanılır.';render();$('marketDialog').showModal();}
+ function open(){filter='brush';$('marketFeedback').textContent='Başlangıç malzemeleri ücretsiz. Usta araçları 220 XP veya 3 siparişle açılır; mevcut çanta korunur.';render();$('marketDialog').showModal();}
  $('shopBtn').addEventListener('click',open);$('closeMarket').addEventListener('click',()=>$('marketDialog').close());
  return {open,render};
 }

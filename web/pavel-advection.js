@@ -4,6 +4,7 @@
 // https://github.com/PavelDoGreat/WebGL-Fluid-Simulation/blob/master/script.js
 // License: LICENSE-PAVEL.txt. Adaptations: Three.js uv/uniform naming,
 // bounded tray UVs, mobility, and zero pigment dissipation.
+import {FILM_RECONSTRUCTION_GLSL} from './film-reconstruction.js';
 export const PAVEL_TRANSPORT=`
 precision highp float;
 varying vec2 uv0;
@@ -28,3 +29,10 @@ void main() {
     gl_FragColor = vec4(result.rgb / decay, 1.0);
 }
 `;
+
+// Pigment only: preserve baseline velocity advection; use the already bounded
+// film reconstruction at the backtraced point. Skip unchanged pixels.
+export const PAVEL_PIGMENT_TRANSPORT=PAVEL_TRANSPORT
+ .replace('vec4 bilerp(',FILM_RECONSTRUCTION_GLSL+'\nvec4 bilerp(')
+ .replace('vec4 result = bilerp(src, coord, srcCell);',
+  'vec4 result = length(coord-uv0)<srcCell.y*.0001 ? texture2D(src,uv0) : vec4(filmReconstruct(src,coord,srcCell),1.);');

@@ -60,3 +60,15 @@ test('precision gesture controller consumes only Alt+wheel and captured Alt+left
  assert(v.key(e({altKey:true,key:'ArrowUp'})));assert(v.key(e({altKey:true,key:'0'})));assert.deepEqual(v.getState(),{zoom:1,panX:0,panZ:0});
  mode='roomTop';v.syncMode();assert(!v.active);assert.equal(v.wheel(e({altKey:true,deltaY:-100}),ctx()),false);assert.equal(v.beginPan(e({altKey:true}),ctx()),false);
 });
+
+test('close framing fits 90 percent of limiting screen dimension, preserves rotation and zoom-out',()=>{
+ for(const ar of [16/9,1,9/16])for(const quarter of [0,1])for(const mode of ['top','perspective']){
+  const opts={quarter,closeTray:true,precision:{zoom:1}};
+  const c=mode==='top'?fitTopCamera(createTopCamera(ar),ar,opts):fitPerspectiveCamera(new THREE.PerspectiveCamera(),ar,opts);
+  const w=quarter?TRAY_DEPTH:TRAY_WIDTH,d=quarter?TRAY_WIDTH:TRAY_DEPTH;
+  const corners=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([x,z])=>new THREE.Vector3(x*w/2,surfaceY,z*d/2).project(c));
+  close(Math.max(...corners.flatMap(q=>[Math.abs(q.x),Math.abs(q.y)])),.9,.0001);
+ }
+ assert.deepEqual(normalizePrecision({zoom:.1,panX:3,panZ:-3}),{zoom:.65,panX:0,panZ:0});
+ const v=createPrecisionView();assert(v.wheel({deltaY:-100,preventDefault(){}},{plainWheel:true}));assert(v.getState().zoom>1);
+});

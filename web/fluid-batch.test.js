@@ -52,7 +52,7 @@ test('region batch preserves read texture and explicitly executes ordered pigmen
  const drops=[{px:100,py:100,r:8,color:'#e84513'},{px:110,py:100,r:9,color:'#2847a4'}];
  const result=FluidSurface.prototype.depositMany.call(f,drops);
  assert.equal(result.count,2);assert.equal(result.scissored,2);assert.equal(result.draws,4);
- assert.deepEqual(f.calls.map(c=>c.name),['deposit','copy','deposit','copy']);
+ assert.deepEqual(f.calls.map(c=>c.name),['deposit','copy','deposit','copy','materialDeposit','materialDeposit']);
  assert.equal(f.dye.read,read);assert.equal(f.dye.write,write);
  assert.equal(f.calls[0].values.src,read.texture);assert.equal(f.calls[0].dst,write);
  assert.equal(f.calls[1].values.src,write.texture);assert.equal(f.calls[1].dst,read);
@@ -63,7 +63,7 @@ test('regional deposition fails safely to standard whole-target sequential pass'
  const f=mock();let disposed=false;
  f.runner={draw(){throw Error('fixture');},dispose(){disposed=true;}};
  const result=FluidSurface.prototype.depositMany.call(f,[{px:40,py:40,r:3,color:'#92aaee'},{px:50,py:50,r:3,color:'#00ee44'}]);
- assert(disposed);assert.equal(f.runner,null);assert.deepEqual(f.calls.map(c=>c.name),['fullDeposit','fullDeposit']);
+ assert(disposed);assert.equal(f.runner,null);assert.deepEqual(f.calls.map(c=>c.name),['fullDeposit','fullDeposit','materialDeposit','materialDeposit']);
  assert.equal(result.count,2);assert.equal(result.scissored,0);
 });
 test('raw GPU draw uploads a vec4 uniform array and clears scissor for full passes',()=>{
@@ -73,4 +73,26 @@ test('raw GPU draw uploads a vec4 uniform array and clears scissor for full pass
  FastFluidPasses.prototype.draw.call(q,'p','', {points:new Float32Array(76)},t,[1,2,4,5]);
  FastFluidPasses.prototype.draw.call(q,'p','', {points:new Float32Array(76)},t);
  assert.deepEqual(events,[['enable',8],['rect',1,2,4,5],['array','p',76],['draw'],['disable',8],['array','p',76],['draw']]);
+});
+
+test('single contacts and batches bound pigment displacement and wave energy identically',()=>{
+ for(const [radial,swirl] of [[900,-800],[-600,500],[NaN,Infinity],[18,-4]]){
+  const f=mock(),s={...list[0],radius:12,radial,swirl};
+  FluidSurface.prototype.splat.call(f,s.px,s.py,s.dx,s.dy,s.radius,radial,swirl);
+  FluidSurface.prototype.splatMany.call(f,[s,list[1]]);
+  const [flow,wave,batch]=f.calls.map(c=>c.values);
+  close(flow.radial,batch.effects[1]);
+  close(flow.swirl,batch.effects[2],.0001);
+  close(wave.amplitude,batch.effects[3],1e-8);
+ }
+ const f=mock();
+ FluidSurface.prototype.splat.call(f,100,200,NaN,0,12);
+ assert.equal(f.calls.length,0);
+});
+
+test('larger drops include outer compression ring without widening fine spray',()=>{
+ const [, ,wide]=depositRect(256,192,12,512,384);
+ const [, ,fine]=depositRect(256,192,12,2880,1920);
+ assert(wide>=2*12*13*1.066);
+ assert(fine<=2*12*5.34+8);
 });

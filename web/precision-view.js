@@ -1,4 +1,4 @@
-import {DEFAULT_PRECISION,normalizePrecision,precisionAvailable,precisionLimits,panPrecisionFromScreen,zoomPrecisionAtPointer} from './drawing-view.js';
+import {DEFAULT_PRECISION,PRECISION_MIN_ZOOM,PRECISION_MAX_ZOOM,normalizePrecision,precisionAvailable,precisionLimits,panPrecisionFromScreen,zoomPrecisionAtPointer} from './drawing-view.js';
 const eq=(a,b)=>Math.abs(a.zoom-b.zoom)<1e-7&&Math.abs(a.panX-b.panX)<1e-7&&Math.abs(a.panZ-b.panZ)<1e-7;
 const point=e=>({clientX:e.clientX,clientY:e.clientY});
 function stop(e){e.preventDefault?.();}
@@ -14,7 +14,7 @@ export function createPrecisionView({getMode=()=> 'perspective',onChange=()=>{},
  function panBy(x,z){if(!enabled())return {...state};return apply({...state,panX:state.panX+x,panZ:state.panZ+z});}
  function reset(){drag=null;return apply(DEFAULT_PRECISION);}
  function wheel(e,ctx){
-  if(!enabled()||!e?.altKey)return false;stop(e);
+  if(!enabled()||(!e?.altKey&&!ctx?.plainWheel)||e?.shiftKey)return false;stop(e);
   const mode=e.deltaMode===1?16:e.deltaMode===2?210:1,delta=Number(e.deltaY)*mode;
   if(Number.isFinite(delta)&&delta!==0){const zoom=Math.round(state.zoom*Math.exp(-Math.max(-600,Math.min(600,delta))*.00175)*100)/100;setZoom(zoom,{...ctx,point:point(e)});}
   return true;
@@ -45,7 +45,7 @@ export function mountPrecisionView({host,getMode,onChange,initial}={}){
  const status=el('p',{id:'precisionViewStatus',className:'profile-note',role:'status','aria-live':'polite'},'100% · tekne ortası');
  const label=el('label',{for:'precisionZoom'}),output=el('output',{id:'precisionZoomValue',for:'precisionZoom'},'100%');
  label.append(el('span',{},'Yakınlaştırma'),output);
- const zoom=el('input',{id:'precisionZoom',type:'range',min:100,max:250,step:1,value:100,'aria-describedby':'precisionViewStatus'});
+ const zoom=el('input',{id:'precisionZoom',type:'range',min:65,max:250,step:1,value:100,'aria-describedby':'precisionViewStatus'});
  details.append(status,label,zoom);
  const bar=el('div',{className:'precision-control-row'});
  const less=el('button',{type:'button',id:'precisionZoomOut',className:'button subtle','aria-label':'Uzaklaştır'},'−');
@@ -58,7 +58,7 @@ export function mountPrecisionView({host,getMode,onChange,initial}={}){
  details.append(pan,el('p',{className:'profile-note'},'Alt + tekerlek: imleç çevresine yakınlaştır. Alt + sol tuş sürükleme: yalnız görünümü taşı, boya bırakmaz. Alt + ok tuşları da görünümü taşır; Alt + 0 sıfırlar. Geniş mekân görünümü sabit kalır.'));
  const controller=createPrecisionView({getMode,onChange,initial,onSync:(state,enabled,dragging)=>{
   zoom.value=String(Math.round(state.zoom*100));output.value=zoom.value+'%';output.textContent=output.value;
-  zoom.disabled=!enabled;less.disabled=!enabled||state.zoom<=1;more.disabled=!enabled||state.zoom>=2.5;reset.disabled=!enabled||(state.zoom===1&&state.panX===0&&state.panZ===0);
+  zoom.disabled=!enabled;less.disabled=!enabled||state.zoom<=PRECISION_MIN_ZOOM;more.disabled=!enabled||state.zoom>=PRECISION_MAX_ZOOM;reset.disabled=!enabled||(state.zoom===1&&state.panX===0&&state.panZ===0);
   const limit=precisionLimits(state.zoom);for(const {btn,x,z} of panButtons){btn.disabled=!enabled||state.zoom<=1||(x<0&&state.panX<=-limit.x+.00001)||(x>0&&state.panX>=limit.x-.00001)||(z<0&&state.panZ<=-limit.z+.00001)||(z>0&&state.panZ>=limit.z-.00001);}
   status.textContent=enabled?(dragging?'Görünüm taşınıyor · boya kapalı':zoom.value+'% · hassas çizim görünümü'):'Hassas çizim için yakın veya 90° tekne görünümüne geç.';
  }});

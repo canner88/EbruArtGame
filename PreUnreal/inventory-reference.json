@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "statusLegend": {
+    "functional": "Same general interaction, not verified commercial product",
+    "approximate": "Runtime family, not exact measurements",
+    "partial": "Some mechanism exists; full item/recipe not implemented",
+    "pending": "Reference only"
+  },
+  "records": [
+    {
+      "id": "bath-ready",
+      "category": "Banyo",
+      "name": "Hazır kitre",
+      "design": "Hızlı deneme; kıvam profili hazır",
+      "variant": "Ambalaj farkı yok",
+      "reference": "https://www.karinsanat.com/products/karin-sivi-kitre-1000-ml",
+      "status": "partial",
+      "runtime": [
+        "prep:kitre"
+      ]
+    },
+    {
+      "id": "bath-leaf",
+      "category": "Banyo",
+      "name": "Doğal yaprak kitre",
+      "design": "Hazırlama/süzme/dinlendirme; kıvam kontrolü",
+      "variant": "Reçete, oyun ayarı",
+      "reference": "https://www.karinsanat.com/products/karin-yaprak-kitre-gum-tragacanth-100-gr",
+      "status": "partial",
+      "runtime": [
+        "prep:kitre"
+      ]
+    },
+    {
+      "id": "bath-carra",
+      "category": "Banyo",
+      "name": "Deniz kadayıfı",
+      "design": "Farklı hazırlık profili; viskozluk karşılaştırması",
+      "variant": "Tek ürün; Japon ve diğerleri alternatif",
+      "reference": "https://www.karinsanat.com/products/karin-deniz-kadayifi-carragenan-250-gr",
+      "status": "partial",
+      "runtime": [
+        "prep:kitre"
+      ]
+    },
+    {
+      "id": "bath-gall",
+      "category": "Banyo",
+      "name": "Öd",
+      "design": "Yüzey gerilimi/yayılma ayarı",
+      "variant": "Kokusuz aynı mekanizma, ayrı eşya yok",
+      "reference": "https://www.karinsanat.com/products/karin-sigir-odu-250-ml",
+      "status": "functional",
+      "runtime": [
+        "prep:od"
+      ]
+    },
+    {
+      "id": "paint-ready",
+      "category": "Boya",
+      "name": "Hazır standart",
+      "design": "Kolay başlangıç ve dengeli damla",
+      "variant": "Ortak renk paleti",
+      "reference": "https://www.karinsanat.com/products/karin-kolay-ebru-boyasi-401-mavi-30-cc",
+      "status": "functional",
+      "runtime": [
+        "pigment-basic"
+      ]
+    },
+    {
+      "id": "paint-classic",
+      "category": "Boya",
+      "name": "Klasik ezilmiş pigment",
+      "design": "Geleneksel hazırlık, öd ve su ayarı",
+      "variant": "Ortak renk paleti",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-boyasi-401-pigment-mavi-105-ml",
+      "status": "approximate",
+      "runtime": [
+        "pigment-master",
+        "pigment-mineral"
+      ]
+    },
+    {
+      "id": "paint-earth",
+      "category": "Boya",
+      "name": "Mineral/oksit pigment",
+      "design": "Tane ve yoğunluk profili; ölçümlerle ayarlanır",
+      "variant": "Ortak doğal tonlar",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-boyasi-601-oksit-sari-105-ml",
+      "status": "functional",
+      "runtime": [
+        "pigment-earth",
+        "pigment-mineral"
+      ]
+    },
+    {
+      "id": "paint-light",
+      "category": "Boya",
+      "name": "Hafif zemin boyası",
+      "design": "Hat arka planına düşük örtücülük",
+      "variant": "Hafif tonlar; ayrı SKU yok",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-boyasi-902-zemin-renkleri-acik-mavi-105-ml",
+      "status": "functional",
+      "runtime": [
+        "pigment-wash"
+      ]
+    },
+    {
+      "id": "paint-metal",
+      "category": "Boya",
+      "name": "Metalik/sedef boya",
+      "design": "Optik yansıma/parıltı; fizik farkı ölçülmedikçe aynı",
+      "variant": "Altın/bakır/gümüş/sedef; neon sadece renk seçeneği",
+      "reference": "https://colorbox.com.tr/products/artdeco-metalik-ebru-boyasi-30ml-sedef-20",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "brush-mix",
+      "category": "Fırça",
+      "name": "Karıştırma fırçası",
+      "design": "Boya karıştırma, ayrı boya kaplarında",
+      "variant": "Gül dalı sap",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-at-kili-karistirma-fircasi",
+      "status": "partial",
+      "runtime": [
+        "prep"
+      ]
+    },
+    {
+      "id": "brush-small",
+      "category": "Fırça",
+      "name": "İnce serpme fırçası",
+      "design": "Düşük yük, küçük damlalar",
+      "variant": "Küçük yoğunluk",
+      "reference": "https://www.marmorierfarben.com/en/Small-Marbling-Sprinkle-Brush-with-Rose-Branch-Handle",
+      "status": "approximate",
+      "runtime": [
+        "brush-basic"
+      ]
+    },
+    {
+      "id": "brush-standard",
+      "category": "Fırça",
+      "name": "Standart at kılı serpme",
+      "design": "Genel desen, standart serpme",
+      "variant": "Ortak renk yükü",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-at-kili-serpme-fircasi",
+      "status": "functional",
+      "runtime": [
+        "brush-rose"
+      ]
+    },
+    {
+      "id": "brush-battal",
+      "category": "Fırça",
+      "name": "Battal fırçası",
+      "design": "Geniş zemin, daha çok ve iri damla",
+      "variant": "Orta-geniş demet",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-at-kili-battal-fircasi",
+      "status": "approximate",
+      "runtime": [
+        "brush-master"
+      ]
+    },
+    {
+      "id": "brush-thick",
+      "category": "Fırça",
+      "name": "Kalın battal fırçası",
+      "design": "Yüksek yük, büyük alan kaplama",
+      "variant": "Geniş demet",
+      "reference": "https://www.verasanat.com/urun/ayan-ebru-fircasi-kalin-battal",
+      "status": "approximate",
+      "runtime": [
+        "brush-master",
+        "brush-fan"
+      ]
+    },
+    {
+      "id": "comb-fine",
+      "category": "Tarak",
+      "name": "Sık tarak 5 mm",
+      "design": "İnce paralel desenler",
+      "variant": "Boy tekneye göre; 7 mm ara ayar",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-taragi-35-cm-5-mm-aralikli",
+      "status": "approximate",
+      "runtime": [
+        "comb-fine"
+      ]
+    },
+    {
+      "id": "comb-wide",
+      "category": "Tarak",
+      "name": "Geniş tarak 9 mm",
+      "design": "Daha geniş düzenli iz",
+      "variant": "Boy tekneye göre",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-taragi-35-cm-9-mm-aralikli",
+      "status": "approximate",
+      "runtime": [
+        "comb-wide"
+      ]
+    },
+    {
+      "id": "comb-wave",
+      "category": "Tarak",
+      "name": "Gelgit tarağı",
+      "design": "Geniş karşılıklı gelgit çizgisi",
+      "variant": "20/30 mm ayarı",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-gelgit-taragi-50-cm-2-cm-aralikli",
+      "status": "functional",
+      "runtime": [
+        "comb-wave"
+      ]
+    },
+    {
+      "id": "comb-bouquet",
+      "category": "Tarak",
+      "name": "Buket tarağı",
+      "design": "Şaşırtmalı floral/zikzak",
+      "variant": "40/50 mm ayarı",
+      "reference": "https://www.marmorierfarben.com/en/Marmorier-Kamm-Bukett-Zickzack-35cm-40mm-fuer-A4-Wannen",
+      "status": "approximate",
+      "runtime": [
+        "comb-crescent",
+        "comb-double"
+      ]
+    },
+    {
+      "id": "comb-hatip",
+      "category": "Tarak",
+      "name": "Hatip bölmeli tarak",
+      "design": "Bölümlü motif yerleşimi; gerçek geometri ayrıca doğrulanacak",
+      "variant": "6/9 bölmeli ayarı",
+      "reference": "https://www.verasanat.com/urun/ayan-ebru-hatip-taragi",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "biz-fine",
+      "category": "Biz",
+      "name": "Hassas biz 0,5 mm",
+      "design": "İnce çekiş/hatip detayı",
+      "variant": "0.7 mm ara ölçek",
+      "reference": "https://www.marmorierfarben.com/en/Karin-Marbling-Stylus-0-5mm",
+      "status": "approximate",
+      "runtime": [
+        "needle-micro",
+        "needle-fine"
+      ]
+    },
+    {
+      "id": "biz-medium",
+      "category": "Biz",
+      "name": "Orta biz 1,5 mm",
+      "design": "Şekillendirme ve orta iz",
+      "variant": "2 mm ara ölçek",
+      "reference": "https://www.marmorierfarben.com/en/Karin-Marbling-Stylus-1-5mm",
+      "status": "approximate",
+      "runtime": [
+        "needle-steel"
+      ]
+    },
+    {
+      "id": "biz-large",
+      "category": "Biz",
+      "name": "Kalın biz 3 mm",
+      "design": "Daha geniş şekil itişi",
+      "variant": "3 mm",
+      "reference": "https://www.marmorierfarben.com/en/Karin-Marbling-Stylus-3-0mm",
+      "status": "approximate",
+      "runtime": [
+        "needle-wide"
+      ]
+    },
+    {
+      "id": "biz-drop",
+      "category": "Biz",
+      "name": "Damla çubuğu 4 mm",
+      "design": "Daha yüksek boya dozu; işlev kalibrasyonu",
+      "variant": "4 mm; 5 mm ileri ölçü adayı",
+      "reference": "https://www.marmorierfarben.com/en/Karin-Marbling-Stylus-4-0mm",
+      "status": "partial",
+      "runtime": [
+        "tool:drop"
+      ]
+    },
+    {
+      "id": "biz-flower",
+      "category": "Biz",
+      "name": "Değişebilir çiçek ucu",
+      "design": "Çoklu uç ile çiçek yerleşimi",
+      "variant": "4/5/6/8/12 yaprak ve sümbül modülü",
+      "reference": "https://www.marmorierfarben.com/en/Ahsen-Marbling-Stylus-6-Petal-Flower",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "tray-a4",
+      "category": "Tekne",
+      "name": "A4 pratik teknesi",
+      "design": "Küçük masa, hafif oturum",
+      "variant": "A4, plastik/çelik görünüm",
+      "reference": "https://www.karinsanat.com/products/karin-paslanmaz-celik-ebru-teknesi-a4",
+      "status": "functional",
+      "runtime": [
+        "format:a4",
+        "format:a4p"
+      ]
+    },
+    {
+      "id": "tray-2535",
+      "category": "Tekne",
+      "name": "25×35 cm tekne",
+      "design": "Orta ölçek, ayarlı gerçek alan",
+      "variant": "304 çelik; iç/dış ölçü kontrolü",
+      "reference": "https://www.verasanat.com/urun/ayan-ebru-teknesi-25x35-cm-kod-304-paslanmaz-celik",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "tray-a3",
+      "category": "Tekne",
+      "name": "A3 sanat teknesi",
+      "design": "Daha geniş çizim alanı",
+      "variant": "A3, ayarlı oran",
+      "reference": "https://www.karinsanat.com/products/karin-paslanmaz-celik-ebru-teknesi-a3",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "tray-3550",
+      "category": "Tekne",
+      "name": "35×50 cm atölye teknesi",
+      "design": "Tam atölye ve uzun tarak",
+      "variant": "Ahşap/çelik görünüm, alt ışık ayarı",
+      "reference": "https://www.karinsanat.com/products/karin-paslanmaz-celik-ebru-teknesi-35x50-cm",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "tray-5171",
+      "category": "Tekne",
+      "name": "51×71 cm usta teknesi",
+      "design": "Geniş eser, daha çok yüzey ve alet mesafesi",
+      "variant": "Geniş alan; GPU yüküne göre kalite",
+      "reference": "https://www.karinsanat.com/products/karin-paslanmaz-celik-ebru-teknesi-51x72-cm",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "paper-white",
+      "category": "Kâğıt",
+      "name": "Beyaz 90 g/m²",
+      "design": "Standart referans baskı",
+      "variant": "A4 ve tekneye göre ebat",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-kagidi-beyaz-a4-90-gr-100-ad",
+      "status": "approximate",
+      "runtime": [
+        "paper-basic"
+      ]
+    },
+    {
+      "id": "paper-samua",
+      "category": "Kâğıt",
+      "name": "Şamua 70 g/m²",
+      "design": "İnce kâğıt profili; kaldırma ve kıvrım",
+      "variant": "Tekneye göre ebat",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-kagidi-samua-25x35cm-70-gr-100-ad",
+      "status": "approximate",
+      "runtime": [
+        "paper-cotton"
+      ]
+    },
+    {
+      "id": "paper-kraft",
+      "category": "Kâğıt",
+      "name": "Kraft 70 g/m²",
+      "design": "Kraft görünüm/lif; emme ayrı ölçülür",
+      "variant": "Doğal kahve ton",
+      "reference": "https://www.verasanat.com/urun/ayan-ebru-kagit-kraft-70-gr-35x50-cm-1-adet-fiyati",
+      "status": "approximate",
+      "runtime": [
+        "paper-kraft"
+      ]
+    },
+    {
+      "id": "paper-ivory",
+      "category": "Kâğıt",
+      "name": "Fildişi 80 g/m²",
+      "design": "Hat ve zemin tasarımı; kağıt tonu",
+      "variant": "Açık ton seçenekleri",
+      "reference": "https://www.verasanat.com/urun/ayan-ebru-kagit-fantazi-fildisi-80-gr-35x50-cm-50-li-paket",
+      "status": "approximate",
+      "runtime": [
+        "paper-washi"
+      ]
+    },
+    {
+      "id": "paper-heavy",
+      "category": "Kâğıt",
+      "name": "Kalın kâğıt 110 g/m²",
+      "design": "Daha rijit kaldırma adayı; kalite ölçülmeli",
+      "variant": "Ağır kağıt; siyah 100 g renk/alternatif",
+      "reference": "https://colorbox.com.tr/products/artdeco-ebru-kagidi-110gr-35x50cm",
+      "status": "approximate",
+      "runtime": [
+        "paper-satin"
+      ]
+    },
+    {
+      "id": "prep-muller",
+      "category": "Hazırlık",
+      "name": "Mermer desteseng",
+      "design": "Boya ezme ve tane boyu kontrolü",
+      "variant": "Cam ezici aynı işin alternatif görünümü",
+      "reference": "https://www.karinsanat.com/products/karin-yekpare-mermer-dest-i-seng-tasi-1280-gram",
+      "status": "partial",
+      "runtime": [
+        "prep"
+      ]
+    },
+    {
+      "id": "prep-jar",
+      "category": "Hazırlık",
+      "name": "Cam boya kabı",
+      "design": "Karıştırma, saklama, boya yükleme",
+      "variant": "105 ml temel; diğer hacimler parametrik",
+      "reference": "https://www.karinsanat.com/products/karistirma-kavanozu-cam-105-cc",
+      "status": "partial",
+      "runtime": [
+        "prep"
+      ]
+    },
+    {
+      "id": "prep-pipette",
+      "category": "Hazırlık",
+      "name": "Ölçekli pipet",
+      "design": "Hassas doz ve damlatma; hava üfleme modu ayrı işlev",
+      "variant": "Boyut parametresi",
+      "reference": "https://www.umraniyehobisanat.com/urun/koza-olcekli-pipet-5li",
+      "status": "partial",
+      "runtime": [
+        "tool:drop",
+        "tool:air"
+      ]
+    },
+    {
+      "id": "prep-piset",
+      "category": "Hazırlık",
+      "name": "Dar boyunlu suluk",
+      "design": "Kontrollü su verme/durulama",
+      "variant": "250 ml; kap hacmi ayrı SKU değil",
+      "reference": "https://www.karinsanat.com/products/karin-suluk-dar-boyun-250-ml",
+      "status": "partial",
+      "runtime": [
+        "prep"
+      ]
+    },
+    {
+      "id": "fx-spread",
+      "category": "Efekt",
+      "name": "Yayılma artırıcı",
+      "design": "Var olan pigment filminde itme/boşluk; yeni pigment eklemez",
+      "variant": "Sabun benzeri görsel devre, gerçek kimya tarifi yok",
+      "reference": "https://colorbox.com.tr/products/artdeco-ebru-boyalari-icin-yayilma-arttirici-30ml",
+      "status": "functional",
+      "runtime": [
+        "tool:soap"
+      ]
+    },
+    {
+      "id": "fx-mask",
+      "category": "Efekt",
+      "name": "Arap zamkı maskesi",
+      "design": "Akkase/negatif alan maskesi",
+      "variant": "Katı ve sıvı tek mekanizma",
+      "reference": "https://www.karinsanat.com/products/karin-sivi-arap-zamki-100-ml",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "fx-tiger",
+      "category": "Efekt",
+      "name": "Kaplan gözü damlası",
+      "design": "Yalnız seçili damlada halkalı / kırçıllı efekt",
+      "variant": "Damlaya özel; tüm boya havuzuna yayılmaz",
+      "reference": "https://www.karinsanat.com/products/karin-kaplan-gozu-sivisi-100-ml",
+      "status": "functional",
+      "runtime": [
+        "tool:tiger"
+      ]
+    },
+    {
+      "id": "fx-neft",
+      "category": "Efekt",
+      "name": "Neftli desen (sanal)",
+      "design": "Desende küçük boşluklar; gerçek kimyasal ürün veya tarif değil",
+      "variant": "Sadece sanal eğitim efekti",
+      "reference": "https://islamansiklopedisi.org.tr/ebr%C3%BB",
+      "status": "pending",
+      "runtime": []
+    },
+    {
+      "id": "care-clean",
+      "category": "Bakım",
+      "name": "Yüzey temizleme kâğıdı",
+      "design": "Artık pigmenti temizleme; atık muhasebesi",
+      "variant": "Ebat parametresi",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-temizleme-kagidi-35x50-200-ad",
+      "status": "partial",
+      "runtime": [
+        "tool:reset"
+      ]
+    },
+    {
+      "id": "care-dry",
+      "category": "Bakım",
+      "name": "Kurutma rafı",
+      "design": "Baskıyı kurutma ve eser saklama",
+      "variant": "10/20 raf aynı işlev",
+      "reference": "https://www.karinsanat.com/products/karin-ebru-acik-kurutma-rafi-10-raf-ayous-sasi-60x80",
+      "status": "partial",
+      "runtime": [
+        "paper-contact"
+      ]
+    }
+  ]
+}

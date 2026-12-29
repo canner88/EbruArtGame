@@ -1,0 +1,23 @@
+// Independent damped height/velocity toy shallow-wave solver, no pigment transport.
+// Neumann walls at cell faces; c^2=0.18, below 2-D explicit CFL limit.
+#include "/Engine/Public/Platform.ush"
+int2 GridSize;
+float2 ImpulseCenter;
+float ImpulseRadius;
+float Impulse;
+StructuredBuffer<float2> InputWave;
+RWStructuredBuffer<float2> OutputWave;
+float2 Wave(int2 p){p=clamp(p,int2(0,0),GridSize-1);return InputWave[p.y*GridSize.x+p.x];}
+[numthreads(8,8,1)]
+void MainCS(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id.xy>=uint2(GridSize))) return;
+    int2 p=int2(id.xy);
+    float2 w=Wave(p);
+    float lap=Wave(p+int2(1,0)).x+Wave(p-int2(1,0)).x+Wave(p+int2(0,1)).x+Wave(p-int2(0,1)).x-4*w.x;
+    float2 delta=float2(p)-ImpulseCenter;
+    float q=dot(delta,delta)/max(ImpulseRadius*ImpulseRadius,1.0);
+    float kick=Impulse*(1-0.5*q)*exp(-0.5*q);
+    float v=(w.y+0.18*lap)*0.965+kick;
+    OutputWave[id.y*GridSize.x+id.x]=float2(w.x+v,v);
+}
