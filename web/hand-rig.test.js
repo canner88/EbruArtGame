@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {createHeldTool} from './held-tool.js';
 import {createHandRig} from './hand-rig.js';
+import {combOffsets} from './tool-control.js';
 
 const near=(a,b,e=1e-5)=>assert(Math.abs(a-b)<e,`expected ${a} near ${b}`);
 const finiteGeometry=o=>{if(o.geometry?.attributes?.position){const a=o.geometry.attributes.position.array;for(let i=0;i<a.length;i++)assert(Number.isFinite(a[i]));}};
@@ -64,3 +65,46 @@ test('bristles bend and wrist animation advances without losing root/tool positi
 });
 
 test('finger UVs and smaller anatomical grip remain textured; hand can hide without hiding held tool',()=>{const scene=new THREE.Scene(),held=createHeldTool(scene);held.update({tool:'needle',color:'#b7463d',x:0,z:0});const finger=held.hand.getObjectByName('index');assert.equal(finger.geometry.attributes.uv.count,finger.geometry.attributes.position.count);assert(held.hand.getObjectByName('grip-pronation').scale.x<1);held.setHandVisible(false);assert(!held.hand.visible&&held.root.visible);held.setHandVisible(true);assert(held.hand.visible);});
+
+test('R3 comb has nineteen fine pins, the selected pins touch their exact simulated offsets and remain attached to rail',()=>{
+ const scene=new THREE.Scene(),held=createHeldTool(scene),profile={teeth:11,spacing:.39,stagger:.45,curve:.2,wave:.15,tip:.14};
+ held.configure({},profile);
+ held.update({tool:'comb',color:'#123456',x:.25,z:-.4,angle:0,contact:true,radius:.37,pressure:.85});
+ settle(held,24);held.root.updateMatrixWorld(true);
+ const bar=held.root.getObjectByName('comb-beveled-rail'),grip=held.hand.getObjectByName('grip-pronation');
+ assert(bar?.geometry?.type==='ExtrudeGeometry');near(grip.rotation.x,Math.atan2(.40,.67));
+ const comb=held.root.getObjectByName('comb'),pins=comb.children.filter(o=>o.name.startsWith('comb-pin-')),offsets=combOffsets(profile,.37,0);
+ assert.equal(pins.length,19);assert.equal(pins.filter(o=>o.visible).length,profile.teeth);
+ for(let i=0;i<offsets.length;i++){
+  const tip=pins[i].localToWorld(new THREE.Vector3(0,-.5,0)),base=pins[i].localToWorld(new THREE.Vector3(0,.5,0));
+  near(tip.x,.25+offsets[i].x);near(tip.z,-.4+offsets[i].y);near(tip.y,.261);
+  near(base.x,tip.x);near(base.y,.261+.46);near(base.z,-.4+.28);
+ }
+ held.setControlSettings({handedness:'left'});assert.equal(held.hand.scale.x,-1);
+ near(held.root.position.y,.261);assert.equal(pins.filter(o=>o.visible).length,11);
+});
+
+test('R3 horsehair clusters have five separate fibers, shape changes keep roots inside bound handle',()=>{
+ const scene=new THREE.Scene(),held=createHeldTool(scene);
+ const brush=held.root.getObjectByName('spray'),strands=brush.children.filter(o=>o.name.startsWith('brush-bristle-'));
+ assert.equal(strands.length,17);assert.equal(strands.reduce((n,m)=>n+m.userData.fiberCount,0),85);
+ for(const shape of ['round','fan','point']){
+  held.configure({shape,size:1.1},{teeth:7});
+  held.update({tool:'spray',color:'#135246',x:0,z:0,angle:0,tilt:28,contact:true,radius:.3});
+  for(const m of strands.filter(o=>o.visible)){
+   const root=m.userData.rootPoint,actual=new THREE.Vector3(0,m.geometry.parameters.height*.5,0).applyQuaternion(m.quaternion).add(m.position);
+   near(root.distanceTo(actual),0);assert(root.y>.33&&root.y<.36);assert(m.geometry.attributes.color);
+  }
+  assert.equal(strands.filter(o=>o.visible).length,shape==='point'?5:17);
+ }
+ held.flick(.8);settle(held,10);held.root.traverse(finiteGeometry);
+});
+test('R5 licensed continuous textured hand is visible and deforms on grip without primitive fingers',()=>{
+ const scene=new THREE.Scene(),r=createHandRig(scene),mesh=r.root.getObjectByName('human-skin');
+ assert(mesh.visible&&mesh.geometry.attributes.position.count===515);
+ assert.equal(mesh.geometry.index.count/3,798);
+ for(const name of ['palm','forearm','index','middle','ring','little','thumb','index-nail'])assert.equal(r.root.getObjectByName(name).visible,false);
+ const before=Array.from(mesh.geometry.attributes.position.array);
+ r.setTarget({tool:'drop',contact:true,pressure:.9});settle(r,24);
+ assert(before.some((x,i)=>Math.abs(x-mesh.geometry.attributes.position.array[i])>.001));finiteGeometry(mesh);
+});

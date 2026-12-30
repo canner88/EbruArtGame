@@ -1,10 +1,11 @@
 import {TRAY_WORLD} from './tray-formats.js';
 import * as THREE from 'three';
 import {CLEAR_WATER_GLSL} from './water-clarity.js';
+import {PIGMENT_TRANSMISSION_GLSL} from './lightbox.js';
 // Dynamic geometric relief + per-pixel normal, independent of pigment framebuffer.
 // Inspired by Three.js GPU water example; original tray-specific shader implementation.
 export function attachWaterOptics(material,fluid,getScale,onUniforms){
- material.color.set('#f7f7f7');material.roughness=.205;material.metalness=0;material.ior=1.333;material.clearcoat=.40;material.clearcoatRoughness=.14;material.envMapIntensity=.57;material.specularIntensity=.54;material.normalScale.set(.025,.025);material.clearcoatNormalScale.set(.025,.025);material.emissiveMap=null;material.emissiveIntensity=.022;
+ material.color.set('#ffffff');material.roughness=.24;material.metalness=0;material.ior=1.333;material.clearcoat=.29;material.clearcoatRoughness=.20;material.envMapIntensity=.48;material.specularIntensity=.43;material.normalScale.set(.020,.020);material.clearcoatNormalScale.set(.020,.020);material.emissiveMap=null;material.emissiveIntensity=.012;
  material.onBeforeCompile=shader=>{
   const wave={waveHeight:{value:fluid.waveTexture},waveCell:{value:fluid.cell},trayWorldScale:{value:getScale()},waterOpticsBlend:{value:material.userData.waterTop?.15:.27},waterBase:{value:new THREE.Color(material.userData.waterBase??'#ece5d3')},lightboxStrength:{value:material.userData.lightboxStrength??0},lightboxWarmth:{value:material.userData.lightboxWarmth??.65},waterClarity:{value:material.userData.waterClarity??.88},darkWater:{value:material.userData.darkWater??0},filmField:{value:fluid.materialFilm.read.texture},trayFloor:{value:material.userData.trayFloor},floorTint:{value:material.userData.floorTint??0},floorBlack:{value:material.userData.floorBlack??0}};
   material.userData.opticalUniforms=wave;onUniforms(wave);Object.assign(shader.uniforms,wave);
@@ -20,8 +21,8 @@ export function attachWaterOptics(material,fluid,getScale,onUniforms){
    .replace('#include <begin_vertex>',`#include <begin_vertex>
     transformed.z+=texture2D(waveHeight,uv).r;
     vWaveUV=uv;vWaveX=normalize(normalMatrix*vec3(1.,0.,0.));vWaveY=normalize(normalMatrix*vec3(0.,1.,0.));vWaveN=normalize(normalMatrix*vec3(0.,0.,1.));`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+common)
-   .replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('diffuseColor *= sampledDiffuseColor;','diffuseColor *= vec4(pow(max(sampledDiffuseColor.rgb,vec3(0.0)),vec3(2.2)),sampledDiffuseColor.a);'))
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+common+PIGMENT_TRANSMISSION_GLSL)
+   .replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('diffuseColor *= sampledDiffuseColor;','diffuseColor *= sRGBTransferEOTF(max(sampledDiffuseColor,vec4(0.)));'))
    .replace('#include <normal_fragment_maps>',`
     float wl=texture2D(waveHeight,vWaveUV-vec2(waveCell.x,0.)).r;
     float wr=texture2D(waveHeight,vWaveUV+vec2(waveCell.x,0.)).r;
@@ -39,36 +40,44 @@ export function attachWaterOptics(material,fluid,getScale,onUniforms){
     #endif
    `)
    .replace('#include <opaque_fragment>',`
-    // The pigment film is opaque colour, not a mirror. Preserve its live advected colour;
-    // only a bounded contribution from physical light and water slopes modulates it.
-    vec3 film=diffuseColor.rgb*1.06;
+    // Keep RGB-only imported art and known pale/white deposits distinct from bare
+    // bath. The material field is a coverage/opacity proxy, not physical thickness.
+    vec3 film=diffuseColor.rgb;
+    float colorPaint=smoothstep(.035,.14,length(sRGBTransferEOTF(max(texture2D(map,vMapUv),vec4(0.))).rgb-waterBase));
+    float fieldCoverage=clamp(texture2D(filmField,vWaveUV).z,0.,1.);
+    float fieldSupport=mix(smoothstep(.06,.55,fieldCoverage),smoothstep(.015,.15,fieldCoverage),colorPaint);
+    float bare=(1.-colorPaint)*(1.-fieldSupport);
+    float opticalOpacity=1.-fieldSupport*(1.-fieldCoverage);
     float ripple=clamp(dot(slope,normalize(vec2(.42,.91)))*1.3,-.10,.10);
-    float bare=1.-smoothstep(.035,.14,length(pow(max(texture2D(map,vMapUv).rgb,vec3(0.)),vec3(2.2))-waterBase));
-    bare*=1.-smoothstep(.20,.62,texture2D(filmField,vWaveUV).z);
     float edge=min(min(vWaveUV.x,1.-vWaveUV.x),min(vWaveUV.y,1.-vWaveUV.y));
     float meniscus=exp(-edge*200.);float rimGlint=exp(-pow((edge-.007)*300.,2.));
-    // The unpainted bath has visibly greater reflection than opaque floating pigment.
-    float rimShade=exp(-edge*39.0);float fresnel=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.0);
-    outgoingLight=mix(film,outgoingLight,min(.68,waterOpticsBlend+bare*.38))+vec3(ripple*(.24+.40*dot(film,vec3(.2126,.7152,.0722))));
-    // Quiet water has a subtle cool depth gradient near the tray wall and a grazing reflection. Pigment remains readable.
-    outgoingLight=mix(outgoingLight,outgoingLight*vec3(.89,.94,.97),bare*rimShade*.7)+vec3(.025,.038,.046)*bare*fresnel;
-    outgoingLight=outgoingLight*(1.-meniscus*.21)+vec3(rimGlint*(.036+.05*bare));
-    // Transmitted diffuse light from below: absorb dark pigment, illuminate clear bath,
-    // and increase chroma modestly. No pigment data or printed colors are altered.
+    float rimShade=exp(-edge*39.0);float fresnel=pow(1.-clamp(dot(normal,geometryViewDir),0.,1.),3.0);
+    // A dense pigment is not a mirror. Reflection and wave relief are subordinate
+    // to its original colour, especially with the lightbox on.
+    float materialLight=min(.58,waterOpticsBlend*(.60+.26*(1.-opticalOpacity))+bare*.32);
+    outgoingLight=mix(film,outgoingLight,materialLight);
+    outgoingLight*=1.+ripple*(.30+.32*bare);
+    outgoingLight=mix(outgoingLight,outgoingLight*vec3(.91,.96,.98),bare*rimShade*.65);
+    outgoingLight+=vec3(.012,.019,.024)*bare*fresnel;
+    outgoingLight=outgoingLight*(1.-meniscus*.17)+vec3(rimGlint*(.018+.036*bare));
     float lamp=clamp(lightboxStrength,0.,1.);
-    vec3 lampTint=mix(vec3(.94,1.,1.10),vec3(1.10,1.02,.86),lightboxWarmth);
-    vec3 transmission=pow(max(film,vec3(.001)),vec3(.84))*lampTint*(1.15+.18*bare);
-    float bright=dot(transmission,vec3(.2126,.7152,.0722));
-    transmission=max(vec3(0.),vec3(bright)+(transmission-vec3(bright))*(1.+.26*lamp));
+    vec3 lampTint=mix(vec3(.98,1.,1.04),vec3(1.08,1.02,.90),lightboxWarmth);
+    vec3 transmission=transmittedFilm(film,lamp,lightboxWarmth,bare,opticalOpacity);
     float gradient=.96+.04*(1.-clamp(length((vWaveUV-.5)*1.4),0.,1.));
-    transmission*=gradient;transmission*=1.-meniscus*.12;
-    transmission+=vec3(rimGlint*.04+max(0.,ripple)*.055);
+    transmission*=gradient*(1.-meniscus*.10)*(1.+max(0.,ripple)*.12);
+    transmission+=vec3(rimGlint*.028*bare);
     outgoingLight=mix(outgoingLight,transmission,lamp*.88);
     ${CLEAR_WATER_GLSL}
-    outgoingLight=max(outgoingLight,vec3(0.));
+    float pigmentWeight=clamp(1.-bare,0.,1.)*colorPaint;
+    float luma=dot(outgoingLight,vec3(.2126,.7152,.0722));
+    float low=min(min(outgoingLight.r,outgoingLight.g),outgoingLight.b);
+    float high=max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);
+    float chromaGain=min(1.+.36*pigmentWeight* smoothstep(.025,.20,high-low),luma/max(luma-low,.0001));
+    vec3 vivid=vec3(luma)+(outgoingLight-vec3(luma))*max(1.,chromaGain);
+    outgoingLight=max(vivid,vec3(0.));
     #include <opaque_fragment>
    `);
  };
  material.onBeforeRender=()=>{if(material.userData.opticalUniforms)material.userData.opticalUniforms.filmField.value=fluid.materialFilm.read.texture;};
- material.customProgramCacheKey=()=> 'atlas-water-clarity-v10';material.needsUpdate=true;
+ material.customProgramCacheKey=()=> 'atlas-water-clarity-v14';material.needsUpdate=true;
 }

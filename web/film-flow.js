@@ -11,7 +11,7 @@ export function surfaceMotion({kitre,od},_mix=0,physics=PHYSICS_DEFAULT){
  mobility:(1.12+.72*od-.36*k+.38*m)*(.65+.70*f.fluidity)*(1+.38*f.fluidity+.23*m),vorticity:(5+9*(1-k)+9*m)*(.35+1.3*f.eddy),
  settle:Math.min(9.7,(3.8+4.2*m+.85*od-1.3*k)*(.73+.54*f.fluidity)*(1+.23*f.fluidity+.15*m)),impulse:(1.08+.32*m)*(.78+.44*f.fluidity)};
 }
-export function growthRadius(radius,t){const u=Math.max(0,Math.min(1,t));return radius*(.18+.82*(1-Math.pow(1-u,2.4)));}
+export function growthRadius(radius,t,profile={}){const u=Math.max(0,Math.min(1,t)),initial=profile.initial??.18,exponent=profile.exponent??2.4;return radius*(initial+(1-initial)*(1-Math.pow(1-u,exponent)));}
 export function displacedDistance(distance,radius,previous=0){
  const area=Math.max(0,radius*radius-previous*previous);
  if(distance<=radius)return previous>0?distance*previous/Math.max(radius,1e-6):0;

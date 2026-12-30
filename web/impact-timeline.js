@@ -11,7 +11,8 @@ export class ImpactTimeline {
   const normalized=records.map(d=>{
    if(!d||!ok(d.x,0,1e5)||!ok(d.y,0,1e5)||!ok(d.radius,.01,1e5)||!ok(d.flight,0,2)||!ok(d.duration,0,60)||!/^#[0-9a-f]{6}$/i.test(d.color))throw Error('invalid impact');
    if(d.motion&&![d.motion.px,d.motion.py,d.motion.dx,d.motion.dy,d.motion.radius,d.motion.radial,d.motion.swirl].every(Number.isFinite))throw Error('invalid impact motion');
-   return {x:d.x,y:d.y,radius:d.radius,color:d.color,flight:d.flight,duration:d.duration,profile:{...(d.profile??{})},motion:d.motion?{...d.motion}:null};
+   if(d.growth&&(!ok(d.growth.initial,0,.5)||!ok(d.growth.exponent,.5,4)))throw Error('invalid growth profile');
+   return {x:d.x,y:d.y,radius:d.radius,color:d.color,flight:d.flight,duration:d.duration,profile:{...(d.profile??{})},growth:d.growth?{...d.growth}:null,motion:d.motion?{...d.motion}:null};
   });
   const created=normalized.map(d=>({...d,id:++this.sequence,landAt:this.time+d.flight,simStart:this.time,grown:0,lastAt:-Infinity}));
   this.pending.push(...created);this.pending.sort((a,b)=>Math.abs(a.landAt-b.landAt)<1e-9?a.id-b.id:a.landAt-b.landAt);
@@ -27,7 +28,7 @@ export class ImpactTimeline {
    if(!flush&&this.time+1e-9<d.landAt)break;
    const elapsed=Math.max(0,this.time-d.landAt),complete=flush||d.duration===0||elapsed+1e-9>=d.duration;
    if(!complete&&d.grown&&this.time-d.lastAt+1e-9<1/30)continue;
-   const radius=complete?d.radius:growthRadius(d.radius,elapsed/d.duration);
+   const radius=complete?d.radius:growthRadius(d.radius,elapsed/d.duration,d.growth??{});
    if(radius<=d.grown+1e-8)continue;
    result.push({id:d.id,x:d.x,y:d.y,color:d.color,profile:{...d.profile},motion:d.grown===0&&d.motion?{...d.motion}:null,kind:d.grown===0?'land':'grow',previousRadius:d.grown,radius,finalRadius:d.radius});
    d.grown=radius;d.lastAt=this.time;

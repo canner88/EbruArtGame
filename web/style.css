@@ -136,3 +136,14 @@ body.clean-workbench{display:block;height:100dvh;min-height:0;overflow:hidden}
 .quick-light-panel{position:absolute;bottom:calc(100% + 7px);right:8%;background:#152b30e8;color:#eedebe;border:1px solid #d1b778a8;border-radius:8px;padding:10px;min-width:210px;display:grid;gap:8px;box-shadow:0 6px 22px #0005}.quick-light-panel label{display:grid;grid-template-columns:1fr auto;gap:3px}.quick-light-panel input{grid-column:1/-1;width:100%;accent-color:#e3c573}.quick-light-panel small{font-size:10px;color:#d5c7a8}.quick-workbench #quickLight[aria-pressed=true]{color:#ffdf9a;border-color:#ffd17d9c;background:#805d2d72}.drawing-focus .quick-workbench:not(.expanded) #quickLightSettings{display:none}
 
 .quick-zoom{display:flex;align-items:center;gap:2px;flex:none}.quick-zoom button{min-width:27px;padding:4px 6px;font-variant-numeric:tabular-nums;background:#1733379c;color:#f2e9d6;border:1px solid #d1b58365;border-radius:5px}.quick-zoom #quickZoomValue{min-width:44px}.quick-zoom button:disabled{opacity:.45}.drawing-focus .quick-zoom button{background:#19323662;font-size:11px;min-height:27px}
+
+/* R3: prioritise a single translucent drawing bar; secondary settings remain
+   one click away via the existing accessible More toggle. */
+.quick-workbench{bottom:9px;max-width:calc(100% - 24px);gap:5px;padding:5px 8px;background:#14282dc7;border-color:#e3d1a54d;backdrop-filter:blur(7px);box-shadow:0 3px 13px #0003}
+.quick-workbench>button,.quick-workbench select{padding:4px 6px;min-height:27px;font-size:11px}
+.quick-paints button{width:20px;height:20px}
+#quickMore{display:inline-flex;align-items:center;justify-content:center;min-width:28px}
+.quick-workbench:not(.expanded) .quick-range,.quick-workbench:not(.expanded) #quickPaintName,.quick-workbench:not(.expanded) #quickExport{display:none}
+.quick-workbench.expanded .quick-range{min-width:90px}
+@media(max-width:1100px){.quick-workbench:not(.expanded) #quickTrayFormat,.quick-workbench:not(.expanded) #quickLightSettings,.quick-workbench:not(.expanded) #quickRefill{display:none}}
+@media(max-width:760px){.quick-workbench{max-width:calc(100% - 10px);bottom:5px;gap:4px;padding:4px 5px}.quick-workbench:not(.expanded) #quickRotate,.quick-workbench:not(.expanded) #quickAuto,.quick-workbench:not(.expanded) .quick-zoom{display:none}.quick-paints button{width:17px;height:17px}}

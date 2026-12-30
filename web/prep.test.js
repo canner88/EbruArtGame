@@ -50,7 +50,7 @@ test('material card uses app drop spread and growth expressions with actual sele
  const effect={spread:.74,opacity:1,affinity:.35,softness:.02,grain:2.4,density:1.65},physics={fluidity:.8,eddy:.2,tension:.7,wave:.5},mixAmount=.5,radius=52,s=new PreparationSession('cin');
  s.set('water',.42).set('kitre',.77).set('od',.25).set('pigment',.92).setMix([{color:'#282828',weight:60},{color:'#ae2634',weight:40}]).stir().rest();
  const result=s.result(),card=materialTestCard(result,{effect,physics,mixAmount,radius}),p=applyPreparedPigment(effect,result),b=bathProperties(result.kitre,result.od),f=filmTraits(physics),flow=surfaceMotion(b,mixAmount,physics);
- assert.equal(card.radius,radius*b.spread*p.spread*f.spread);assert.equal(card.growthMs,(300+b.kitre*480)*p.density*f.growthTime);assert.equal(card.color,result.mixedColor);assert.equal(card.opacity,p.opacity);assert.equal(card.mobility,flow.mobility);
+ assert.equal(card.radius,radius*b.spread*p.spread*f.spread);assert(Math.abs(card.growthMs-Math.max(450,Math.min(5000,3.2*(300+b.kitre*480)*p.density*f.growthTime)))<1e-8);assert.equal(card.color,result.mixedColor);assert.equal(card.opacity,p.opacity);assert.equal(card.mobility,flow.mobility);
  const compare=compareMaterials(s.recipe,'cin',{effect,physics,mixAmount,radius});assert(compare.prepared.radius<compare.raw.radius);assert(compare.prepared.growthMs>compare.raw.growthMs);assert.equal(compare.raw.quality,null);
 });
 test('palette contrast and vision simulations are bounded, expose low-contrast and hue pairs',()=>{

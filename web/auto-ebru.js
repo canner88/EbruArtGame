@@ -11,17 +11,22 @@ export function makeAutoPlan(style='battal',seed=1,palette=[],aspect=1.5){
  const drop=(x,y,r,color)=>ops.push({tool:'drop',...point(x,y),radius:r,color});const spray=(x,y,r,color)=>ops.push({tool:'spray',...point(x,y),radius:r,color});
  const stroke=(tool,points,r,variant)=>ops.push({tool,points:points.map(p=>point(...p)),radius:r,variant});
  // Aspect-adjusted staggered positions, but seed jitter breaks checkerboard regularity.
- const cols=Math.max(3,Math.min(7,Math.round(4*Math.sqrt(aspect)))),rows=Math.max(3,Math.min(7,Math.round(5/Math.sqrt(aspect))));
+ const cols=Math.max(3,Math.min(7,Math.round(5*Math.sqrt(aspect)))),rows=Math.max(3,Math.min(7,Math.round(6/Math.sqrt(aspect))));
  if(style!=='cicek'&&style!=='hatip'){
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
    const x=(i+.5+(j%2?.12:-.12)+(next()-.5)*.32)/cols,y=(j+.5+(next()-.5)*.32)/rows;
-   drop(x,y,.13+next()*.07,pick(i+j));if((i+j)%3===0)drop(x,y,.055+next()*.035,pick(i+j+1));
+   drop(x,y,.205+next()*.045,pick(i+j));if((i+j)%3===0)drop(x,y,.065+next()*.035,pick(i+j+1));
+  }
+  // Second smaller layer fills staggered gaps with a fresh contrasting pigment.
+  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+   const x=clamp((i+(next()-.5)*.26)/cols),y=clamp((j+(next()-.5)*.28)/rows);
+   drop(x,y,.085+next()*.038,pick(i+2*j+1));
   }
   if(style==='gelgit'||style==='tarakli'){
-   for(let row=1;row<=4;row++){const y=row/5,line=Array.from({length:15},(_,i)=>[.06+.88*i/14,y+Math.sin(i*.42)*.012]);if(row%2)line.reverse();stroke('needle',line,.075);}
+   for(let row=1;row<=4;row++){const y=row/5,line=Array.from({length:15},(_,i)=>[.06+.88*i/14,y+Math.sin(i*.42)*.012]);if(row%2)line.reverse();stroke('needle',line,style==='tarakli'?.052:.075);}
   }
   if(style==='tarakli'){
-   for(let j=0;j<3;j++){const x=.17+j*.33,line=Array.from({length:13},(_,i)=>[x,.07+.86*i/12]);if(j%2)line.reverse();stroke('comb',line,.065,j===1?'comb-double':'comb-fine');}
+   for(let j=0;j<3;j++){const x=(j+.5)/3,line=Array.from({length:13},(_,i)=>[x,.055+.89*i/12]);stroke('comb',line,clamp(aspect*.105,.072,.20),'comb-fine');}
   }
  }else{
   // An original layout following traditional layered field -> nested disks -> stylus shaping.

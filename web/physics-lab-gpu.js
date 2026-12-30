@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import {FluidSurface,bathProperties} from './fluid.js';
-import {filmTraits,growthRadius,normalizePhysics} from './film-flow.js';
+import {filmTraits,flowEnergy,normalizePhysics,PHYSICS_PRESETS} from './film-flow.js';
+import {contactSweepSamples} from './contact-flow.js';
+import {ImpactTimeline} from './impact-timeline.js';
+import {CONTACT_TIMES,normalDropGrowthDuration,NORMAL_DROP_GROWTH,sprayGrowthDuration,captureMilestones} from './video-flow-calibration.js';
 import {tigerProfile} from './tiger-eye.js';
 const clamp=(v,a,b,d)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):d;
 const BASE=[236,229,211],BATH='#ece5d3';
@@ -24,12 +27,57 @@ export async function runPhysicsLabGPU(request={}){
   }else if(r.scenarioId==='tiger-eye'){
    lab.deposit(x,y,rad,'#202527',false,tigerProfile({opacity:1},true));const core=lab.samplePigment(x,y);let halo=0;for(let i=1;i<=17;i++){const c=lab.samplePigment(x+rad*i/20,y);if(/^#[0-9a-f]{6}$/i.test(c??'')){const [a,b,d]=[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));halo=Math.max(halo,(a+b+d)/3);}}metrics.eyeHaloPeak=halo;notes.push('Koyu merkez '+core+'; özel damlanın görsel yaklaşımı.');
   }else if(r.scenarioId==='pressure-flow'){
+   const changed=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>20)n++;return n;};
+   for(const [label,tail] of [['contactOld',false],['contactNew',true]]){
+    lab.upload(base,true);lab.setBath(.65,.5);lab.setPhysics(PHYSICS_PRESETS.traditional);lab.setMix(0);
+    lab.deposit(x,y,rad*1.25,'#c42d49');lab.deposit(x+rad*.55,y-rad*.22,rad*.57,'#19499c');
+    const tip=Math.max(3,h/100),start={x:x-rad*1.35,y:y-rad*.3},end={x:x+rad*1.35,y:y-rad*.3};let prev=start;
+    for(const q of contactSweepSamples(start,end,tip)){const dx=q.x-prev.x,dy=q.y-prev.y;lab.splatMany(Array.from({length:7},(_,i)=>({px:q.x,py:q.y+(i-3)*tip*2.8,dx:dx*.9,dy:dy*.9,radius:tip})),tail);if(tail)lab.noteToolContact();lab.step(1/60,1/60);prev=q;}
+    const atRelease=read(lab),massBefore=mass(lab);metrics[label+'RmsAtRelease']=lab.motionStats().rms;
+    for(let i=1;i<=60;i++){lab.step(1/60,1/60);if([15,30,60].includes(i)){metrics[label+'Rms'+Math.round(i/60*1000)+'ms']=lab.motionStats().rms;metrics[label+'DriftPixels'+Math.round(i/60*1000)+'ms']=changed(atRelease,read(lab));}}
+    metrics[label+'MassDriftPercent']=100*Math.abs(mass(lab)-massBefore)/Math.max(1e-9,massBefore);let ticks=0,waveOnly=0;while(lab.active&&ticks++<720){
+      if(lab.seconds>0&&lab.seconds<=1/60+1e-9)metrics[label+'PreVelocityCleanupRms']=lab.motionStats().rms;
+      if(lab.seconds<=0&&lab.waveSeconds>0)waveOnly++;
+      if(lab.waveSeconds>0&&lab.waveSeconds<=1/60+1e-9)metrics[label+'PreWaveCleanupPeak']=lab.waveFieldStats().peak;
+      lab.step(1/60,1/60);
+    }if(lab.active)throw new Error('Contact flow failed to settle');metrics[label+'FinalRms']=lab.motionStats().rms;metrics[label+'SettledSteps']=60+ticks;metrics[label+'WaveOnlySteps']=waveOnly;
+   }
+   lab.upload(base,true);lab.setBath(p.kitre,p.od);lab.setPhysics(p);lab.setMix(p.mix);
    lab.deposit(x,y,rad,'#316885');lab.splat(x,y,p.force,.4*p.force,rad,0,0);const before=lab.rms();lab.project();const after=lab.rms();Object.assign(metrics,{pressureBefore:before,pressureAfter:after,pressureReductionPercent:before?100*(1-after/before):0});
    for(let i=0;i<p.steps;i++)lab.step(1/60,1/60);
   }else if(r.scenarioId==='film-retention'){
+   const pure=[182,49,63],refDist=Math.hypot(...pure.map((v,i)=>v-BASE[i]));
+   const edgeMeasure=img=>{let fringe=0,strong=0;for(let i=0;i<img.length;i+=4){const dist=Math.hypot(img[i]-BASE[0],img[i+1]-BASE[1],img[i+2]-BASE[2])/refDist;if(dist>.06&&dist<.75)fringe++;else if(dist>=.75)strong++;}return {fringe,strong,ratio:fringe/Math.max(1,fringe+strong)};};
+   for(const [label,guard] of [['edgeOld',false],['edgeNew',true]]){
+    lab.upload(base,true);lab.setEdgeProtection(guard);lab.setMix(.3);lab.deposit(x,y,rad,'#b6313f',false,{opacity:1,density:1,grain:0,softness:.06});
+    const first=edgeMeasure(read(lab)),center=lab.samplePigment(x,y);metrics[label+'InitialFringeRatio']=first.ratio;metrics[label+'InitialStrongPixels']=first.strong;metrics[label+'CenterRed']=parseInt(center.slice(1,3),16);metrics[label+'CenterGreen']=parseInt(center.slice(3,5),16);
+    lab.splat(x,y,p.force,.45*p.force,rad*.8,0,0);lab.noteToolContact();for(let i=0;i<60;i++)lab.step(1/60,1/60);
+    const end=edgeMeasure(read(lab));metrics[label+'FringeRatioAt1s']=end.ratio;metrics[label+'StrongPixelsAt1s']=end.strong;
+   }
+   lab.upload(base,true);lab.setEdgeProtection(true);lab.setMix(p.mix);
    lab.deposit(x-rad*.4,y,rad,'#b6313f');lab.deposit(x+rad*.4,y,rad*.75,'#254e88');const before=mass(lab),image=read(lab);lab.splat(x,y,p.force,.45*p.force,rad,0,8);for(let i=0;i<p.steps;i++)lab.step(1/60,1/60);const after=mass(lab);Object.assign(metrics,{filmMassBefore:before,filmMassAfter:after,filmMassDriftPercent:before?100*Math.abs(after-before)/before:0,changedPixels:occupied(read(lab),image)});
   }else{
-   let last=0;const segments=Math.max(4,Math.min(24,Math.round(p.steps/6)));for(let i=0;i<=segments;i++){const current=growthRadius(rad,i/segments);if(current>last)lab.deposit(x,y,current,'#b6313f',false,{filmMassRadius:rad},last);last=current;if(i===0){const area0=occupied(read(lab),base);metrics.initialAreaPx=area0;metrics.initialRadiusPx=Math.sqrt(area0/Math.PI);}}metrics.requestedDropRadiusPx=rad;metrics.paintMass=mass(lab);
+   const sprayRadius=Math.max(12,rad*.65),sprayReference=[4,7,9,11,12,13,13].map(v=>v/13);
+   // Reproduce instantaneous historical spray and the proposed animated spray on identical GPU fields.
+   // Approximate projected video widths, not rectified absolute radii; no mixing/force in this isolated comparison.
+   for(const [name,period] of [['sprayInstant',0],['sprayCandidate',sprayGrowthDuration(.65,1,{fluidity:.23,eddy:.23,tension:.75,wave:.30})]]){
+    lab.upload(base,true);const track=new ImpactTimeline();track.enqueue([{x,y,radius:sprayRadius,color:'#b6313f',flight:0,duration:period,profile:{density:1},motion:null}]);
+    const emit=events=>{if(events.length)lab.depositMany(events.map(e=>({px:e.x,py:e.y,r:e.radius,color:e.color,profile:{...e.profile,filmMassRadius:e.finalRadius},previousRadius:e.previousRadius})));};
+    const rs=[];emit(track.advance(0));rs.push(Math.sqrt(occupied(read(lab),base)/Math.PI));
+    for(let f=1;f<=36;f++){emit(track.advance(1/60));if(f%6===0)rs.push(Math.sqrt(occupied(read(lab),base)/Math.PI));}
+    const final=rs.at(-1);if(final>0){rs.forEach((r,i)=>metrics[name+'Radius'+i*100+'msRatio']=r/final);metrics[name+'ReferenceRmse']=Math.sqrt(rs.reduce((sum,r,i)=>sum+(r/final-sprayReference[i])**2,0)/rs.length);}
+   }
+   lab.upload(base,true);
+   const duration=normalDropGrowthDuration(p.kitre,1,p),timeline=new ImpactTimeline();
+   timeline.enqueue([{x,y,radius:rad,color:'#b6313f',flight:0,duration,growth:NORMAL_DROP_GROWTH,profile:{density:1},motion:{px:x,py:y,dx:0,dy:0,radius:rad*.82,radial:8+p.od*10+flowEnergy(p)*13,swirl:0}}]);
+   const apply=events=>{for(const e of events){lab.deposit(e.x,e.y,e.radius,e.color,false,{...e.profile,filmMassRadius:e.finalRadius},e.previousRadius);if(e.motion){const m=e.motion;lab.splat(m.px,m.py,m.dx,m.dy,m.radius,m.radial,m.swirl);}}};
+   const frames=new Set(CONTACT_TIMES.map(t=>Math.round(t*60))),samples=[];
+   const capture=t=>{const area=occupied(read(lab),base),radius=Math.sqrt(area/Math.PI),motion=lab.motionStats();samples.push({t,radiusRatio:radius/rad});metrics['radiusAt'+Math.round(t*1000)+'msPx']=radius;metrics['flowAt'+Math.round(t*1000)+'ms']=motion.rms;if(t===0){metrics.initialAreaPx=area;metrics.initialRadiusPx=radius;}};
+   apply(timeline.advance(0));capture(0);
+   for(let frame=1;frame<=Math.round(CONTACT_TIMES.at(-1)*60);frame++){apply(timeline.advance(1/60));lab.step(1/60,1/60);if(frames.has(frame))capture(frame/60);if(frame%30===0)await new Promise(resolve=>setTimeout(resolve,0));}
+   const milestones=captureMilestones(samples);if(milestones.t50!==null)metrics.radiusT50Seconds=milestones.t50;if(milestones.t90!==null)metrics.radiusT90Seconds=milestones.t90;
+   metrics.requestedDropRadiusPx=rad;metrics.configuredGrowthSeconds=duration;metrics.paintMass=mass(lab);
+   notes.push('Actual GPU radius and RMS at fixed seconds after contact. Reference is the requested final radius, not a measured real video yet.');
   }
   const image=read(lab),area=occupied(image,base),motion=lab.motionStats();Object.assign(metrics,{totalPixels:w*h,dropAreaPx:area,dropRadiusPx:Math.sqrt(area/Math.PI),flowRms:motion.rms,elapsedMs:performance.now()-start});
   return {source:'Ayrı WebGL2 GPU deneyi',metrics,notes,resolution:[w,h],previewUrl:frameURL(image,w,h)};

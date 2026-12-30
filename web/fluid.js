@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { FastFluidPasses } from './gpu-passes.js';
 import { PAVEL_TRANSPORT,PAVEL_PIGMENT_TRANSPORT } from './pavel-advection.js';
 import { normalizeFlowMode } from './flow-clock.js';
+import {contactTailDecay,contactVorticityScale,opticalWaveLifetime} from './contact-flow.js';
+import {THEMES} from './themes.js';
 import {surfaceMotion,normalizePhysics,filmTraits,PHYSICS_DEFAULT,PHYSICS_PRESETS} from './film-flow.js';
 import {waveParameters,waveImpulse,WAVE_LIMIT} from './surface-wave.js';
 import {regionalPhysics} from './regional-physics.js';
@@ -31,11 +33,11 @@ void main(){vec2 delta=(uv0-point)*vec2(aspect,1.);float d=length(delta);float w
 // Curl of a localized stream function: matched counter-rotating wakes rather than a pure divergent shove.
 vec2 q=delta/max(rad,.001);float psi=force.x*q.y-force.y*q.x;vec2 wake=force+2.*psi*vec2(-q.y,q.x);
 vec2 f=w*(wake+radial*dir+swirl*vec2(-dir.y,dir.x)*(1.-.25*min(2.,d/max(rad,.001))));vec2 v=texture2D(src,uv0).xy+f;gl_FragColor=vec4(clamp(v,vec2(-220.),vec2(220.)),0.,1.);}`;
-const SPLAT_MANY=HEAD+`uniform sampler2D src;uniform vec4 points[19],effects[19];uniform float aspect,count;
+const SPLAT_MANY=HEAD+`uniform sampler2D src;uniform vec4 points[19],effects[19];uniform float aspect,count,minRad;
 void main(){vec2 v=texture2D(src,uv0).xy;
  for(int i=0;i<19;i++){
   if(float(i)>=count)break;vec4 a=points[i],b=effects[i];vec2 delta=(uv0-a.xy)*vec2(aspect,1.);
-  float rad=max(.013,b.x),sq=dot(delta,delta),r2=max(rad*rad,1e-6);
+  float rad=max(minRad,b.x),sq=dot(delta,delta),r2=max(rad*rad,1e-6);
   if(sq>r2*25.)continue;float d=sqrt(sq),w=exp(-sq/r2);vec2 dir=delta/max(d,1e-4);
   vec2 q=delta/max(rad,.001),force=a.zw;float psi=force.x*q.y-force.y*q.x;
   vec2 wake=force+2.*psi*vec2(-q.y,q.x);
@@ -70,23 +72,27 @@ void main(){gl_FragColor=vec4(texture2D(fine,uv0).x+bl(coarse,uv0,coarseCell).x,
 const GRAD=HEAD+`uniform sampler2D pressure,src;
 void main(){float p=texture2D(pressure,uv0).x,l=texture2D(pressure,uv0-vec2(cell.x,0)).x,b=texture2D(pressure,uv0-vec2(0,cell.y)).x;
 vec2 v=texture2D(src,uv0).xy-vec2(p-l,p-b);if(uv0.x<cell.x)v.x=0.;if(uv0.y<cell.y)v.y=0.;gl_FragColor=vec4(clamp(v,vec2(-220.),vec2(220.)),0.,1.);}`;
-const DEPOSIT=HEAD+BILERP+FILM_RECONSTRUCTION_GLSL+CENTERED_EDGE_GLSL+RADIAL_FILM_GLSL+TIGER_GLSL+`uniform sampler2D src;uniform vec2 dyeCell,point;uniform vec3 pigment;uniform float aspect,rad,previousRad,seed,blend,softness,opacity,grainGain,tigerEye,bareFilm;
+const DEPOSIT=HEAD+BILERP+FILM_RECONSTRUCTION_GLSL+CENTERED_EDGE_GLSL+RADIAL_FILM_GLSL+TIGER_GLSL+`uniform sampler2D src;uniform vec2 dyeCell,point;uniform vec3 pigment,bathRGB;uniform float edgeProtection,aspect,rad,previousRad,seed,blend,softness,opacity,grainGain,tigerEye,bareFilm;
 void main(){vec2 delta=(uv0-point)*vec2(aspect,1.);float dist=length(delta);vec4 map=filmRadial(delta,point,aspect,rad,previousRad,seed);float radius=map.x,oldRadius=map.y;
 if(radius<=1e-8){gl_FragColor=texture2D(src,uv0);return;}
 vec2 source=point+(delta/vec2(aspect,1.))*(map.z/max(dist,1e-8));
 float grain=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.019*grainGain;
 float halfEdge=.5*max(dyeCell.y*(.35+softness*4.),.0003);if(dist<=radius||(bareFilm>.5&&oldRadius<=0.&&dist<radius+halfEdge)){float m=bareFilm>.5?filmEdgeCoverage(dist,radius,halfEdge):smoothstep(0.,2.*halfEdge,radius-dist);
  if(oldRadius>0.){gl_FragColor=vec4(filmReconstruct(src,source,dyeCell),1.);}
- else{vec3 under=dist<=radius?bl(src,uv0,dyeCell).rgb:filmReconstruct(src,source,dyeCell);vec3 fresh=clamp(pigment+grain,0.,1.);if(tigerEye>.5){float q=dist/max(radius,1e-8),a=dist>1e-8?atan(delta.y,delta.x):0.;float halo=tigerHalo(q,a,seed);vec3 iris=mix(vec3(.90,.82,.67),under,.24);fresh=clamp(mix(fresh,iris,halo)+grain*.8,0.,1.);}float k=clamp(blend*(.35+.65*(dist/max(radius,.0001))),0.,.85);vec3 mixed=k==0.?fresh:exp(mix(log(max(fresh,vec3(.018))),log(max(under,vec3(.018))),k));gl_FragColor=vec4(mix(under,mixed,m*opacity),1.);}}
+ else{vec3 under=dist<=radius?bl(src,uv0,dyeCell).rgb:filmReconstruct(src,source,dyeCell);vec3 fresh=clamp(pigment+grain,0.,1.);if(tigerEye>.5){float q=dist/max(radius,1e-8),a=dist>1e-8?atan(delta.y,delta.x):0.;float halo=tigerHalo(q,a,seed);vec3 iris=mix(vec3(.90,.82,.67),under,.24);fresh=clamp(mix(fresh,iris,halo)+grain*.8,0.,1.);}float k=clamp(blend*(.35+.65*(dist/max(radius,.0001))),0.,.85);k*=mix(1.,smoothstep(.035,.15,length(under-bathRGB)),edgeProtection);vec3 mixed=k==0.?fresh:exp(mix(log(max(fresh,vec3(.018))),log(max(under,vec3(.018))),k));gl_FragColor=vec4(mix(under,mixed,m*opacity),1.);}}
 else {if(abs(map.z-dist)<dyeCell.y*.0001){gl_FragColor=texture2D(src,uv0);return;}gl_FragColor=vec4(filmReconstruct(src,source,dyeCell),1.);}}`;
 // Artistic pigment interpenetration (a local, bounded diffusion approximation; not calibrated chemistry).
-const DYE_MIX=HEAD+BILERP+`uniform sampler2D src,flow,materialField;uniform vec2 dyeCell;uniform float amount;
+const DYE_MIX=HEAD+BILERP+`uniform sampler2D src,flow,materialField;uniform vec2 dyeCell;uniform vec3 bathRGB;uniform float amount,edgeProtection;
 void main(){vec3 c=texture2D(src,uv0).rgb;vec2 v=texture2D(flow,uv0).xy;
 vec2 gx=texture2D(flow,uv0+vec2(cell.x,0.)).xy-texture2D(flow,uv0-vec2(cell.x,0.)).xy;
 vec2 gy=texture2D(flow,uv0+vec2(0.,cell.y)).xy-texture2D(flow,uv0-vec2(0.,cell.y)).xy;
 float strain=clamp((length(gx)+length(gy))/24.,0.,1.);float speed=clamp(length(v)/35.,0.,1.);float localMix=clamp(amount*(1.+.65*texture2D(materialField,uv0).y),0.,1.);
 vec2 n=normalize(vec2(-v.y,v.x)+vec2(.000001,0.));vec2 d=n*dyeCell*(1.+localMix*(1.5+strain*3.));
 vec3 a=bl(src,uv0+d,dyeCell).rgb,b=bl(src,uv0-d,dyeCell).rgb;float k=localMix*(.025*speed+.16*strain);
+float paintA=max(smoothstep(.035,.15,length(a-bathRGB)),smoothstep(.15,.70,bl(materialField,uv0+d,cell).z));
+float paintB=max(smoothstep(.035,.15,length(b-bathRGB)),smoothstep(.15,.70,bl(materialField,uv0-d,cell).z));
+float paintC=max(smoothstep(.035,.15,length(c-bathRGB)),smoothstep(.15,.70,texture2D(materialField,uv0).z));
+k*=mix(1.,min(paintC,min(paintA,paintB)),edgeProtection);
 vec3 ab=sqrt(max(a,vec3(.018))*max(b,vec3(.018)));vec3 m=mix((a+b)*.5,ab,.55*localMix);gl_FragColor=vec4(clamp(mix(c,m,k),0.,1.),1.);}`;
 // Pigment-specific surface film: signed density and surfactant coefficients, plus coverage.
 // Low-resolution field follows the same velocity, independent of the printed pigment texture.
@@ -121,7 +127,7 @@ float proposed=h+v*q;h=clamp(proposed,-.092,.092);if(abs(proposed)>.092)v*=.28;
 gl_FragColor=vec4(h,clamp(v,-.18,.18),0.,1.);}`;
 const WAVE_SPLAT=HEAD+`uniform sampler2D src;uniform vec2 point;uniform float aspect,rad,amplitude;
 void main(){vec2 q=(uv0-point)*vec2(aspect,1.);float x=dot(q,q)/max(rad*rad,1e-6);vec2 hv=texture2D(src,uv0).xy;hv.y=clamp(hv.y-amplitude*exp(-x)*(1.-x),-.18,.18);gl_FragColor=vec4(hv,0.,1.);}`;
-const WAVE_SPLAT_MANY=HEAD+`uniform sampler2D src;uniform vec4 points[19],effects[19];uniform float aspect,count;
+const WAVE_SPLAT_MANY=HEAD+`uniform sampler2D src;uniform vec4 points[19],effects[19];uniform float aspect,count,minRad;
 void main(){vec2 hv=texture2D(src,uv0).xy;
  for(int i=0;i<19;i++){if(float(i)>=count)break;vec2 q=(uv0-points[i].xy)*vec2(aspect,1.);
   float rad=max(.014,effects[i].x*.55),x=dot(q,q)/max(rad*rad,1e-6);
@@ -175,7 +181,7 @@ function target(w,h,type){return new THREE.WebGLRenderTarget(w,h,{type,format:TH
 function pair(w,h,type){return {read:target(w,h,type),write:target(w,h,type),swap(){let q=this.read;this.read=this.write;this.write=q;}};}
 export class FluidSurface{
  constructor(renderer,w,h){
-  this.renderer=renderer;this.w=w;this.h=h;this.gw=ACTIVE_TRAY_FORMAT==='classic'?(w>=2880?384:w>=1920?288:240):Math.max(96,Math.round(w/7.5/16)*16);this.gh=ACTIVE_TRAY_FORMAT==='classic'?Math.round(this.gw*h/w):Math.max(96,Math.round(this.gw*h/w/16)*16);this.mixAmount=.12;this.cell=new THREE.Vector2(1/this.gw,1/this.gh);this.dyeCell=new THREE.Vector2(1/w,1/h);this.params=bathProperties();this.physics=normalizePhysics(PHYSICS_DEFAULT);this.flowMode='auto';this.regionalTheme='osmanli';this.iterations=38;this.seconds=0;this.dirty=false;this.steps=0;this.slowFrames=0;this.fast=false;
+  this.renderer=renderer;this.w=w;this.h=h;this.gw=ACTIVE_TRAY_FORMAT==='classic'?(w>=2880?384:w>=1920?288:240):Math.max(96,Math.round(w/7.5/16)*16);this.gh=ACTIVE_TRAY_FORMAT==='classic'?Math.round(this.gw*h/w):Math.max(96,Math.round(this.gw*h/w/16)*16);this.mixAmount=.12;this.cell=new THREE.Vector2(1/this.gw,1/this.gh);this.dyeCell=new THREE.Vector2(1/w,1/h);this.params=bathProperties();this.physics=normalizePhysics(PHYSICS_DEFAULT);this.flowMode='auto';this.regionalTheme='osmanli';this.bathRGB=new THREE.Vector3(236/255,229/255,211/255);this.edgeProtection=true;this.iterations=38;this.seconds=0;this.dirty=false;this.steps=0;this.slowFrames=0;this.fast=false;
   const gl=renderer.getContext();if(!gl.getExtension('EXT_color_buffer_float'))throw new Error('Float render target unavailable');
   const velocityType=w>=2880||(ACTIVE_TRAY_FORMAT!=='classic'&&RESOLUTION==='ultra')?THREE.FloatType:THREE.HalfFloatType;this.v=pair(this.gw,this.gh,velocityType);this.vForward=target(this.gw,this.gh,velocityType);this.vBackward=target(this.gw,this.gh,velocityType);this.pressure=pair(this.gw,this.gh,THREE.HalfFloatType);this.curl=target(this.gw,this.gh,THREE.HalfFloatType);this.div=target(this.gw,this.gh,THREE.HalfFloatType);
   this.materialFilm=pair(this.gw,this.gh,THREE.FloatType);this.materialActive=false;this.materialStressActive=false;this.wave=pair(this.gw,this.gh,THREE.HalfFloatType);if(gl.getExtension('OES_texture_float_linear'))for(const t of [this.wave.read,this.wave.write]){t.texture.minFilter=THREE.LinearFilter;t.texture.magFilter=THREE.LinearFilter;}this.levels=[{pressure:this.pressure,div:this.div,cell:this.cell,residual:target(this.gw,this.gh,THREE.HalfFloatType)}];for(let i=1;i<5;i++){const x=this.gw>>i,y=this.gh>>i;this.levels.push({pressure:pair(x,y,THREE.HalfFloatType),div:target(x,y,THREE.HalfFloatType),cell:new THREE.Vector2(1/x,1/y),residual:target(x,y,THREE.HalfFloatType)});}
@@ -188,7 +194,7 @@ export class FluidSurface{
  beginDrop(){this.pass('copy',COPY,{src:this.dye.read.texture},this.dropBase);this.dropBaseUniform=this.uniformBath===true;}
  depositValues(px,py,r,color,fromBase=false,profile={},previousRadius=0){
   const rgb=new THREE.Vector3(parseInt(color.slice(1,3),16)/255,parseInt(color.slice(3,5),16)/255,parseInt(color.slice(5,7),16)/255);
-  return {src:fromBase?this.dropBase.texture:this.dye.read.texture,dyeCell:this.dyeCell,point:new THREE.Vector2(px/this.w,1-py/this.h),pigment:rgb,aspect:this.w/this.h,rad:Math.max(1,r)/this.h,previousRad:Math.max(0,Math.min(r,previousRadius))/this.h,seed:px*.0205+py*.0185,blend:Math.min(.85,this.mixAmount*(profile.affinity??1)),softness:profile.softness??.15,opacity:profile.opacity??1,grainGain:profile.grain??1,tigerEye:profile.tigerEye===1?1:0,bareFilm:(fromBase?this.dropBaseUniform:this.uniformBath)===true?1:0};
+  return {src:fromBase?this.dropBase.texture:this.dye.read.texture,dyeCell:this.dyeCell,point:new THREE.Vector2(px/this.w,1-py/this.h),pigment:rgb,bathRGB:this.bathRGB,edgeProtection:this.edgeProtection?1:0,aspect:this.w/this.h,rad:Math.max(1,r)/this.h,previousRad:Math.max(0,Math.min(r,previousRadius))/this.h,seed:px*.0205+py*.0185,blend:Math.min(.85,this.mixAmount*(profile.affinity??1)),softness:profile.softness??.15,opacity:profile.opacity??1,grainGain:profile.grain??1,tigerEye:profile.tigerEye===1?1:0,bareFilm:(fromBase?this.dropBaseUniform:this.uniformBath)===true?1:0};
  }
  deposit(px,py,r,color,fromBase=false,profile={},previousRadius=0,skipMaterial=false){
   this.pass('deposit',DEPOSIT,this.depositValues(px,py,r,color,fromBase,profile,previousRadius),this.dye.write);this.dye.swap();this.uniformBath=false;this.dirty=true;if(!skipMaterial)this.depositMaterial(px,py,r,profile,previousRadius);
@@ -237,7 +243,7 @@ export class FluidSurface{
   });
  }
  get texture(){return this.dye.read.texture;}
- get active(){return this.seconds>0;}
+ get active(){return this.seconds>0||this.waveSeconds>0;} noteToolContact(){this.contactAge=0;} setEdgeProtection(value){this.edgeProtection=value!==false;}
  get transportMode(){return this.flowMode==='pavel'||(this.flowMode==='auto'&&this.fast)?'pavel':'detail';}
  setFlowMode(value){this.flowMode=normalizeFlowMode(value);this.fast=false;this.slowFrames=0;}
  get waveTexture(){return this.wave.read.texture;}
@@ -246,34 +252,36 @@ export class FluidSurface{
  get backend(){return this.runner?'WebGL2 batch':'Three.js passes';}
  dispose(){this.runner?.dispose();this.runner=null;const all=[this.v.read,this.v.write,this.vForward,this.vBackward,this.pressure.read,this.pressure.write,this.curl,this.div,this.wave.read,this.wave.write,this.materialFilm.read,this.materialFilm.write,this.dye.read,this.dye.write,this.forward,this.backward,this.dropBase,...this.levels.flatMap(l=>[l.pressure.read,l.pressure.write,l.div,l.residual])];for(const t of new Set(all))t.dispose();this.uploadTexture.dispose();for(const m of this.materials.values())m.dispose();this.qMesh.geometry.dispose();this.qMesh.material?.dispose();}
  batch(fn){const q=this.runner;if(!q||q.active)return fn();q.begin();try{return fn();}finally{if(q.active)q.end();}}
- setBath(k,o){this.params=bathProperties(k,o);} setRegionalTheme(theme){this.regionalTheme=theme;} motion(){return regionalPhysics(this.regionalTheme,surfaceMotion(this.params,this.mixAmount,this.physics));} setPhysics(v){this.physics=normalizePhysics(v);} setMix(v){this.mixAmount=Math.min(1,Math.max(0,Number(v)||0));}
+ setBath(k,o){this.params=bathProperties(k,o);} setRegionalTheme(theme){this.regionalTheme=theme;const c=THEMES[theme]?.base??'#ece5d3';this.bathRGB.set(parseInt(c.slice(1,3),16)/255,parseInt(c.slice(3,5),16)/255,parseInt(c.slice(5,7),16)/255);} motion(){return regionalPhysics(this.regionalTheme,surfaceMotion(this.params,this.mixAmount,this.physics));} setPhysics(v){this.physics=normalizePhysics(v);} setMix(v){this.mixAmount=Math.min(1,Math.max(0,Number(v)||0));}
  pass(name,fragment,values,dst){
   if(this.runner){try{this.runner.draw(name,fragment,{cell:this.cell,...values},dst);return;}catch(e){console.warn('Fast pass fallback',e.message);this.runner.dispose();this.runner=null;}}
   let mat=this.materials.get(name);if(!mat){const uniforms={cell:{value:this.cell}};for(const [k,v] of Object.entries(values))uniforms[k]={value:v};mat=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:fragment,uniforms,depthWrite:false,depthTest:false,toneMapped:false});this.materials.set(name,mat);}else for(const [k,v] of Object.entries(values))mat.uniforms[k].value=v;
   this.qMesh.material=mat;const old=this.renderer.getRenderTarget();this.renderer.setRenderTarget(dst);this.renderer.render(this.qScene,this.qCam);this.renderer.setRenderTarget(old);
  }
- clearMotion(){this.batch(()=>{for(const t of [this.v.read,this.v.write,this.vForward,this.vBackward,this.pressure.read,this.pressure.write,this.curl,this.div,this.wave.read,this.wave.write])this.pass('zero',ZERO,{},t);});this.seconds=0;}
+ clearHorizontalMotion(){this.batch(()=>{for(const t of [this.v.read,this.v.write,this.vForward,this.vBackward,this.pressure.read,this.pressure.write,this.curl,this.div])this.pass('zero',ZERO,{},t);});this.seconds=0;this.contactAge=null;}
+ clearOpticalMotion(){this.batch(()=>{for(const t of [this.wave.read,this.wave.write])this.pass('zero',ZERO,{},t);});this.waveSeconds=0;}
+ clearMotion(){this.batch(()=>{this.clearHorizontalMotion();this.clearOpticalMotion();});}
  upload(pixels,clear=false){this.uniformBath=uniformBathPixels(pixels);this.dropBaseUniform=false;this.uploadTexture.image.data.set(pixels);this.uploadTexture.needsUpdate=true;if(this.runner)this.renderer.initTexture(this.uploadTexture);if(clear){this.clearMotion();this.resetMaterial();}this.pass('copy',COPY,{src:this.uploadTexture},this.dye.read);this.dirty=false;}
  read(pixels){if(!this.dirty)return false;this.renderer.readRenderTargetPixels(this.dye.read,0,0,this.w,this.h,this.readback);const n=this.w*4;for(let y=0;y<this.h;y++)pixels.set(this.readback.subarray((this.h-y-1)*n,(this.h-y)*n),y*n);this.dirty=false;return true;}
- splat(px,py,dx,dy,radius,radial=0,swirl=0){
+ splat(px,py,dx,dy,radius,radial=0,swirl=0,contact=false){
   if(![px,py,dx,dy,radius].every(Number.isFinite))return;
-  radial=boundedImpulse(radial);swirl=boundedImpulse(swirl);
+  this.contactAge=null;radial=boundedImpulse(radial);swirl=boundedImpulse(swirl);
   return this.batch(()=>{const p=this.params,m=this.motion();const force=new THREE.Vector2(dx*this.gw/this.w*23*m.impulse,-dy*this.gh/this.h*23*m.impulse);force.clampLength(0,220);
-  this.pass('splat',SPLAT,{src:this.v.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),force,aspect:this.w/this.h,rad:Math.max(.013,radius/this.h),radial,swirl:swirl*m.impulse*filmTraits(this.physics).swirlGain},this.v.write);this.v.swap();const amp=waveImpulse(dx,dy,radius,this.h,radial,p.kitre,this.trayWaveGain??1,filmTraits(this.physics));this.pass('waveSplat',WAVE_SPLAT,{src:this.wave.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),aspect:this.w/this.h,rad:Math.max(.014,radius/this.h*.55),amplitude:amp},this.wave.write);this.wave.swap();this.seconds=Math.max(this.seconds,m.settle);});
+  this.pass('splat',SPLAT,{src:this.v.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),force,aspect:this.w/this.h,rad:Math.max(contact?.006:.013,radius/this.h),radial,swirl:swirl*m.impulse*filmTraits(this.physics).swirlGain},this.v.write);this.v.swap();const amp=waveImpulse(dx,dy,radius,this.h,radial,p.kitre,this.trayWaveGain??1,filmTraits(this.physics));this.pass('waveSplat',WAVE_SPLAT,{src:this.wave.read.texture,point:new THREE.Vector2(px/this.w,1-py/this.h),aspect:this.w/this.h,rad:Math.max(.014,radius/this.h*.55),amplitude:amp},this.wave.write);this.wave.swap();this.seconds=Math.max(this.seconds,m.settle);this.waveSeconds=Math.max(this.waveSeconds,opticalWaveLifetime(p.kitre,filmTraits(this.physics)));});
  }
- splatMany(list){
-  if(!Array.isArray(list)||!list.length)return {count:0,groups:0,draws:0};
+ splatMany(list,contact=false){
+  if(!Array.isArray(list)||!list.length)return {count:0,groups:0,draws:0};this.contactAge=null;
   const p=this.params,m=this.motion(),traits=filmTraits(this.physics);
   return this.batch(()=>{let count=0,groups=0;
    for(let offset=0;offset<list.length;offset+=MAX_SPLATS){
     const batch=packSplats(list,this.w,this.h,this.gw,this.gh,m,traits,p.kitre,this.trayWaveGain??1,offset);
     if(!batch.count)continue;
-    if(batch.count===1&&list.length===1){const s=list[0];this.splat(s.px,s.py,s.dx,s.dy,s.radius,s.radial??0,s.swirl??0);}
+    if(batch.count===1&&list.length===1){const s=list[0];this.splat(s.px,s.py,s.dx,s.dy,s.radius,s.radial??0,s.swirl??0,contact);}
     else{
-     const values={points:batch.points,effects:batch.effects,aspect:this.w/this.h,count:batch.count};
+     const values={points:batch.points,effects:batch.effects,aspect:this.w/this.h,count:batch.count,minRad:contact?.006:.013};
      this.pass('splatMany',SPLAT_MANY,{src:this.v.read.texture,...values},this.v.write);this.v.swap();
      this.pass('waveSplatMany',WAVE_SPLAT_MANY,{src:this.wave.read.texture,...values},this.wave.write);this.wave.swap();
-     this.seconds=Math.max(this.seconds,m.settle);
+     this.seconds=Math.max(this.seconds,m.settle);this.waveSeconds=Math.max(this.waveSeconds,opticalWaveLifetime(p.kitre,filmTraits(this.physics)));
     }count+=batch.count;groups++;
    }return {count,groups,draws:groups*2};
   });
@@ -289,17 +297,16 @@ export class FluidSurface{
   this.pass('grad',GRAD,{pressure:this.pressure.read.texture,src:this.v.read.texture},this.v.write);this.v.swap();}});
  }
  advanceWave(dt){const p=waveParameters(this.gw,this.gh,this.trayScale??1,this.params.kitre,filmTraits(this.physics),dt);for(let i=0;i<p.substeps;i++){this.pass('waveStep',WAVE_STEP,{src:this.wave.read.texture,dt:p.dt,coeffX:p.coeffX,coeffY:p.coeffY,damping:p.damping},this.wave.write);this.wave.swap();}return p;}
- step(dt,observedDt=dt){if(this.seconds<=0)return false;return this.batch(()=>{this.slowFrames=Math.max(0,Math.min(10,this.slowFrames+(observedDt>.026?1:-1)));if(this.slowFrames>=5)this.fast=true;else if(this.slowFrames<=1)this.fast=false;dt=Math.min(.05,Math.max(.009,dt));const p=this.params,m=this.motion();this.seconds-=dt;const life=Math.max(0,Math.min(1,this.seconds/m.settle)),decay=m.damping+3.8*(1-life)*(1-life);
-  this.advanceWave(dt);
+ step(dt,observedDt=dt){if(!this.active)return false;return this.batch(()=>{this.slowFrames=Math.max(0,Math.min(10,this.slowFrames+(observedDt>.026?1:-1)));if(this.slowFrames>=5)this.fast=true;else if(this.slowFrames<=1)this.fast=false;dt=Math.min(.05,Math.max(.009,dt));const p=this.params,m=this.motion();if(this.waveSeconds>0){this.advanceWave(dt);this.waveSeconds-=dt;if(this.waveSeconds<=0)this.clearOpticalMotion();}if(this.seconds<=0)return true;this.seconds-=dt;const life=Math.max(0,Math.min(1,this.seconds/m.settle));if(this.contactAge!==null)this.contactAge+=dt;const decay=m.damping+3.8*(1-life)*(1-life)+contactTailDecay(p.kitre,this.physics,this.contactAge);
   const vis=Math.min(.29,m.visc*dt*30),vel={flow:this.v.read.texture,src:this.v.read.texture,srcCell:this.cell,dt,damp:1,mobility:1};
   if(this.transportMode==='pavel')this.pass('pavelVelocity',PAVEL_TRANSPORT,{...vel,dissipation:decay},this.v.write);
   else{this.pass('advect',ADVECT,vel,this.vForward);this.pass('advect',ADVECT,{...vel,src:this.vForward.texture,dt:-dt},this.vBackward);this.pass('correct',CORRECT,{flow:this.v.read.texture,original:this.v.read.texture,forwardTex:this.vForward.texture,backwardTex:this.vBackward.texture,dyeCell:this.cell,dt,mobility:1,damp:Math.exp(-decay*dt)},this.v.write);}this.v.swap();
   this.pass('diffuse',DIFFUSE,{src:this.v.read.texture,film:this.materialFilm.read.texture,smoothness:vis,dt,stress:this.materialStressActive?28+35*this.params.od:0},this.v.write);this.v.swap();
-  this.pass('curl',CURL,{src:this.v.read.texture},this.curl);this.pass('vortex',VORTEX,{src:this.v.read.texture,curl:this.curl.texture,dt,strength:m.vorticity*(.30+.70*life)},this.v.write);this.v.swap();const adapt=this.flowMode==='auto'&&this.fast;if(!adapt||this.steps%2===0)this.project(adapt);
+  this.pass('curl',CURL,{src:this.v.read.texture},this.curl);this.pass('vortex',VORTEX,{src:this.v.read.texture,curl:this.curl.texture,dt,strength:m.vorticity*(.30+.70*life)*contactVorticityScale(p.kitre,this.physics,this.contactAge)},this.v.write);this.v.swap();const adapt=this.flowMode==='auto'&&this.fast;if(!adapt||this.steps%2===0)this.project(adapt);
   if(this.materialActive&&this.steps%2===0){this.pass('materialAdvect',MATERIAL_ADVECT,{src:this.materialFilm.read.texture,flow:this.v.read.texture,dt:dt*2,mobility:m.mobility},this.materialFilm.write);this.materialFilm.swap();const substeps=massTransportSubsteps(dt*2,m.mobility),massDt=dt*2*m.mobility/substeps;for(let j=0;j<substeps;j++){this.pass('massFlux',MASS_FLUX,{src:this.materialFilm.read.texture,flow:this.v.read.texture,dt:massDt},this.materialFilm.write);this.materialFilm.swap();}}
   const values={flow:this.v.read.texture,src:this.dye.read.texture,srcCell:this.dyeCell,dt,damp:1,mobility:m.mobility};
   if(this.transportMode==='pavel'){this.pass('pavelPigment',PAVEL_PIGMENT_TRANSPORT,{...values,dissipation:0},this.dye.write);}else{this.pass('advect',ADVECT,values,this.forward);this.pass('advect',ADVECT,{...values,src:this.forward.texture,dt:-dt},this.backward);
-  this.pass('correct',CORRECT,{flow:this.v.read.texture,original:this.dye.read.texture,forwardTex:this.forward.texture,backwardTex:this.backward.texture,dyeCell:this.dyeCell,dt,mobility:m.mobility,damp:1},this.dye.write);}this.dye.swap();if(this.mixAmount>.015&&this.steps%2===0){this.pass('dyeMix',DYE_MIX,{src:this.dye.read.texture,flow:this.v.read.texture,materialField:this.materialFilm.read.texture,dyeCell:this.dyeCell,amount:this.mixAmount},this.dye.write);this.dye.swap();}this.dirty=true;this.steps++;return true;});
+  this.pass('correct',CORRECT,{flow:this.v.read.texture,original:this.dye.read.texture,forwardTex:this.forward.texture,backwardTex:this.backward.texture,dyeCell:this.dyeCell,dt,mobility:m.mobility,damp:1},this.dye.write);}this.dye.swap();if(this.mixAmount>.015&&this.steps%2===0){this.pass('dyeMix',DYE_MIX,{src:this.dye.read.texture,flow:this.v.read.texture,materialField:this.materialFilm.read.texture,dyeCell:this.dyeCell,amount:this.mixAmount,bathRGB:this.bathRGB,edgeProtection:this.edgeProtection?1:0},this.dye.write);this.dye.swap();}this.dirty=true;this.steps++;if(this.seconds<=0)this.clearHorizontalMotion();return true;});
  }
  // Isolated diagnostic: synchronized GPU work, not inferred frames/sec.
  // Compare identical fixed 19-tooth rake + ordered dye drops, then restore

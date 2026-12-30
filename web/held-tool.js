@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {combOffsets,normalizeHandControls} from './tool-control.js';
 import {createHandRig} from './hand-rig.js';
 import {createBristleFlex,createFlatBristleFlex,createPaintParticles,createContactShadow} from './brush-motion.js';
@@ -27,14 +28,36 @@ function proceduralToolTexture(kind){
 export function createHeldTool(scene){
  const root=new THREE.Group(),yaw=new THREE.Group(),shaft=new THREE.Group();root.name='held-tool';root.add(yaw);yaw.add(shaft);root.visible=false;scene.add(root);
  const hand=createHandRig(shaft),particles=createPaintParticles(scene),shadow=createContactShadow(particles.root);
- const wood=new THREE.MeshStandardMaterial({color:'#e6cfa8',map:proceduralToolTexture('wood'),roughness:.62}),metal=new THREE.MeshStandardMaterial({color:'#bec9cb',metalness:.76,roughness:.28}),rubber=new THREE.MeshStandardMaterial({color:'#292d2b',roughness:.8}),glass=new THREE.MeshPhysicalMaterial({color:'#b9d8d0',roughness:.25,metalness:.1,clearcoat:.7}),ink=new THREE.MeshStandardMaterial({color:'#174f71',roughness:.64}),bristleMat=new THREE.MeshStandardMaterial({color:'#174f71',map:proceduralToolTexture('hair'),roughness:.79});
+ const wood=new THREE.MeshStandardMaterial({color:'#e6cfa8',map:proceduralToolTexture('wood'),roughness:.62}),metal=new THREE.MeshStandardMaterial({color:'#bec9cb',metalness:.76,roughness:.28}),rubber=new THREE.MeshStandardMaterial({color:'#292d2b',roughness:.8}),glass=new THREE.MeshPhysicalMaterial({color:'#b9d8d0',roughness:.25,metalness:.1,clearcoat:.7}),ink=new THREE.MeshStandardMaterial({color:'#174f71',roughness:.64}),bristleMat=new THREE.MeshStandardMaterial({color:'#174f71',map:proceduralToolTexture('hair'),roughness:.79,vertexColors:true});
  const groups={};const make=id=>{const g=new THREE.Group();g.name=id;g.visible=false;shaft.add(g);groups[id]=g;return g;};
  function rod(g,a,b,r1,r2,mat,heightSegments=1){const av=new THREE.Vector3(...a),v=new THREE.Vector3(...b).sub(av),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),10,heightSegments),mat);o.position.copy(av).addScaledVector(v,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());g.add(o);return o;}
  function sphere(g,x,y,z,r,mat){const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),mat);o.position.set(x,y,z);g.add(o);return o;}
  const needle=make('needle');rod(needle,[0,0,0],[0,.48,0],.009,.025,metal);rod(needle,[0,.44,0],[0,1.48,0],.055,.075,wood);
  const drop=make('drop');rod(drop,[0,0,0],[0,.42,0],.018,.052,glass);rod(drop,[0,.42,0],[0,1.17,0],.052,.085,glass);const liquid=rod(drop,[0,.16,0],[0,.95,0],.017,.032,ink),bulb=sphere(drop,0,1.22,0,.13,rubber);bulb.scale.y=1.65;
  const spray=make('spray'),bristles=[];rod(spray,[0,.28,0],[0,.51,0],.063,.052,wood);rod(spray,[0,.48,0],[0,1.62,0],.052,.034,wood);const binding=new THREE.MeshStandardMaterial({color:'#a18a61',roughness:.91});for(let j=0;j<6;j++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.063-j*.0017,.006,6,18),binding);ring.rotation.x=Math.PI/2;ring.position.y=.32+j*.024;spray.add(ring);}
- for(let i=0;i<17;i++){const x=(i-8)*.0105;const b=rod(spray,[x*1.48,(i%4)*.007,((i%3)-1)*.013],[x*.78,.35,0], .0055,.012,bristleMat,6);b.name='brush-bristle-'+i;b.userData.modelPos=b.position.clone();b.userData.modelQuat=b.quaternion.clone();b.userData.bundleCount=17;b.userData.flex=createBristleFlex(b,i);bristles.push(b);}
+ // Each of the 17 flexing rods is a miniature cluster of 5 curved horsehair
+ // fibers (85 strands); roots remain inside the wrapped wooden ferrule.
+ for(let i=0;i<17;i++){
+  const x=(i-8)*.0105,z=((i%3)-1)*.012;
+  const low=new THREE.Vector3(x*1.48,(i%4)*.007,z),high=new THREE.Vector3(x*.55,.347,z*.5),len=high.distanceTo(low);
+  const parts=[];
+  for(let f=0;f<5;f++){
+   const a=f*Math.PI*2/5+i*.7,cx=Math.cos(a)*.0058,cz=Math.sin(a)*.0058;
+   const fiber=new THREE.CylinderGeometry(.00165,.00105,len,5,7),pos=fiber.attributes.position,colors=[];
+   for(let k=0;k<pos.count;k++){
+    const u=(pos.getY(k)+len*.5)/len;
+    pos.setX(k,pos.getX(k)+cx*(1.2-.45*u)+.0028*Math.sin(u*Math.PI)*Math.sin(i+f*.6));
+    pos.setZ(k,pos.getZ(k)+cz*(1.15-.40*u)+.0023*Math.sin(u*Math.PI)*Math.cos(i*1.7+f));
+    const v=.54+.34*(1-u)+.06*Math.sin(i*2+f);colors.push(v,v*.96,v*.91);
+   }
+   fiber.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));fiber.computeVertexNormals();parts.push(fiber);
+  }
+  const geo=mergeGeometries(parts,false);for(const part of parts)part.dispose();
+  geo.parameters={height:len};const b=new THREE.Mesh(geo,bristleMat);b.name='brush-bristle-'+i;b.position.copy(low).add(high).multiplyScalar(.5);
+  b.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),high.clone().sub(low).normalize());
+  b.userData.modelPos=b.position.clone();b.userData.modelQuat=b.quaternion.clone();b.userData.rootPoint=high;b.userData.tipPoint=low;b.userData.bundleCount=17;
+  b.userData.fiberCount=5;b.userData.flex=createBristleFlex(b,i);spray.add(b);bristles.push(b);
+ }
  // Flat broad brush: wide thin hair face, crimped rectangular ferrule,
  // and a flattened wooden handle. Hair width follows the actual stamp.
  const broad=make('broad'),broadHairMat=bristleMat.clone();
@@ -55,7 +78,19 @@ export function createHeldTool(scene){
  const broadHandle=rod(broad,[0,.69,0],[0,1.63,0],.082,.041,wood,4);broadHandle.name='broad-brush-handle';broadHandle.scale.z=.66;
  const beadMat=new THREE.MeshStandardMaterial({color:'#174f71',roughness:.22,metalness:0});
  const wetTips=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,5),beadMat,17);wetTips.name='wet-bristle-beads';wetTips.frustumCulled=false;wetTips.count=0;spray.add(wetTips);
- const comb=make('comb'),bar=new THREE.Mesh(new THREE.BoxGeometry(1,.10,.15),wood),teeth=[];bar.position.set(0,.46,.28);comb.add(bar);rod(comb,[0,.46,.28],[0,1.13,.68],.075,.055,wood);for(let i=0;i<19;i++)teeth.push(rod(comb,[0,0,0],[0,.46,.28],.012,.022,metal));
+ // Chamfered walnut comb rail; its separate steel pins end at the exact
+ // surface-coordinate offsets used by the fluid interaction.
+ const comb=make('comb'),railShape=new THREE.Shape();
+ railShape.moveTo(-.48,-.05);railShape.lineTo(.48,-.05);railShape.quadraticCurveTo(.50,-.05,.50,-.028);railShape.lineTo(.50,.028);railShape.quadraticCurveTo(.50,.05,.48,.05);railShape.lineTo(-.48,.05);railShape.quadraticCurveTo(-.50,.05,-.50,.028);railShape.lineTo(-.50,-.028);railShape.quadraticCurveTo(-.50,-.05,-.48,-.05);
+ const railGeo=new THREE.ExtrudeGeometry(railShape,{depth:.115,steps:1,bevelEnabled:true,bevelThickness:.014,bevelSize:.013,bevelSegments:2,curveSegments:4});railGeo.translate(0,0,-.0575);
+ const combWood=wood.clone();combWood.color.set('#b49a70');combWood.roughness=.70;
+ const bar=new THREE.Mesh(railGeo,combWood),teeth=[];bar.name='comb-beveled-rail';bar.position.set(0,.46,.28);comb.add(bar);
+ const handle=rod(comb,[0,.46,.28],[0,1.13,.68],.063,.048,combWood,3);handle.name='comb-wood-handle';
+ const collar=rod(comb,[0,.46,.28],[0,.57,.346],.074,.074,metal,1);collar.name='comb-metal-collar';
+ const pinMaterial=new THREE.MeshStandardMaterial({color:'#b2bfc0',metalness:.78,roughness:.39});
+ const pinGeo=new THREE.LatheGeometry([new THREE.Vector2(.0018,-.5),new THREE.Vector2(.007,-.438),new THREE.Vector2(.0085,-.37),new THREE.Vector2(.0085,.49),new THREE.Vector2(.001,.5)],9);
+ for(let i=0;i<19;i++){const pin=new THREE.Mesh(pinGeo,pinMaterial);pin.name='comb-pin-'+i;comb.add(pin);teeth.push(pin);}
+ const pinFrom=new THREE.Vector3(),pinTo=new THREE.Vector3(),pinVec=new THREE.Vector3();
  const air=make('air');rod(air,[0,0,0],[0,1.35,0],.038,.058,wood);rod(air,[0,0,0],[0,.18,0],.043,.045,metal);rod(air,[0,1.24,0],[0,1.40,0],.06,.062,wood);
  const swirl=make('swirl');const curl=new THREE.Mesh(new THREE.TorusGeometry(.15,.021,8,30,Math.PI*1.65),metal);curl.rotation.x=-Math.PI/2;swirl.add(curl);rod(swirl,[0,.025,0],[0,.48,0],.02,.035,metal);rod(swirl,[0,.45,0],[0,1.40,0],.06,.04,wood);
  let showHand=true,trayBounds=null;let active='',profiles={brush:{},comb:{}},lastKey='',basePitch=0,contactNow=false,dipNow=false,chargeNow=1,speedNow=0,pressureNow=.6,flickPulse=0,flickTarget=0,lastX=null,lastZ=null,lastTime=0;
@@ -73,8 +108,11 @@ export function createHeldTool(scene){
   lastX=x;lastZ=z;lastTime=now;if(flick>0)triggerFlick(flick,{visual:false});
   const key=[tool,radius,profiles.brush.shape,profiles.brush.size,profiles.comb.teeth,profiles.comb.spacing,profiles.comb.stagger,profiles.comb.tip,profiles.comb.curve,profiles.comb.wave].join('|');
   if(key!==lastKey){lastKey=key;const bp=profiles.brush,cp=profiles.comb,width=bp.shape==='fan'?2.2:bp.shape==='point'?.48:1;
-   bristles.forEach((o,i)=>{o.visible=bp.shape!=='point'||i>=6&&i<=10;o.position.copy(o.userData.modelPos);o.quaternion.copy(o.userData.modelQuat);o.position.x=(i-8)*.012*width;o.scale.x=bp.size??1;o.userData.restPos=o.position.clone();o.userData.restQuat=o.quaternion.clone();o.userData.length=o.geometry.parameters.height;o.userData.flex.reset();});
-   const offsets=combOffsets({teeth:cp.teeth??7,spacing:cp.spacing??.39,stagger:cp.stagger??0,curve:cp.curve??0,wave:cp.wave??0},radius,0);teeth.forEach((o,i)=>{o.visible=i<offsets.length;if(o.visible){o.position.x=offsets[i].x;o.position.z=.14+offsets[i].y;o.scale.x=Math.max(.65,(cp.tip??.17)/.17);}});bar.scale.x=Math.max(.18,(offsets.at(-1).x-offsets[0].x)+.075);
+   bristles.forEach((o,i)=>{o.visible=bp.shape!=='point'||i>=6&&i<=10;const root=o.userData.rootPoint,tip=o.userData.tipPoint.clone();tip.x=root.x+(tip.x-root.x)*width;const v=root.clone().sub(tip).normalize(),len=o.geometry.parameters.height;
+    o.quaternion.setFromUnitVectors(axisY,v);o.position.copy(root).addScaledVector(v,-len*.5);o.scale.set(bp.size??1,1,bp.size??1);o.userData.restPos=o.position.clone();o.userData.restQuat=o.quaternion.clone();o.userData.length=len;o.userData.flex.reset();});
+   const offsets=combOffsets({teeth:cp.teeth??7,spacing:cp.spacing??.39,stagger:cp.stagger??0,curve:cp.curve??0,wave:cp.wave??0},radius,0);teeth.forEach((o,i)=>{o.visible=i<offsets.length;if(o.visible){pinFrom.set(offsets[i].x,0,offsets[i].y);pinTo.set(offsets[i].x,.46,.28);pinVec.copy(pinTo).sub(pinFrom);
+    o.position.copy(pinFrom).addScaledVector(pinVec,.5);const thick=Math.max(.60,Math.min(1.9,(cp.tip??.17)/.17));o.scale.set(thick,pinVec.length(),thick);o.quaternion.setFromUnitVectors(axisY,pinVec.normalize());}});
+   bar.scale.x=Math.max(.18,(offsets.at(-1).x-offsets[0].x)+.075);
   }
   if(tool==='broad'){
    const w=broadHalfWidth(radius,pressureNow);broadHair.scale.x=Math.max(.002,w);broadFerrule.scale.x=Math.max(.055,w*.86);broadCrimp.scale.x=broadFerrule.scale.x;
@@ -96,7 +134,7 @@ export function createHeldTool(scene){
  function updateWetTips(){
   if(active!=='spray'||chargeNow<.035&&!dipNow){wetTips.count=0;return;}
   let count=0;for(let i=0;i<bristles.length;i++){const b=bristles[i];if(!b.visible||i%2&&chargeNow<.72&&!dipNow)continue;
-   b.userData.flex.tip(beadTip);beadTip.applyQuaternion(b.quaternion).add(b.position);beadPose.position.copy(beadTip);beadPose.quaternion.copy(b.quaternion);
+   b.userData.flex.tip(beadTip);beadTip.multiply(b.scale).applyQuaternion(b.quaternion).add(b.position);beadPose.position.copy(beadTip);beadPose.quaternion.copy(b.quaternion);
    const size=(dipNow?.016:.009+.006*chargeNow)*(1+.07*Math.sin(i*2.1)),elongation=1+.4*flickPulse;
    beadPose.scale.set(size/Math.sqrt(elongation),size*elongation,size/Math.sqrt(elongation));beadPose.updateMatrix();wetTips.setMatrixAt(count++,beadPose.matrix);
   }wetTips.count=count;wetTips.instanceMatrix.needsUpdate=true;
