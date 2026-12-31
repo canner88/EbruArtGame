@@ -25,15 +25,15 @@ function display(a,preview=false){
  const temp=document.createElement('canvas');temp.width=w;temp.height=h;temp.getContext('2d').putImageData(new ImageData(pix,w,h),0,0);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(temp,0,0,canvas.width,canvas.height);
 }
-function settle(){display(actions);status(actions.length/STRIDE+' hareket · Blood ile hesaplandı');$('undo').disabled=!history.length||running;}
-function stop(){token++;running=false;manualBusy=false;$('auto').textContent='Desen oluştur';}
+function settle(){display(actions);status(actions.length/STRIDE+' hareket · Blood ile hesaplandı');$('undo').disabled=!history.length||running||manualBusy;$('save').disabled=running||manualBusy;}
+function stop(){token++;running=false;manualBusy=false;$('auto').textContent='Desen oluştur';$('save').disabled=false;}
 function checkpoint(){history.push(actions.slice());if(history.length>24)history.shift();}
 function append(a){if(actions.length/STRIDE>=LIMIT){status('Hareket sınırına ulaşıldı. PNG aktar veya temizle.');return}checkpoint();let next=new Float32Array(actions.length+STRIDE);next.set(actions);next.set(a,actions.length);actions=next;settle()}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function auto(){
  if(manualBusy){stop();settle()}
  if(running){stop();settle();return}
- checkpoint();const mine=++token;running=true;$('auto').textContent='Durdur';$('undo').disabled=true;
+ checkpoint();const mine=++token;running=true;$('auto').textContent='Durdur';$('undo').disabled=true;$('save').disabled=true;
  const plan=core.plan(+$('style').value,+$('theme').value,+$('seed').value,1.5), total=plan.length/STRIDE;
  const step=Math.max(2,Math.ceil(total/26));
  actions=new Float32Array(0);display(actions,true);
@@ -61,7 +61,7 @@ $('force').oninput=()=>$('power').value=$('force').value;
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b))});
 async function drop(x,y,r,c){
  if(actions.length/STRIDE>=LIMIT){status('Hareket sınırına ulaşıldı.');return}
- checkpoint();const initial=actions.slice();const mine=++token;manualBusy=true;$('undo').disabled=true;
+ checkpoint();const initial=actions.slice();const mine=++token;manualBusy=true;$('undo').disabled=true;$('save').disabled=true;
  for(let frame=1;frame<=10;frame++){
    if(mine!==token)return;
    const next=new Float32Array(initial.length+STRIDE);next.set(initial);
@@ -73,7 +73,7 @@ async function drop(x,y,r,c){
  if(mine===token){manualBusy=false;settle()}
 }
 canvas.addEventListener('pointerdown',e=>{
- if(running||manualBusy)return;
+ if(running||manualBusy||!e.isPrimary||e.button!==0)return;
  const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)/box.width*1.5,y=(e.clientY-box.top)/box.height,r=+$('radius').value/100,f=+$('force').value;
  const c=palettes[+$('theme').value][colorIndex];
  if(tool==='drop')drop(x,y,r,c).catch(e=>{stop();status(e.message)});
@@ -82,6 +82,6 @@ canvas.addEventListener('pointerdown',e=>{
 });
 $('undo').onclick=()=>{if(!running&&!manualBusy&&history.length){actions=history.pop();settle()}};
 $('clear').onclick=()=>{stop();checkpoint();actions=new Float32Array(0);settle()};
-$('save').onclick=()=>{const pix=core.render(actions,1500,1000);const out=document.createElement('canvas');out.width=1500;out.height=1000;out.getContext('2d').putImageData(new ImageData(pix,1500,1000),0,0);out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Ebru-Blood-'+$('seed').value+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
+$('save').onclick=()=>{if(running||manualBusy)return;const pix=core.render(actions,1500,1000);const out=document.createElement('canvas');out.width=1500;out.height=1000;out.getContext('2d').putImageData(new ImageData(pix,1500,1000),0,0);out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Ebru-Blood-'+$('seed').value+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
 syncSwatches();settle();
 </script></body></html>

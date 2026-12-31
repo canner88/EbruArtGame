@@ -32,7 +32,7 @@ R9'un gerçek GPU değerlendirmesinde pigment alanı görünür olsa da beyazım
 - Blood 0.0.28: 5 test, check/lint ve wasm32 derlemesi. JavaScript yalnız ABI tamponları, UI ve canvas sunumu sağlar.
 - 720×480 gerçek WASM piksel çıktısında sabit 1428 seed ile dört desen; 108–123 işlem, %99.96–99.99 pigment kapsama ve tam opak görüntü. Paletin dışına ara renk karışması yok (yedi kesin renk; zemin dahil). Bu, estetik puanı veya fiziksel doğruluk değildir.
 - Aynı seed deterministik, farklı seed farklı; manuel damla, boş yüzey.
-- Gerçek Chromium file:// tarayıcı testi: otomatik taraklı tamamlanma, damla ve tarak, geri al, temizle, 1500×1000 PNG, mobil taşma kontrolü.
+- Gerçek Chromium file:// tarayıcı testi: otomatik taraklı tamamlanma, damla ve tarak, geri al, temizle, 1500×1000 PNG, mobil taşma kontrolü. Erlik QA: animasyon sırasında dışa aktarım kapalı; yalnız birincil işaretçi çizim yapar.
 - Ölçümler bulut CPU/WASM üstündedir. 720×480 çevrimler ~0.24–0.56 s; yüksek çözünürlük veya gerçek zamanlı GPU performansı henüz kabul edilmedi.
 
 ## Kalite kapılı uygulama planı
