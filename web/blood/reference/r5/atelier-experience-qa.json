@@ -1,0 +1,20 @@
+{
+  "manual_academy_4_steps": true,
+  "exact_gallery_replay": true,
+  "gallery_persist_reload": true,
+  "invalid_import_preserved": true,
+  "tray_undo_redo_exact": true,
+  "portrait_9_16_pixels": [
+    837,
+    1488
+  ],
+  "paper_same_aspect": true,
+  "tool_and_material_presets": true,
+  "custom_color": true,
+  "responsive": [
+    320,
+    390,
+    768
+  ],
+  "errors": []
+}

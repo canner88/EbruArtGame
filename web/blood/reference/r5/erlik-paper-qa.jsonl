@@ -1,0 +1,6 @@
+{"label":"1024x1000 fractional masks + all five paper types conservative, stable, deterministic","ms":[102.09518500000001,113.39681100000001,92.63587699999994,133.06604199999992,141.86012899999992],"maxRel":2.1486517858871395e-8}
+{"label":"2048x2048 highest diffusion stability and runtime","ms":591.8078500000001,"maxRel":3.1665088802886504e-8,"largest":0.5327085852622986,"smallest":0.4672914147377014}
+{"label":"isolated boundary pigments and absence of bath tint, no wrapping","ms":131.34099199999991,"spread":0.6550400122068822}
+{"label":"uniform full-pigment slab unchanged and uniform empty print equal legacy","ms":223.5778190000001}
+{"label":"linen anisotropy via second moment from centered point","ms":522.7066639999998,"result":[{"mx":0.2104202173068188,"my":0.15030015497177374,"ratio":1.400000002304293},{"mx":0.9018009067513049,"my":0.7214407313149422,"ratio":1.2499999897533192},{"mx":1.322641346603632,"my":1.0821610996499658,"ratio":1.2222222246128156},{"mx":0.6012005703523755,"my":0.3907803740003146,"ratio":1.5384615255828877},{"mx":1.4428814426064491,"my":0.5410805243300274,"ratio":2.666666748711835}]}
+{"label":"print output dimensions, mirror determinism and full print runtime","ms":171.02993500000002}

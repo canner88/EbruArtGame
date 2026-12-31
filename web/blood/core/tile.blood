@@ -8,10 +8,14 @@ pub fn ebru_render_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32
     let w=width.to_u64()
     let h=rows.to_u64()
     if pixels.len()!=w*h*4 { return 0 }
+    let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
+    if !prepared.valid {return 0}
+    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
+    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
     for y in 0..h {
         for x in 0..w {
             let p=Point { x:(x.to_f32()+0.5)/height.to_f32(),y:((start.to_u64()+y).to_f32()+0.5)/height.to_f32() }
-            let c=sample(ops,p,ground,width.to_f32()/height.to_f32())
+            let c=sample_prepared(ops,p,ground,width.to_f32()/height.to_f32(),r5_slots,r5_grids)
             let j=(y*w+x)*4
             pixels[j]=((c>>16)&255).to_u8()
             pixels[j+1]=((c>>8)&255).to_u8()
@@ -40,6 +44,10 @@ pub fn ebru_render_rows_aa(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:
     let w=width.to_u64()
     let h=rows.to_u64()
     if pixels.len()!=w*h*4 { return 0 }
+    let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
+    if !prepared.valid {return 0}
+    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
+    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
     let before:u32=if start>0 {1} else {0}
     let after:u32=if start+rows<height {1} else {0}
     let rawlen=w*(rows+before+after).to_u64()*4
@@ -74,7 +82,7 @@ pub fn ebru_render_rows_aa(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:
                 for sy in 0..2u64 {
                     for sx in 0..2u64 {
                         let p=Point { x:(x.to_f32()+0.25+sx.to_f32()*0.5)/height.to_f32(),y:(gy.to_f32()+0.25+sy.to_f32()*0.5)/height.to_f32() }
-                        let c=sample(ops,p,ground,width.to_f32()/height.to_f32())
+                        let c=sample_prepared(ops,p,ground,width.to_f32()/height.to_f32(),r5_slots,r5_grids)
                         rs+=(c>>16)&255
                         gs+=(c>>8)&255
                         bs+=c&255
@@ -113,10 +121,14 @@ pub fn ebru_coverage_rows(ops:[f32],mut mask:[u8],width:u32,height:u32,start:u32
     let w=width.to_u64()
     let h=rows.to_u64()
     if mask.len()!=w*h {return 0}
+    let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
+    if !prepared.valid {return 0}
+    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
+    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
     for y in 0..h {
         for x in 0..w {
             let p=Point { x:(x.to_f32()+0.5)/height.to_f32(),y:((start.to_u64()+y).to_f32()+0.5)/height.to_f32() }
-            let c=sample(ops,p,0x1000000,width.to_f32()/height.to_f32())
+            let c=sample_prepared(ops,p,0x1000000,width.to_f32()/height.to_f32(),r5_slots,r5_grids)
             mask[y*w+x]=if c==0x1000000 {0} else {255}
         }
     }
@@ -139,6 +151,10 @@ pub fn ebru_print_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,
     let w=width.to_u64()
     let h=rows.to_u64()
     if pixels.len()!=w*h*4 { return 0 }
+    let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
+    if !prepared.valid {return 0}
+    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
+    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
     let before:u64=if start>0 {1} else {0}
     let after:u64=if start+rows<height {1} else {0}
     let bare:u32=0x1000000
@@ -148,7 +164,7 @@ pub fn ebru_print_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,
     for y in 0..(h+before+after) {
         for x in 0..w {
             let p=Point{x:(x.to_f32()+0.5)/height.to_f32(),y:((start.to_u64()-before+y).to_f32()+0.5)/height.to_f32()}
-            raw[y*w+x]=sample(ops,p,bare,aspect)
+            raw[y*w+x]=sample_prepared(ops,p,bare,aspect,r5_slots,r5_grids)
         }
     }
     for y in 0..h {
@@ -167,7 +183,7 @@ pub fn ebru_print_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,
                 for sy in 0..2u64 {
                     for sx in 0..2u64 {
                         let p=Point{x:(x.to_f32()+0.25+sx.to_f32()*0.5)/height.to_f32(),y:(gy.to_f32()+0.25+sy.to_f32()*0.5)/height.to_f32()}
-                        let q=sample(ops,p,bare,aspect)
+                        let q=sample_prepared(ops,p,bare,aspect,r5_slots,r5_grids)
                         if q!=bare {count+=1;rs+=(q>>16)&255;gs+=(q>>8)&255;bs+=q&255}
                     }
                 }

@@ -7,14 +7,16 @@ export async function openCore(bytes) {
   e.__wasm_call_ctors?.();
   if (!e.ebru_plan || !e.ebru_render || !e.blood_alloc || !e.blood_free) throw new Error('Blood ABI missing');
   const reserve = (size) => {const p=e.blood_alloc(size,16)>>>0; if(!p) throw new Error('WASM allocation failed'); return p};
-  function plan(style,theme,seed,aspect=1.5){
+  function makePlan(fn,style,theme,seed,aspect=1.5){
     const size=LIMIT*STRIDE*4, p=reserve(size);
     try{
-      const n=e.ebru_plan(p,LIMIT*STRIDE,style,theme,seed>>>0,aspect);
+      const n=fn(p,LIMIT*STRIDE,style,theme,seed>>>0,aspect);
       if(n<1||n>LIMIT)throw new Error('Invalid Blood plan');
       return new Float32Array(e.memory.buffer,p,n*STRIDE).slice();
     }finally{e.blood_free(p,size)}
   }
+  function plan(style,theme,seed,aspect=1.5){return makePlan(e.ebru_plan,style,theme,seed,aspect)}
+  function planSmart(style,theme,seed,aspect=1.5){if(!e.ebru_plan_smart)throw new Error("Akıllı Blood planlayıcı bulunamadı");return makePlan(e.ebru_plan_smart,style,theme,seed,aspect)}
   function render(actions,width,height,ground=0xeee4cc,antialias=false){
     if(!(actions instanceof Float32Array)||actions.length%STRIDE||actions.length/STRIDE>LIMIT||!actions.every(Number.isFinite)||width<1||height<1||width>2048||height>2048)throw new Error('Invalid render parameters');
     const aSize=Math.max(4,actions.byteLength), pSize=width*height*4;
@@ -61,5 +63,5 @@ export async function openCore(bytes) {
       return new Float32Array(e.memory.buffer,p,n*STRIDE).slice();
     }finally{e.blood_free(p,size)}
   }
-  return {plan,render,renderRows,printRows,coverageRows,spray,sprayRadius:(r,t)=>e.ebru_spray_radius(r,t),dropRadius:(r,t)=>e.ebru_drop_radius(r,t),materialRadius:(r,k,o,d)=>e.ebru_material_radius(r,k,o,d),materialSeconds:(t,k,o,d)=>e.ebru_material_seconds(t,k,o,d)};
+  return {plan,planSmart,render,renderRows,printRows,coverageRows,spray,sprayRadius:(r,t)=>e.ebru_spray_radius(r,t),dropRadius:(r,t)=>e.ebru_drop_radius(r,t),observedDropRadius:(r,t)=>e.ebru_observed_drop_radius(r,t),materialRadius:(r,k,o,d)=>e.ebru_material_radius(r,k,o,d),materialSeconds:(t,k,o,d)=>e.ebru_material_seconds(t,k,o,d)};
 }

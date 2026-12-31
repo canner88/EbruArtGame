@@ -1,0 +1,5759 @@
+{
+  "scope": "Actual Blood WASM; composition rank is an explicit low-res heuristic, not an artistic quality score. R4 legacy plan and raw output remain unchanged. New Smart candidate selection uses three actual recipe previews.",
+  "legacyExact": 66,
+  "smartMatrixCount": 330,
+  "planningMedianMs": 8.196128999999928,
+  "planningP95Ms": 26.12786999999662,
+  "maxOps": 497,
+  "minCoverage": 0.8831249999999999,
+  "offPalette": 0,
+  "comparisons": [
+    {
+      "style": 3,
+      "name": "Hatip",
+      "seed": 1428,
+      "scoreOld": 63.49750900268555,
+      "scoreNew": 80.47602081298828,
+      "delta": 16.978511810302734,
+      "baseOps": 273,
+      "smartOps": 309
+    },
+    {
+      "style": 4,
+      "name": "Sal",
+      "seed": 1428,
+      "scoreOld": 81.40113067626953,
+      "scoreNew": 78.31781005859375,
+      "delta": -3.0833206176757812,
+      "baseOps": 302,
+      "smartOps": 283
+    },
+    {
+      "style": 8,
+      "name": "Lale",
+      "seed": 1428,
+      "scoreOld": 78.58519744873047,
+      "scoreNew": 80.3594970703125,
+      "delta": 1.7742996215820312,
+      "baseOps": 348,
+      "smartOps": 380
+    },
+    {
+      "style": 9,
+      "name": "Karanfil",
+      "seed": 1428,
+      "scoreOld": 74.33674621582031,
+      "scoreNew": 80.67742156982422,
+      "delta": 6.340675354003906,
+      "baseOps": 350,
+      "smartOps": 389
+    },
+    {
+      "style": 10,
+      "name": "Sumbul",
+      "seed": 1428,
+      "scoreOld": 68.0378646850586,
+      "scoreNew": 76.61662292480469,
+      "delta": 8.578758239746094,
+      "baseOps": 458,
+      "smartOps": 467
+    },
+    {
+      "style": 3,
+      "name": "Hatip",
+      "seed": 8031,
+      "scoreOld": 65.1627197265625,
+      "scoreNew": 80.18743133544922,
+      "delta": 15.024711608886719,
+      "baseOps": 273,
+      "smartOps": 309
+    },
+    {
+      "style": 4,
+      "name": "Sal",
+      "seed": 8031,
+      "scoreOld": 85.0286636352539,
+      "scoreNew": 78.614990234375,
+      "delta": -6.413673400878906,
+      "baseOps": 302,
+      "smartOps": 283
+    },
+    {
+      "style": 8,
+      "name": "Lale",
+      "seed": 8031,
+      "scoreOld": 75.322998046875,
+      "scoreNew": 80.97254943847656,
+      "delta": 5.6495513916015625,
+      "baseOps": 348,
+      "smartOps": 380
+    },
+    {
+      "style": 9,
+      "name": "Karanfil",
+      "seed": 8031,
+      "scoreOld": 72.286376953125,
+      "scoreNew": 80.2888412475586,
+      "delta": 8.002464294433594,
+      "baseOps": 350,
+      "smartOps": 389
+    },
+    {
+      "style": 10,
+      "name": "Sumbul",
+      "seed": 8031,
+      "scoreOld": 68.6313247680664,
+      "scoreNew": 76.62759399414062,
+      "delta": 7.996269226074219,
+      "baseOps": 458,
+      "smartOps": 467
+    }
+  ],
+  "matrix": [
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 0,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 1.5113620000010997,
+      "ranking": 81.13760375976562,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.98546875
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 0,
+      "aspect": 0.5625,
+      "ops": 148,
+      "planningMs": 1.1873339999983727,
+      "ranking": 83.93206787109375,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.9725694444444445
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 0,
+      "aspect": 1.5,
+      "ops": 277,
+      "planningMs": 7.03039500000159,
+      "ranking": 81.34629821777344,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9627459490740741
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 0,
+      "aspect": 1.7777777777777777,
+      "ops": 277,
+      "planningMs": 7.751861000000645,
+      "ranking": 80.85126495361328,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.926875
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 0,
+      "aspect": 2,
+      "ops": 277,
+      "planningMs": 9.280539000003046,
+      "ranking": 78.39997100830078,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.8965625
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 1,
+      "aspect": 0.5,
+      "ops": 150,
+      "planningMs": 6.0809619999999995,
+      "ranking": 84.95882415771484,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98609375
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 1,
+      "aspect": 0.5625,
+      "ops": 150,
+      "planningMs": 1.2100270000009914,
+      "ranking": 84.551513671875,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9707638888888889
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 1,
+      "aspect": 1.5,
+      "ops": 279,
+      "planningMs": 11.153684999997495,
+      "ranking": 82.18395233154297,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.956958912037037
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 1,
+      "aspect": 1.7777777777777777,
+      "ops": 279,
+      "planningMs": 13.437058999999863,
+      "ranking": 80.05305480957031,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9198611111111111
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 1,
+      "aspect": 2,
+      "ops": 279,
+      "planningMs": 14.233804999999847,
+      "ranking": 76.5748062133789,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.88828125
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 2,
+      "aspect": 0.5,
+      "ops": 151,
+      "planningMs": 4.537683000002289,
+      "ranking": 81.21866607666016,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9853125
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 2,
+      "aspect": 0.5625,
+      "ops": 151,
+      "planningMs": 1.2550139999984822,
+      "ranking": 84.22760009765625,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9725694444444445
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 2,
+      "aspect": 1.5,
+      "ops": 280,
+      "planningMs": 5.344605000002048,
+      "ranking": 82.5582504272461,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.95703125
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 2,
+      "aspect": 1.7777777777777777,
+      "ops": 280,
+      "planningMs": 14.413540999998077,
+      "ranking": 79.905029296875,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9270833333333334
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 2,
+      "aspect": 2,
+      "ops": 280,
+      "planningMs": 31.086599999998725,
+      "ranking": 77.83796691894531,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.89328125
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 3,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 1.130750000000262,
+      "ranking": 85.67546844482422,
+      "kinds": {
+        "0": 73,
+        "4": 72,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9921875
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 3,
+      "aspect": 0.5625,
+      "ops": 124,
+      "planningMs": 0.9042560000016238,
+      "ranking": 88.57942962646484,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9872916666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 3,
+      "aspect": 1.5,
+      "ops": 309,
+      "planningMs": 13.840645000000222,
+      "ranking": 80.47602081298828,
+      "kinds": {
+        "0": 178,
+        "4": 128,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9929108796296297
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 3,
+      "aspect": 1.7777777777777777,
+      "ops": 388,
+      "planningMs": 11.398596999999427,
+      "ranking": 77.82527160644531,
+      "kinds": {
+        "0": 209,
+        "4": 176,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9840972222222222
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 3,
+      "aspect": 2,
+      "ops": 496,
+      "planningMs": 24.84844399999929,
+      "ranking": 82.1523666381836,
+      "kinds": {
+        "0": 229,
+        "4": 264,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.989921875
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 4,
+      "aspect": 0.5,
+      "ops": 106,
+      "planningMs": 0.918997999997373,
+      "ranking": 80.53730773925781,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 4,
+      "aspect": 0.5625,
+      "ops": 106,
+      "planningMs": 0.7961160000013479,
+      "ranking": 79.43170928955078,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 4,
+      "aspect": 1.5,
+      "ops": 283,
+      "planningMs": 6.673056999999972,
+      "ranking": 78.31781005859375,
+      "kinds": {
+        "0": 264,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 4,
+      "aspect": 1.7777777777777777,
+      "ops": 307,
+      "planningMs": 6.118437999997695,
+      "ranking": 79.02104187011719,
+      "kinds": {
+        "0": 288,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9998611111111111
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 4,
+      "aspect": 2,
+      "ops": 358,
+      "planningMs": 8.196128999999928,
+      "ranking": 78.52377319335938,
+      "kinds": {
+        "0": 336,
+        "3": 18,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 5,
+      "aspect": 0.5,
+      "ops": 155,
+      "planningMs": 1.2571470000002591,
+      "ranking": 81.5484619140625,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9859375
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 5,
+      "aspect": 0.5625,
+      "ops": 155,
+      "planningMs": 1.4269079999976384,
+      "ranking": 81.7416763305664,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9715972222222222
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 5,
+      "aspect": 1.5,
+      "ops": 284,
+      "planningMs": 6.753336999998282,
+      "ranking": 84.4878921508789,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9573929398148148
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 5,
+      "aspect": 1.7777777777777777,
+      "ops": 284,
+      "planningMs": 20.16421999999875,
+      "ranking": 78.97669982910156,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9183333333333333
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 5,
+      "aspect": 2,
+      "ops": 284,
+      "planningMs": 8.550062000002072,
+      "ranking": 75.70174407958984,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.89453125
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 6,
+      "aspect": 0.5,
+      "ops": 153,
+      "planningMs": 4.451346000001649,
+      "ranking": 85.3706283569336,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.987578125
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 6,
+      "aspect": 0.5625,
+      "ops": 153,
+      "planningMs": 1.3446960000001127,
+      "ranking": 83.4206771850586,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9721527777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 6,
+      "aspect": 1.5,
+      "ops": 282,
+      "planningMs": 12.767152000000351,
+      "ranking": 82.88481140136719,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9581886574074074
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 6,
+      "aspect": 1.7777777777777777,
+      "ops": 282,
+      "planningMs": 17.80848000000333,
+      "ranking": 79.8172836303711,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9164583333333334
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 6,
+      "aspect": 2,
+      "ops": 282,
+      "planningMs": 16.3199900000036,
+      "ranking": 76.79683685302734,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.89625
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 7,
+      "aspect": 0.5,
+      "ops": 152,
+      "planningMs": 1.223296999996819,
+      "ranking": 84.28557586669922,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.986484375
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 7,
+      "aspect": 0.5625,
+      "ops": 152,
+      "planningMs": 1.3725269999995362,
+      "ranking": 82.74478912353516,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97375
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 7,
+      "aspect": 1.5,
+      "ops": 281,
+      "planningMs": 19.088690999997198,
+      "ranking": 84.31802368164062,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9561631944444444
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 7,
+      "aspect": 1.7777777777777777,
+      "ops": 281,
+      "planningMs": 6.94711400000233,
+      "ranking": 76.51174926757812,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9295833333333333
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 7,
+      "aspect": 2,
+      "ops": 281,
+      "planningMs": 25.801379000000452,
+      "ranking": 78.6994400024414,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.895390625
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 8,
+      "aspect": 0.5,
+      "ops": 140,
+      "planningMs": 1.4168989999998303,
+      "ranking": 80.62666320800781,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9934375
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 8,
+      "aspect": 0.5625,
+      "ops": 140,
+      "planningMs": 1.1026989999991201,
+      "ranking": 82.24539947509766,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9713194444444444
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 8,
+      "aspect": 1.5,
+      "ops": 380,
+      "planningMs": 9.123899000001984,
+      "ranking": 80.3594970703125,
+      "kinds": {
+        "0": 149,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9888599537037037
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 8,
+      "aspect": 1.7777777777777777,
+      "ops": 390,
+      "planningMs": 14.013672999997652,
+      "ranking": 80.52204895019531,
+      "kinds": {
+        "0": 159,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9759027777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 8,
+      "aspect": 2,
+      "ops": 410,
+      "planningMs": 7.4714789999998175,
+      "ranking": 79.69932556152344,
+      "kinds": {
+        "0": 179,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98421875
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 9,
+      "aspect": 0.5,
+      "ops": 143,
+      "planningMs": 0.8727800000015122,
+      "ranking": 80.92854309082031,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.994375
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 9,
+      "aspect": 0.5625,
+      "ops": 143,
+      "planningMs": 5.847749999997177,
+      "ranking": 81.89881896972656,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9816666666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 9,
+      "aspect": 1.5,
+      "ops": 389,
+      "planningMs": 9.136147999997775,
+      "ranking": 80.67742156982422,
+      "kinds": {
+        "0": 146,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9796006944444444
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 9,
+      "aspect": 1.7777777777777777,
+      "ops": 399,
+      "planningMs": 19.2374009999985,
+      "ranking": 80.86676788330078,
+      "kinds": {
+        "0": 156,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9704166666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 9,
+      "aspect": 2,
+      "ops": 419,
+      "planningMs": 15.062953000000562,
+      "ranking": 79.77391815185547,
+      "kinds": {
+        "0": 176,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.984296875
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 10,
+      "aspect": 0.5,
+      "ops": 169,
+      "planningMs": 0.9988460000022314,
+      "ranking": 77.25189971923828,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.984765625
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 10,
+      "aspect": 0.5625,
+      "ops": 169,
+      "planningMs": 0.9388470000012603,
+      "ranking": 77.7801284790039,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9696527777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 10,
+      "aspect": 1.5,
+      "ops": 467,
+      "planningMs": 14.127431000000797,
+      "ranking": 76.61662292480469,
+      "kinds": {
+        "0": 206,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9886429398148148
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 10,
+      "aspect": 1.7777777777777777,
+      "ops": 477,
+      "planningMs": 11.545356999999058,
+      "ranking": 76.570556640625,
+      "kinds": {
+        "0": 216,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.974375
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 10,
+      "aspect": 2,
+      "ops": 497,
+      "planningMs": 17.99101900000096,
+      "ranking": 75.31776428222656,
+      "kinds": {
+        "0": 236,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 0,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 1.0018700000000536,
+      "ranking": 76.2168197631836,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.98546875
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 0,
+      "aspect": 0.5625,
+      "ops": 148,
+      "planningMs": 6.036188000001857,
+      "ranking": 80.02677154541016,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.9725694444444445
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 0,
+      "aspect": 1.5,
+      "ops": 277,
+      "planningMs": 12.51676099999895,
+      "ranking": 78.6143798828125,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9627459490740741
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 0,
+      "aspect": 1.7777777777777777,
+      "ops": 277,
+      "planningMs": 5.999927999997453,
+      "ranking": 77.29891967773438,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.926875
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 0,
+      "aspect": 2,
+      "ops": 277,
+      "planningMs": 24.286326999997982,
+      "ranking": 74.56216430664062,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.8965625
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 1,
+      "aspect": 0.5,
+      "ops": 150,
+      "planningMs": 1.1141870000028575,
+      "ranking": 80.19570922851562,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98609375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 1,
+      "aspect": 0.5625,
+      "ops": 150,
+      "planningMs": 1.2065129999973578,
+      "ranking": 80.9292984008789,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9707638888888889
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 1,
+      "aspect": 1.5,
+      "ops": 279,
+      "planningMs": 9.23313699999926,
+      "ranking": 78.1349105834961,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9635416666666666
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 1,
+      "aspect": 1.7777777777777777,
+      "ops": 279,
+      "planningMs": 7.561185999998997,
+      "ranking": 77.2445297241211,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9292361111111112
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 1,
+      "aspect": 2,
+      "ops": 279,
+      "planningMs": 12.48146899999847,
+      "ranking": 71.536865234375,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.89546875
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 2,
+      "aspect": 0.5,
+      "ops": 151,
+      "planningMs": 1.1968790000028093,
+      "ranking": 76.97532653808594,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9853125
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 2,
+      "aspect": 0.5625,
+      "ops": 151,
+      "planningMs": 1.3629739999996673,
+      "ranking": 78.0565414428711,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9725694444444445
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 2,
+      "aspect": 1.5,
+      "ops": 280,
+      "planningMs": 21.382947000001877,
+      "ranking": 77.92103576660156,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9639033564814815
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 2,
+      "aspect": 1.7777777777777777,
+      "ops": 280,
+      "planningMs": 23.927588000002288,
+      "ranking": 77.46900939941406,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9270833333333334
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 2,
+      "aspect": 2,
+      "ops": 280,
+      "planningMs": 8.176234999998996,
+      "ranking": 73.81571197509766,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.89328125
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 3,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 0.5781550000028801,
+      "ranking": 87.08212280273438,
+      "kinds": {
+        "0": 73,
+        "4": 72,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9921875
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 3,
+      "aspect": 0.5625,
+      "ops": 124,
+      "planningMs": 0.8757239999977173,
+      "ranking": 86.39928436279297,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9872916666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 3,
+      "aspect": 1.5,
+      "ops": 309,
+      "planningMs": 5.39151000000129,
+      "ranking": 83.7422866821289,
+      "kinds": {
+        "0": 178,
+        "4": 128,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9916087962962963
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 3,
+      "aspect": 1.7777777777777777,
+      "ops": 476,
+      "planningMs": 15.529193999995186,
+      "ranking": 83.0353012084961,
+      "kinds": {
+        "0": 209,
+        "4": 264,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9807638888888889
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 3,
+      "aspect": 2,
+      "ops": 496,
+      "planningMs": 9.986581000004662,
+      "ranking": 85.36830139160156,
+      "kinds": {
+        "0": 229,
+        "4": 264,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.989921875
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 4,
+      "aspect": 0.5,
+      "ops": 106,
+      "planningMs": 0.7310699999943608,
+      "ranking": 86.01445007324219,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 4,
+      "aspect": 0.5625,
+      "ops": 106,
+      "planningMs": 0.8071229999986826,
+      "ranking": 80.3152847290039,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9999305555555555
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 4,
+      "aspect": 1.5,
+      "ops": 283,
+      "planningMs": 6.373886000001221,
+      "ranking": 81.52005004882812,
+      "kinds": {
+        "0": 264,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9999276620370371
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 4,
+      "aspect": 1.7777777777777777,
+      "ops": 307,
+      "planningMs": 10.645796000004339,
+      "ranking": 80.29498291015625,
+      "kinds": {
+        "0": 288,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 4,
+      "aspect": 2,
+      "ops": 358,
+      "planningMs": 35.55286099999648,
+      "ranking": 80.53903198242188,
+      "kinds": {
+        "0": 336,
+        "3": 18,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 5,
+      "aspect": 0.5,
+      "ops": 155,
+      "planningMs": 1.2206129999976838,
+      "ranking": 79.25390625,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9859375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 5,
+      "aspect": 0.5625,
+      "ops": 155,
+      "planningMs": 1.4193870000017341,
+      "ranking": 79.31478118896484,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9715972222222222
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 5,
+      "aspect": 1.5,
+      "ops": 284,
+      "planningMs": 16.901647999999113,
+      "ranking": 77.5269775390625,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9573929398148148
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 5,
+      "aspect": 1.7777777777777777,
+      "ops": 284,
+      "planningMs": 28.464629000001878,
+      "ranking": 76.2890396118164,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9265972222222222
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 5,
+      "aspect": 2,
+      "ops": 284,
+      "planningMs": 25.74132599999575,
+      "ranking": 72.43036651611328,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.89453125
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 6,
+      "aspect": 0.5,
+      "ops": 153,
+      "planningMs": 1.5705899999957182,
+      "ranking": 82.4341812133789,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.987578125
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 6,
+      "aspect": 0.5625,
+      "ops": 153,
+      "planningMs": 1.490142000002379,
+      "ranking": 80.42102813720703,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9721527777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 6,
+      "aspect": 1.5,
+      "ops": 282,
+      "planningMs": 15.421191000001272,
+      "ranking": 79.27759552001953,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.964916087962963
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 6,
+      "aspect": 1.7777777777777777,
+      "ops": 282,
+      "planningMs": 11.202418000000762,
+      "ranking": 77.58499145507812,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.928125
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 6,
+      "aspect": 2,
+      "ops": 282,
+      "planningMs": 33.99053300000378,
+      "ranking": 73.31419372558594,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.89625
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 7,
+      "aspect": 0.5,
+      "ops": 152,
+      "planningMs": 5.290580000000773,
+      "ranking": 78.91826629638672,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.986484375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 7,
+      "aspect": 0.5625,
+      "ops": 152,
+      "planningMs": 3.176125999998476,
+      "ranking": 79.75894927978516,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 7,
+      "aspect": 1.5,
+      "ops": 281,
+      "planningMs": 5.539467999995395,
+      "ranking": 77.12004852294922,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9561631944444444
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 7,
+      "aspect": 1.7777777777777777,
+      "ops": 281,
+      "planningMs": 18.76705700000457,
+      "ranking": 72.61895751953125,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9295833333333333
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 7,
+      "aspect": 2,
+      "ops": 281,
+      "planningMs": 8.770647999997891,
+      "ranking": 74.53132629394531,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.895390625
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 8,
+      "aspect": 0.5,
+      "ops": 140,
+      "planningMs": 1.0056949999998324,
+      "ranking": 81.8226547241211,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9934375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 8,
+      "aspect": 0.5625,
+      "ops": 140,
+      "planningMs": 5.479946999999811,
+      "ranking": 83.11245727539062,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9713194444444444
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 8,
+      "aspect": 1.5,
+      "ops": 380,
+      "planningMs": 17.743286000004446,
+      "ranking": 81.63544464111328,
+      "kinds": {
+        "0": 149,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9888599537037037
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 8,
+      "aspect": 1.7777777777777777,
+      "ops": 390,
+      "planningMs": 19.098668000006,
+      "ranking": 81.63824462890625,
+      "kinds": {
+        "0": 159,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9759027777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 8,
+      "aspect": 2,
+      "ops": 410,
+      "planningMs": 27.358322000000044,
+      "ranking": 80.16154479980469,
+      "kinds": {
+        "0": 179,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98421875
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 9,
+      "aspect": 0.5,
+      "ops": 143,
+      "planningMs": 0.7346050000051036,
+      "ranking": 80.26805114746094,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.994375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 9,
+      "aspect": 0.5625,
+      "ops": 143,
+      "planningMs": 1.047007000001031,
+      "ranking": 80.98937225341797,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9816666666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 9,
+      "aspect": 1.5,
+      "ops": 389,
+      "planningMs": 14.909619000005478,
+      "ranking": 80.2564926147461,
+      "kinds": {
+        "0": 146,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9890769675925926
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 9,
+      "aspect": 1.7777777777777777,
+      "ops": 399,
+      "planningMs": 16.489723999999114,
+      "ranking": 79.9640884399414,
+      "kinds": {
+        "0": 156,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9704166666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 9,
+      "aspect": 2,
+      "ops": 419,
+      "planningMs": 19.556054000000586,
+      "ranking": 78.72522735595703,
+      "kinds": {
+        "0": 176,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.984609375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 10,
+      "aspect": 0.5,
+      "ops": 169,
+      "planningMs": 6.399665999997524,
+      "ranking": 76.63624572753906,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.984765625
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 10,
+      "aspect": 0.5625,
+      "ops": 169,
+      "planningMs": 1.3398789999992005,
+      "ranking": 77.14759063720703,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9696527777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 10,
+      "aspect": 1.5,
+      "ops": 467,
+      "planningMs": 19.35947400000441,
+      "ranking": 75.14966583251953,
+      "kinds": {
+        "0": 206,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9886429398148148
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 10,
+      "aspect": 1.7777777777777777,
+      "ops": 477,
+      "planningMs": 14.096377000001667,
+      "ranking": 75.43180084228516,
+      "kinds": {
+        "0": 216,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.974375
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 10,
+      "aspect": 2,
+      "ops": 497,
+      "planningMs": 8.373341999998956,
+      "ranking": 74.03057861328125,
+      "kinds": {
+        "0": 236,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98375
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 0,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 0.9920259999998962,
+      "ranking": 67.8839340209961,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.98546875
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 0,
+      "aspect": 0.5625,
+      "ops": 148,
+      "planningMs": 1.1679960000037681,
+      "ranking": 68.73113250732422,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.9725694444444445
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 0,
+      "aspect": 1.5,
+      "ops": 277,
+      "planningMs": 13.635986999994202,
+      "ranking": 71.36233520507812,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9627459490740741
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 0,
+      "aspect": 1.7777777777777777,
+      "ops": 277,
+      "planningMs": 13.087987999999314,
+      "ranking": 68.54541015625,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.926875
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 0,
+      "aspect": 2,
+      "ops": 277,
+      "planningMs": 6.926613999996334,
+      "ranking": 65.33860778808594,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.8965625
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 1,
+      "aspect": 0.5,
+      "ops": 150,
+      "planningMs": 9.139594000000216,
+      "ranking": 68.2259521484375,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98609375
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 1,
+      "aspect": 0.5625,
+      "ops": 150,
+      "planningMs": 1.2030389999999898,
+      "ranking": 69.58345794677734,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9707638888888889
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 1,
+      "aspect": 1.5,
+      "ops": 279,
+      "planningMs": 14.381841000002169,
+      "ranking": 70.1932144165039,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9635416666666666
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 1,
+      "aspect": 1.7777777777777777,
+      "ops": 279,
+      "planningMs": 16.417790999999852,
+      "ranking": 67.95199584960938,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9292361111111112
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 1,
+      "aspect": 2,
+      "ops": 279,
+      "planningMs": 25.010684000000765,
+      "ranking": 64.634033203125,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.8831249999999999
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 2,
+      "aspect": 0.5,
+      "ops": 151,
+      "planningMs": 1.1020500000013271,
+      "ranking": 68.20474243164062,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98296875
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 2,
+      "aspect": 0.5625,
+      "ops": 151,
+      "planningMs": 5.272323999997752,
+      "ranking": 68.86015319824219,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9725694444444445
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 2,
+      "aspect": 1.5,
+      "ops": 280,
+      "planningMs": 22.702040999996825,
+      "ranking": 70.07424926757812,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.95703125
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 2,
+      "aspect": 1.7777777777777777,
+      "ops": 280,
+      "planningMs": 11.31885300000431,
+      "ranking": 67.59119415283203,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9270833333333334
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 2,
+      "aspect": 2,
+      "ops": 280,
+      "planningMs": 7.510082000000693,
+      "ranking": 64.96087646484375,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.89328125
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 3,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 4.8621580000035465,
+      "ranking": 81.72318267822266,
+      "kinds": {
+        "0": 73,
+        "4": 72,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9921875
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 3,
+      "aspect": 0.5625,
+      "ops": 124,
+      "planningMs": 0.8756839999987278,
+      "ranking": 80.7515640258789,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9872916666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 3,
+      "aspect": 1.5,
+      "ops": 309,
+      "planningMs": 5.177032999999938,
+      "ranking": 78.06550598144531,
+      "kinds": {
+        "0": 178,
+        "4": 128,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9929108796296297
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 3,
+      "aspect": 1.7777777777777777,
+      "ops": 388,
+      "planningMs": 18.69791200000327,
+      "ranking": 76.23835754394531,
+      "kinds": {
+        "0": 209,
+        "4": 176,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9840972222222222
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 3,
+      "aspect": 2,
+      "ops": 496,
+      "planningMs": 9.5634080000018,
+      "ranking": 79.72350311279297,
+      "kinds": {
+        "0": 229,
+        "4": 264,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.989921875
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 4,
+      "aspect": 0.5,
+      "ops": 106,
+      "planningMs": 0.7073250000030384,
+      "ranking": 67.94296264648438,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 4,
+      "aspect": 0.5625,
+      "ops": 106,
+      "planningMs": 0.787664000003133,
+      "ranking": 65.9225082397461,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 4,
+      "aspect": 1.5,
+      "ops": 283,
+      "planningMs": 16.326136000003316,
+      "ranking": 66.29609680175781,
+      "kinds": {
+        "0": 264,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 4,
+      "aspect": 1.7777777777777777,
+      "ops": 307,
+      "planningMs": 13.511845000000903,
+      "ranking": 66.22859191894531,
+      "kinds": {
+        "0": 288,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9998611111111111
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 4,
+      "aspect": 2,
+      "ops": 358,
+      "planningMs": 8.76002399999561,
+      "ranking": 66.28926086425781,
+      "kinds": {
+        "0": 336,
+        "3": 18,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 5,
+      "aspect": 0.5,
+      "ops": 155,
+      "planningMs": 8.866792000000714,
+      "ranking": 68.6656265258789,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9859375
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 5,
+      "aspect": 0.5625,
+      "ops": 155,
+      "planningMs": 1.3519779999987804,
+      "ranking": 68.69013214111328,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9715972222222222
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 5,
+      "aspect": 1.5,
+      "ops": 284,
+      "planningMs": 7.8311719999983325,
+      "ranking": 70.62921142578125,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.96484375
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 5,
+      "aspect": 1.7777777777777777,
+      "ops": 284,
+      "planningMs": 7.087813999998616,
+      "ranking": 67.49309539794922,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9265972222222222
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 5,
+      "aspect": 2,
+      "ops": 284,
+      "planningMs": 13.11176500000147,
+      "ranking": 64.29071044921875,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.89453125
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 6,
+      "aspect": 0.5,
+      "ops": 153,
+      "planningMs": 1.2151149999990594,
+      "ranking": 66.63268280029297,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.987578125
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 6,
+      "aspect": 0.5625,
+      "ops": 153,
+      "planningMs": 1.381941999999981,
+      "ranking": 68.2515869140625,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9721527777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 6,
+      "aspect": 1.5,
+      "ops": 282,
+      "planningMs": 6.726730000002135,
+      "ranking": 70.37198638916016,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.964916087962963
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 6,
+      "aspect": 1.7777777777777777,
+      "ops": 282,
+      "planningMs": 8.94384600000194,
+      "ranking": 68.32110595703125,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.928125
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 6,
+      "aspect": 2,
+      "ops": 282,
+      "planningMs": 13.310668999998597,
+      "ranking": 64.67867279052734,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.89625
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 7,
+      "aspect": 0.5,
+      "ops": 152,
+      "planningMs": 1.264699000006658,
+      "ranking": 66.61613464355469,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.986484375
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 7,
+      "aspect": 0.5625,
+      "ops": 152,
+      "planningMs": 1.3153139999994892,
+      "ranking": 67.49124145507812,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97375
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 7,
+      "aspect": 1.5,
+      "ops": 281,
+      "planningMs": 5.7183399999994435,
+      "ranking": 70.12593841552734,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9561631944444444
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 7,
+      "aspect": 1.7777777777777777,
+      "ops": 281,
+      "planningMs": 22.077338000002783,
+      "ranking": 64.99300384521484,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9295833333333333
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 7,
+      "aspect": 2,
+      "ops": 281,
+      "planningMs": 9.539785000000848,
+      "ranking": 65.84850311279297,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.895390625
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 8,
+      "aspect": 0.5,
+      "ops": 140,
+      "planningMs": 1.0047269999995478,
+      "ranking": 76.36702728271484,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.985859375
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 8,
+      "aspect": 0.5625,
+      "ops": 140,
+      "planningMs": 14.7011829999974,
+      "ranking": 78.75447082519531,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9713194444444444
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 8,
+      "aspect": 1.5,
+      "ops": 380,
+      "planningMs": 14.589388000000326,
+      "ranking": 77.31297302246094,
+      "kinds": {
+        "0": 149,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9888599537037037
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 8,
+      "aspect": 1.7777777777777777,
+      "ops": 390,
+      "planningMs": 57.54994699999952,
+      "ranking": 76.59845733642578,
+      "kinds": {
+        "0": 159,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9759027777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 8,
+      "aspect": 2,
+      "ops": 410,
+      "planningMs": 19.707190000000992,
+      "ranking": 75.92063903808594,
+      "kinds": {
+        "0": 179,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.989296875
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 9,
+      "aspect": 0.5,
+      "ops": 143,
+      "planningMs": 9.16261900000245,
+      "ranking": 77.17189025878906,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98921875
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 9,
+      "aspect": 0.5625,
+      "ops": 143,
+      "planningMs": 1.1381640000035986,
+      "ranking": 79.85782623291016,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9816666666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 9,
+      "aspect": 1.5,
+      "ops": 389,
+      "planningMs": 7.091753000000608,
+      "ranking": 77.78848266601562,
+      "kinds": {
+        "0": 146,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9796006944444444
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 9,
+      "aspect": 1.7777777777777777,
+      "ops": 399,
+      "planningMs": 26.12786999999662,
+      "ranking": 78.02871704101562,
+      "kinds": {
+        "0": 156,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9704166666666667
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 9,
+      "aspect": 2,
+      "ops": 419,
+      "planningMs": 22.74038599999767,
+      "ranking": 76.64759063720703,
+      "kinds": {
+        "0": 176,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.987734375
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 10,
+      "aspect": 0.5,
+      "ops": 169,
+      "planningMs": 5.319782000005944,
+      "ranking": 76.95449829101562,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.984765625
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 10,
+      "aspect": 0.5625,
+      "ops": 169,
+      "planningMs": 1.4242550000053598,
+      "ranking": 77.58698272705078,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9696527777777778
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 10,
+      "aspect": 1.5,
+      "ops": 467,
+      "planningMs": 30.720869000004313,
+      "ranking": 75.6435775756836,
+      "kinds": {
+        "0": 206,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9886429398148148
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 10,
+      "aspect": 1.7777777777777777,
+      "ops": 477,
+      "planningMs": 14.220815000000584,
+      "ranking": 76.23260498046875,
+      "kinds": {
+        "0": 216,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9708333333333333
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 10,
+      "aspect": 2,
+      "ops": 497,
+      "planningMs": 24.14761500000168,
+      "ranking": 74.76971435546875,
+      "kinds": {
+        "0": 236,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98359375
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 0,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 1.0305129999978817,
+      "ranking": 80.4921646118164,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.97890625
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 0,
+      "aspect": 0.5625,
+      "ops": 148,
+      "planningMs": 1.1526630000007572,
+      "ranking": 84.33485412597656,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.9665972222222222
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 0,
+      "aspect": 1.5,
+      "ops": 277,
+      "planningMs": 8.91156900000351,
+      "ranking": 85.42522430419922,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9568142361111112
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 0,
+      "aspect": 1.7777777777777777,
+      "ops": 277,
+      "planningMs": 5.87654399999883,
+      "ranking": 84.56471252441406,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9227777777777778
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 0,
+      "aspect": 2,
+      "ops": 277,
+      "planningMs": 7.4519730000029085,
+      "ranking": 81.80072021484375,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9078125
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 1,
+      "aspect": 0.5,
+      "ops": 150,
+      "planningMs": 2.3321869999999763,
+      "ranking": 81.44865417480469,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9846875
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 1,
+      "aspect": 0.5625,
+      "ops": 150,
+      "planningMs": 1.2852990000028512,
+      "ranking": 84.40983581542969,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9643055555555555
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 1,
+      "aspect": 1.5,
+      "ops": 279,
+      "planningMs": 13.253806000000623,
+      "ranking": 84.33930969238281,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9555844907407407
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 1,
+      "aspect": 1.7777777777777777,
+      "ops": 279,
+      "planningMs": 17.304573000001255,
+      "ranking": 84.10182189941406,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.938125
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 1,
+      "aspect": 2,
+      "ops": 279,
+      "planningMs": 19.260330999997677,
+      "ranking": 80.1702880859375,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.91265625
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 2,
+      "aspect": 0.5,
+      "ops": 151,
+      "planningMs": 1.1227100000032806,
+      "ranking": 83.40885925292969,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98421875
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 2,
+      "aspect": 0.5625,
+      "ops": 151,
+      "planningMs": 1.3190699999977369,
+      "ranking": 83.18301391601562,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9701388888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 2,
+      "aspect": 1.5,
+      "ops": 280,
+      "planningMs": 22.397569000000658,
+      "ranking": 84.85132598876953,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.959056712962963
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 2,
+      "aspect": 1.7777777777777777,
+      "ops": 280,
+      "planningMs": 19.554426000002422,
+      "ranking": 82.4349136352539,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9371527777777777
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 2,
+      "aspect": 2,
+      "ops": 280,
+      "planningMs": 34.324055999997654,
+      "ranking": 80.83008575439453,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.890234375
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 3,
+      "aspect": 0.5,
+      "ops": 124,
+      "planningMs": 3.739438999997219,
+      "ranking": 82.77423095703125,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.988984375
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 3,
+      "aspect": 0.5625,
+      "ops": 124,
+      "planningMs": 1.8802700000014738,
+      "ranking": 85.26834106445312,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9789583333333334
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 3,
+      "aspect": 1.5,
+      "ops": 309,
+      "planningMs": 9.155028000001039,
+      "ranking": 80.18743133544922,
+      "kinds": {
+        "0": 178,
+        "4": 128,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9891493055555556
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 3,
+      "aspect": 1.7777777777777777,
+      "ops": 476,
+      "planningMs": 21.318443999996816,
+      "ranking": 77.63277435302734,
+      "kinds": {
+        "0": 209,
+        "4": 264,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9845833333333334
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 3,
+      "aspect": 2,
+      "ops": 408,
+      "planningMs": 11.774811999996018,
+      "ranking": 81.3634262084961,
+      "kinds": {
+        "0": 229,
+        "4": 176,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97859375
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 4,
+      "aspect": 0.5,
+      "ops": 106,
+      "planningMs": 0.7020179999963148,
+      "ranking": 79.40061950683594,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 4,
+      "aspect": 0.5625,
+      "ops": 106,
+      "planningMs": 0.8214150000057998,
+      "ranking": 79.06827545166016,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 4,
+      "aspect": 1.5,
+      "ops": 283,
+      "planningMs": 6.0478430000002845,
+      "ranking": 78.614990234375,
+      "kinds": {
+        "0": 264,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 4,
+      "aspect": 1.7777777777777777,
+      "ops": 307,
+      "planningMs": 14.140260000000126,
+      "ranking": 79.4313735961914,
+      "kinds": {
+        "0": 288,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9999305555555555
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 4,
+      "aspect": 2,
+      "ops": 358,
+      "planningMs": 28.6170020000136,
+      "ranking": 80.04249572753906,
+      "kinds": {
+        "0": 336,
+        "3": 18,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 5,
+      "aspect": 0.5,
+      "ops": 155,
+      "planningMs": 1.23346400000446,
+      "ranking": 84.65784454345703,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.97625
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 5,
+      "aspect": 0.5625,
+      "ops": 155,
+      "planningMs": 10.033540000003995,
+      "ranking": 83.47504425048828,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9630555555555556
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 5,
+      "aspect": 1.5,
+      "ops": 284,
+      "planningMs": 9.649130999998306,
+      "ranking": 83.31106567382812,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9599247685185185
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 5,
+      "aspect": 1.7777777777777777,
+      "ops": 284,
+      "planningMs": 27.19254100001126,
+      "ranking": 82.46794128417969,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.94
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 5,
+      "aspect": 2,
+      "ops": 284,
+      "planningMs": 24.38238699999056,
+      "ranking": 81.78868865966797,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.906328125
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 6,
+      "aspect": 0.5,
+      "ops": 153,
+      "planningMs": 1.2514000000082888,
+      "ranking": 83.72277069091797,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.985859375
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 6,
+      "aspect": 0.5625,
+      "ops": 153,
+      "planningMs": 1.438867000004393,
+      "ranking": 81.8816146850586,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9679861111111111
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 6,
+      "aspect": 1.5,
+      "ops": 282,
+      "planningMs": 9.789208999995026,
+      "ranking": 83.39122772216797,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9678096064814815
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 6,
+      "aspect": 1.7777777777777777,
+      "ops": 282,
+      "planningMs": 15.051385999991908,
+      "ranking": 83.53948974609375,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.94
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 6,
+      "aspect": 2,
+      "ops": 282,
+      "planningMs": 16.679982000001473,
+      "ranking": 81.35628509521484,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.89515625
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 7,
+      "aspect": 0.5,
+      "ops": 152,
+      "planningMs": 2.125140999996802,
+      "ranking": 82.53540802001953,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.987734375
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 7,
+      "aspect": 0.5625,
+      "ops": 152,
+      "planningMs": 18.863610000000335,
+      "ranking": 85.79810333251953,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9736111111111111
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 7,
+      "aspect": 1.5,
+      "ops": 281,
+      "planningMs": 21.93899500000407,
+      "ranking": 83.49600219726562,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9706307870370371
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 7,
+      "aspect": 1.7777777777777777,
+      "ops": 281,
+      "planningMs": 20.766023999996833,
+      "ranking": 83.36111450195312,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9240277777777778
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 7,
+      "aspect": 2,
+      "ops": 281,
+      "planningMs": 9.8743550000072,
+      "ranking": 79.90044403076172,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.89390625
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 8,
+      "aspect": 0.5,
+      "ops": 140,
+      "planningMs": 1.1009090000006836,
+      "ranking": 79.24707794189453,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98671875
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 8,
+      "aspect": 0.5625,
+      "ops": 140,
+      "planningMs": 9.437928999992437,
+      "ranking": 81.40962982177734,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9732638888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 8,
+      "aspect": 1.5,
+      "ops": 380,
+      "planningMs": 24.1155679999938,
+      "ranking": 80.97254943847656,
+      "kinds": {
+        "0": 149,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9903067129629629
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 8,
+      "aspect": 1.7777777777777777,
+      "ops": 390,
+      "planningMs": 16.213621000002604,
+      "ranking": 81.22990417480469,
+      "kinds": {
+        "0": 159,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9684027777777777
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 8,
+      "aspect": 2,
+      "ops": 410,
+      "planningMs": 23.87630399999034,
+      "ranking": 79.57762145996094,
+      "kinds": {
+        "0": 179,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.970234375
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 9,
+      "aspect": 0.5,
+      "ops": 143,
+      "planningMs": 1.1556089999940014,
+      "ranking": 79.16029357910156,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9853125
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 9,
+      "aspect": 0.5625,
+      "ops": 143,
+      "planningMs": 1.2977800000080606,
+      "ranking": 81.78945922851562,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9790972222222222
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 9,
+      "aspect": 1.5,
+      "ops": 389,
+      "planningMs": 9.73948499999824,
+      "ranking": 80.2888412475586,
+      "kinds": {
+        "0": 146,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.990234375
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 9,
+      "aspect": 1.7777777777777777,
+      "ops": 399,
+      "planningMs": 19.223823000007542,
+      "ranking": 81.12783813476562,
+      "kinds": {
+        "0": 156,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9676388888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 9,
+      "aspect": 2,
+      "ops": 419,
+      "planningMs": 22.743599000008544,
+      "ranking": 80.93868255615234,
+      "kinds": {
+        "0": 176,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97703125
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 10,
+      "aspect": 0.5,
+      "ops": 169,
+      "planningMs": 1.3019749999948544,
+      "ranking": 76.9837417602539,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98625
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 10,
+      "aspect": 0.5625,
+      "ops": 169,
+      "planningMs": 1.3835350000008475,
+      "ranking": 77.11589050292969,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9802777777777778
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 10,
+      "aspect": 1.5,
+      "ops": 467,
+      "planningMs": 25.728589999998803,
+      "ranking": 76.62759399414062,
+      "kinds": {
+        "0": 206,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9855324074074074
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 10,
+      "aspect": 1.7777777777777777,
+      "ops": 477,
+      "planningMs": 15.85783100000117,
+      "ranking": 77.12638854980469,
+      "kinds": {
+        "0": 216,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9704166666666667
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 10,
+      "aspect": 2,
+      "ops": 497,
+      "planningMs": 46.2309949999908,
+      "ranking": 76.2734375,
+      "kinds": {
+        "0": 236,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97765625
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 0,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 1.0111239999969257,
+      "ranking": 76.59884643554688,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.985859375
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 0,
+      "aspect": 0.5625,
+      "ops": 148,
+      "planningMs": 1.616238999995403,
+      "ranking": 77.96832275390625,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.9665972222222222
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 0,
+      "aspect": 1.5,
+      "ops": 277,
+      "planningMs": 5.654698999991524,
+      "ranking": 81.45104217529297,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9568142361111112
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 0,
+      "aspect": 1.7777777777777777,
+      "ops": 277,
+      "planningMs": 13.876812999995309,
+      "ranking": 79.52690124511719,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9389583333333333
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 0,
+      "aspect": 2,
+      "ops": 277,
+      "planningMs": 19.379214999993565,
+      "ranking": 76.07567596435547,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9078125
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 1,
+      "aspect": 0.5,
+      "ops": 150,
+      "planningMs": 1.2745640000066487,
+      "ranking": 81.80236053466797,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9846875
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 1,
+      "aspect": 0.5625,
+      "ops": 150,
+      "planningMs": 5.264091999997618,
+      "ranking": 78.94068908691406,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9709722222222222
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 1,
+      "aspect": 1.5,
+      "ops": 279,
+      "planningMs": 5.414432999998098,
+      "ranking": 78.07937622070312,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9704861111111112
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 1,
+      "aspect": 1.7777777777777777,
+      "ops": 279,
+      "planningMs": 19.299136999994516,
+      "ranking": 78.77167510986328,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.938125
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 1,
+      "aspect": 2,
+      "ops": 279,
+      "planningMs": 8.227000999992015,
+      "ranking": 74.02816009521484,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.91265625
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 2,
+      "aspect": 0.5,
+      "ops": 151,
+      "planningMs": 1.1538860000000568,
+      "ranking": 82.215087890625,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98421875
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 2,
+      "aspect": 0.5625,
+      "ops": 151,
+      "planningMs": 4.258224000004702,
+      "ranking": 80.60908508300781,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9701388888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 2,
+      "aspect": 1.5,
+      "ops": 280,
+      "planningMs": 23.63061999999627,
+      "ranking": 80.53034210205078,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.959056712962963
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 2,
+      "aspect": 1.7777777777777777,
+      "ops": 280,
+      "planningMs": 7.828945000001113,
+      "ranking": 76.39571380615234,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9371527777777777
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 2,
+      "aspect": 2,
+      "ops": 280,
+      "planningMs": 11.222552999999607,
+      "ranking": 74.11754608154297,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.907421875
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 3,
+      "aspect": 0.5,
+      "ops": 124,
+      "planningMs": 0.8132019999902695,
+      "ranking": 85.26441192626953,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.997578125
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 3,
+      "aspect": 0.5625,
+      "ops": 124,
+      "planningMs": 1.0485899999912363,
+      "ranking": 85.83721923828125,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9789583333333334
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 3,
+      "aspect": 1.5,
+      "ops": 373,
+      "planningMs": 4.956088000006275,
+      "ranking": 83.61808013916016,
+      "kinds": {
+        "0": 178,
+        "4": 192,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9923321759259259
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 3,
+      "aspect": 1.7777777777777777,
+      "ops": 388,
+      "planningMs": 8.205421000006027,
+      "ranking": 82.78608703613281,
+      "kinds": {
+        "0": 209,
+        "4": 176,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9801388888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 3,
+      "aspect": 2,
+      "ops": 408,
+      "planningMs": 18.571598999988055,
+      "ranking": 85.2360610961914,
+      "kinds": {
+        "0": 229,
+        "4": 176,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97859375
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 4,
+      "aspect": 0.5,
+      "ops": 106,
+      "planningMs": 0.7267350000038277,
+      "ranking": 80.2645034790039,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 4,
+      "aspect": 0.5625,
+      "ops": 106,
+      "planningMs": 4.894776999994065,
+      "ranking": 80.62227630615234,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9999305555555555
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 4,
+      "aspect": 1.5,
+      "ops": 283,
+      "planningMs": 8.689097000009497,
+      "ranking": 80.81783294677734,
+      "kinds": {
+        "0": 264,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 4,
+      "aspect": 1.7777777777777777,
+      "ops": 307,
+      "planningMs": 14.307915000012144,
+      "ranking": 79.01265716552734,
+      "kinds": {
+        "0": 288,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9998611111111111
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 4,
+      "aspect": 2,
+      "ops": 358,
+      "planningMs": 22.14963899999566,
+      "ranking": 80.02318572998047,
+      "kinds": {
+        "0": 336,
+        "3": 18,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 5,
+      "aspect": 0.5,
+      "ops": 155,
+      "planningMs": 1.255736999999499,
+      "ranking": 78.84251403808594,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.98453125
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 5,
+      "aspect": 0.5625,
+      "ops": 155,
+      "planningMs": 1.3887140000006184,
+      "ranking": 80.13397216796875,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9630555555555556
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 5,
+      "aspect": 1.5,
+      "ops": 284,
+      "planningMs": 5.753005999999004,
+      "ranking": 80.31909942626953,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9690393518518519
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 5,
+      "aspect": 1.7777777777777777,
+      "ops": 284,
+      "planningMs": 19.06725199999346,
+      "ranking": 76.19994354248047,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.94
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 5,
+      "aspect": 2,
+      "ops": 284,
+      "planningMs": 7.868203000005451,
+      "ranking": 74.84404754638672,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.906328125
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 6,
+      "aspect": 0.5,
+      "ops": 153,
+      "planningMs": 1.2564180000044871,
+      "ranking": 81.52345275878906,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.985859375
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 6,
+      "aspect": 0.5625,
+      "ops": 153,
+      "planningMs": 1.516873000000487,
+      "ranking": 76.08861541748047,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9917361111111112
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 6,
+      "aspect": 1.5,
+      "ops": 282,
+      "planningMs": 7.115571000002092,
+      "ranking": 78.25746154785156,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9711371527777778
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 6,
+      "aspect": 1.7777777777777777,
+      "ops": 282,
+      "planningMs": 8.665391999995336,
+      "ranking": 76.88912200927734,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.94
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 6,
+      "aspect": 2,
+      "ops": 282,
+      "planningMs": 10.094414999999572,
+      "ranking": 75.4869155883789,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9078125
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 7,
+      "aspect": 0.5,
+      "ops": 152,
+      "planningMs": 1.2406840000039665,
+      "ranking": 74.61518096923828,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9975
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 7,
+      "aspect": 0.5625,
+      "ops": 152,
+      "planningMs": 1.3378480000101263,
+      "ranking": 83.56145477294922,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9736111111111111
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 7,
+      "aspect": 1.5,
+      "ops": 281,
+      "planningMs": 9.262826000005589,
+      "ranking": 78.67577362060547,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9706307870370371
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 7,
+      "aspect": 1.7777777777777777,
+      "ops": 281,
+      "planningMs": 19.251954999999725,
+      "ranking": 76.02483367919922,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9240277777777778
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 7,
+      "aspect": 2,
+      "ops": 281,
+      "planningMs": 21.146504999996978,
+      "ranking": 73.90728759765625,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.907265625
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 8,
+      "aspect": 0.5,
+      "ops": 140,
+      "planningMs": 1.052546999999322,
+      "ranking": 79.88031768798828,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98671875
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 8,
+      "aspect": 0.5625,
+      "ops": 140,
+      "planningMs": 5.196300999989035,
+      "ranking": 82.80384063720703,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9732638888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 8,
+      "aspect": 1.5,
+      "ops": 380,
+      "planningMs": 7.0782730000064475,
+      "ranking": 82.32496643066406,
+      "kinds": {
+        "0": 149,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9903067129629629
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 8,
+      "aspect": 1.7777777777777777,
+      "ops": 390,
+      "planningMs": 19.357564000005368,
+      "ranking": 82.09929656982422,
+      "kinds": {
+        "0": 159,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9684027777777777
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 8,
+      "aspect": 2,
+      "ops": 410,
+      "planningMs": 8.31773599999724,
+      "ranking": 79.9039535522461,
+      "kinds": {
+        "0": 179,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.970234375
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 9,
+      "aspect": 0.5,
+      "ops": 143,
+      "planningMs": 1.356325000000652,
+      "ranking": 79.07108306884766,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9853125
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 9,
+      "aspect": 0.5625,
+      "ops": 143,
+      "planningMs": 1.1921730000030948,
+      "ranking": 81.31423950195312,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9790972222222222
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 9,
+      "aspect": 1.5,
+      "ops": 389,
+      "planningMs": 9.41078100001323,
+      "ranking": 79.7936782836914,
+      "kinds": {
+        "0": 146,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9845196759259259
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 9,
+      "aspect": 1.7777777777777777,
+      "ops": 399,
+      "planningMs": 15.633675000004587,
+      "ranking": 80.27007293701172,
+      "kinds": {
+        "0": 156,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9676388888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 9,
+      "aspect": 2,
+      "ops": 419,
+      "planningMs": 10.679847999999765,
+      "ranking": 80.10104370117188,
+      "kinds": {
+        "0": 176,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97703125
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 10,
+      "aspect": 0.5,
+      "ops": 169,
+      "planningMs": 1.3895449999981793,
+      "ranking": 75.93721008300781,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98625
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 10,
+      "aspect": 0.5625,
+      "ops": 169,
+      "planningMs": 0.9299260000116192,
+      "ranking": 76.21638488769531,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9802777777777778
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 10,
+      "aspect": 1.5,
+      "ops": 467,
+      "planningMs": 7.2461289999919245,
+      "ranking": 75.65132141113281,
+      "kinds": {
+        "0": 206,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9855324074074074
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 10,
+      "aspect": 1.7777777777777777,
+      "ops": 477,
+      "planningMs": 11.476656999991974,
+      "ranking": 75.92953491210938,
+      "kinds": {
+        "0": 216,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9704166666666667
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 10,
+      "aspect": 2,
+      "ops": 497,
+      "planningMs": 45.099534000008134,
+      "ranking": 75.32445526123047,
+      "kinds": {
+        "0": 236,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97765625
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 0,
+      "aspect": 0.5,
+      "ops": 148,
+      "planningMs": 0.9823529999994207,
+      "ranking": 67.55487060546875,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.97890625
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 0,
+      "aspect": 0.5625,
+      "ops": 148,
+      "planningMs": 2.429082999995444,
+      "ranking": 67.9273681640625,
+      "kinds": {
+        "0": 148
+      },
+      "offPalette": 0,
+      "coverage": 0.9665972222222222
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 0,
+      "aspect": 1.5,
+      "ops": 277,
+      "planningMs": 9.329460000008112,
+      "ranking": 70.26448059082031,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9720052083333334
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 0,
+      "aspect": 1.7777777777777777,
+      "ops": 277,
+      "planningMs": 6.966845999995712,
+      "ranking": 69.03736877441406,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.9389583333333333
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 0,
+      "aspect": 2,
+      "ops": 277,
+      "planningMs": 9.645657999994,
+      "ranking": 65.58538055419922,
+      "kinds": {
+        "0": 277
+      },
+      "offPalette": 0,
+      "coverage": 0.911484375
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 1,
+      "aspect": 0.5,
+      "ops": 150,
+      "planningMs": 1.0991360000043642,
+      "ranking": 68.2275161743164,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.996953125
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 1,
+      "aspect": 0.5625,
+      "ops": 150,
+      "planningMs": 1.2662129999953322,
+      "ranking": 70.2774887084961,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9916666666666667
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 1,
+      "aspect": 1.5,
+      "ops": 279,
+      "planningMs": 10.613018999996711,
+      "ranking": 69.71917724609375,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9704861111111112
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 1,
+      "aspect": 1.7777777777777777,
+      "ops": 279,
+      "planningMs": 14.204041000004509,
+      "ranking": 70.79181671142578,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.938125
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 1,
+      "aspect": 2,
+      "ops": 279,
+      "planningMs": 31.90391300000192,
+      "ranking": 65.1272201538086,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.91265625
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 2,
+      "aspect": 0.5,
+      "ops": 151,
+      "planningMs": 1.116202000004705,
+      "ranking": 68.53581237792969,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9978125
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 2,
+      "aspect": 0.5625,
+      "ops": 151,
+      "planningMs": 1.3129820000031032,
+      "ranking": 67.01994323730469,
+      "kinds": {
+        "0": 148,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9622916666666667
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 2,
+      "aspect": 1.5,
+      "ops": 280,
+      "planningMs": 18.60391299999901,
+      "ranking": 70.27386474609375,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.959056712962963
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 2,
+      "aspect": 1.7777777777777777,
+      "ops": 280,
+      "planningMs": 14.568016000004718,
+      "ranking": 67.95018005371094,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9404861111111111
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 2,
+      "aspect": 2,
+      "ops": 280,
+      "planningMs": 34.58721700000751,
+      "ranking": 65.09008026123047,
+      "kinds": {
+        "0": 277,
+        "7": 2,
+        "8": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.890234375
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 3,
+      "aspect": 0.5,
+      "ops": 124,
+      "planningMs": 4.401397000008728,
+      "ranking": 75.93211364746094,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.997578125
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 3,
+      "aspect": 0.5625,
+      "ops": 124,
+      "planningMs": 3.3694719999912195,
+      "ranking": 79.23389434814453,
+      "kinds": {
+        "0": 73,
+        "4": 48,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9789583333333334
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 3,
+      "aspect": 1.5,
+      "ops": 309,
+      "planningMs": 13.993006000004243,
+      "ranking": 78.52397918701172,
+      "kinds": {
+        "0": 178,
+        "4": 128,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9891493055555556
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 3,
+      "aspect": 1.7777777777777777,
+      "ops": 388,
+      "planningMs": 19.732860999996774,
+      "ranking": 76.31355285644531,
+      "kinds": {
+        "0": 209,
+        "4": 176,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9801388888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 3,
+      "aspect": 2,
+      "ops": 408,
+      "planningMs": 9.441907000000356,
+      "ranking": 79.53260040283203,
+      "kinds": {
+        "0": 229,
+        "4": 176,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97859375
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 4,
+      "aspect": 0.5,
+      "ops": 106,
+      "planningMs": 0.7810650000028545,
+      "ranking": 65.8155746459961,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 4,
+      "aspect": 0.5625,
+      "ops": 106,
+      "planningMs": 0.8245889999961946,
+      "ranking": 64.7977066040039,
+      "kinds": {
+        "0": 96,
+        "3": 6,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 4,
+      "aspect": 1.5,
+      "ops": 283,
+      "planningMs": 14.863822999992408,
+      "ranking": 65.7454605102539,
+      "kinds": {
+        "0": 264,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 4,
+      "aspect": 1.7777777777777777,
+      "ops": 307,
+      "planningMs": 8.55238300000201,
+      "ranking": 65.97140502929688,
+      "kinds": {
+        "0": 288,
+        "3": 15,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9998611111111111
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 4,
+      "aspect": 2,
+      "ops": 358,
+      "planningMs": 9.864522999996552,
+      "ranking": 65.78204345703125,
+      "kinds": {
+        "0": 336,
+        "3": 18,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1
+      },
+      "offPalette": 0,
+      "coverage": 1
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 5,
+      "aspect": 0.5,
+      "ops": 155,
+      "planningMs": 1.432068000009167,
+      "ranking": 68.1862564086914,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.97625
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 5,
+      "aspect": 0.5625,
+      "ops": 155,
+      "planningMs": 1.312960999988718,
+      "ranking": 68.7626953125,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9630555555555556
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 5,
+      "aspect": 1.5,
+      "ops": 284,
+      "planningMs": 5.6945380000106525,
+      "ranking": 69.8300552368164,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.9690393518518519
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 5,
+      "aspect": 1.7777777777777777,
+      "ops": 284,
+      "planningMs": 18.000843000001623,
+      "ranking": 67.7191162109375,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.94
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 5,
+      "aspect": 2,
+      "ops": 284,
+      "planningMs": 22.18958200000634,
+      "ranking": 65.1049575805664,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 3,
+        "9": 3
+      },
+      "offPalette": 0,
+      "coverage": 0.90890625
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 6,
+      "aspect": 0.5,
+      "ops": 153,
+      "planningMs": 5.24265000000014,
+      "ranking": 69.68317413330078,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.99734375
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 6,
+      "aspect": 0.5625,
+      "ops": 153,
+      "planningMs": 1.3843790000100853,
+      "ranking": 66.68751525878906,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9679861111111111
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 6,
+      "aspect": 1.5,
+      "ops": 282,
+      "planningMs": 5.311280999987503,
+      "ranking": 69.84407043457031,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9711371527777778
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 6,
+      "aspect": 1.7777777777777777,
+      "ops": 282,
+      "planningMs": 8.878591000000597,
+      "ranking": 68.20303344726562,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.9361805555555556
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 6,
+      "aspect": 2,
+      "ops": 282,
+      "planningMs": 7.823669999997946,
+      "ranking": 65.4915542602539,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 2
+      },
+      "offPalette": 0,
+      "coverage": 0.913046875
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 7,
+      "aspect": 0.5,
+      "ops": 152,
+      "planningMs": 1.2524139999877661,
+      "ranking": 67.82562255859375,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9975
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 7,
+      "aspect": 0.5625,
+      "ops": 152,
+      "planningMs": 1.2686070000054315,
+      "ranking": 68.12979125976562,
+      "kinds": {
+        "0": 148,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9902083333333334
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 7,
+      "aspect": 1.5,
+      "ops": 281,
+      "planningMs": 5.834245000005467,
+      "ranking": 70.33293914794922,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9706307870370371
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 7,
+      "aspect": 1.7777777777777777,
+      "ops": 281,
+      "planningMs": 9.500190999999177,
+      "ranking": 67.26573944091797,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9369444444444445
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 7,
+      "aspect": 2,
+      "ops": 281,
+      "planningMs": 15.880953999992926,
+      "ranking": 64.0138931274414,
+      "kinds": {
+        "0": 277,
+        "7": 1,
+        "8": 2,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.910078125
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 8,
+      "aspect": 0.5,
+      "ops": 140,
+      "planningMs": 1.0288330000039423,
+      "ranking": 76.64517211914062,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98671875
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 8,
+      "aspect": 0.5625,
+      "ops": 140,
+      "planningMs": 1.287095000006957,
+      "ranking": 77.79344177246094,
+      "kinds": {
+        "0": 61,
+        "4": 76,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9732638888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 8,
+      "aspect": 1.5,
+      "ops": 380,
+      "planningMs": 7.7085989999905,
+      "ranking": 76.71790313720703,
+      "kinds": {
+        "0": 149,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9871961805555556
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 8,
+      "aspect": 1.7777777777777777,
+      "ops": 390,
+      "planningMs": 35.864686999993864,
+      "ranking": 77.49050903320312,
+      "kinds": {
+        "0": 159,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9715972222222222
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 8,
+      "aspect": 2,
+      "ops": 410,
+      "planningMs": 10.668072000000393,
+      "ranking": 76.49125671386719,
+      "kinds": {
+        "0": 179,
+        "4": 228,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.970234375
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 9,
+      "aspect": 0.5,
+      "ops": 143,
+      "planningMs": 1.0543389999947976,
+      "ranking": 76.66793060302734,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9853125
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 9,
+      "aspect": 0.5625,
+      "ops": 143,
+      "planningMs": 5.360365000000456,
+      "ranking": 79.19237518310547,
+      "kinds": {
+        "0": 60,
+        "4": 80,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9790972222222222
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 9,
+      "aspect": 1.5,
+      "ops": 389,
+      "planningMs": 22.254681999998866,
+      "ranking": 77.56588745117188,
+      "kinds": {
+        "0": 146,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9888599537037037
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 9,
+      "aspect": 1.7777777777777777,
+      "ops": 399,
+      "planningMs": 16.218057999998564,
+      "ranking": 77.7891616821289,
+      "kinds": {
+        "0": 156,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9676388888888889
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 9,
+      "aspect": 2,
+      "ops": 419,
+      "planningMs": 18.490767000010237,
+      "ranking": 77.71968078613281,
+      "kinds": {
+        "0": 176,
+        "4": 240,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97703125
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 10,
+      "aspect": 0.5,
+      "ops": 169,
+      "planningMs": 1.026427999997395,
+      "ranking": 76.70728302001953,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.98625
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 10,
+      "aspect": 0.5625,
+      "ops": 169,
+      "planningMs": 1.4499639999994542,
+      "ranking": 77.13623046875,
+      "kinds": {
+        "0": 80,
+        "4": 86,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9802777777777778
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 10,
+      "aspect": 1.5,
+      "ops": 467,
+      "planningMs": 24.913441999990027,
+      "ranking": 75.80643463134766,
+      "kinds": {
+        "0": 206,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9855324074074074
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 10,
+      "aspect": 1.7777777777777777,
+      "ops": 477,
+      "planningMs": 16.890041000006022,
+      "ranking": 76.4937973022461,
+      "kinds": {
+        "0": 216,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.9704166666666667
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 10,
+      "aspect": 2,
+      "ops": 497,
+      "planningMs": 35.928286999987904,
+      "ranking": 75.73468780517578,
+      "kinds": {
+        "0": 236,
+        "4": 258,
+        "7": 1,
+        "8": 1,
+        "9": 1
+      },
+      "offPalette": 0,
+      "coverage": 0.97765625
+    }
+  ],
+  "wasmUnderMatrixSHA256": "7cce52c215aac9b8713f5b22efd5126e285810e161542d953fb889c75841ecca",
+  "sealedGuardWasmSHA256": "57a5a3b88b505a94f0461d31499fc720dd809fb8b160808a2669f8bf68310cb6",
+  "sealedSourceSHA256": "691da2d72036ba90e192ac0d98ec3749f8fa55cc78a11e53c9ac31dbf23bede3",
+  "guardProof": "15 representative valid plans byte-exact pre/post aspect non-finite guard; 13 invalid ABI calls rejected separately on sealed WASM.",
+  "nativeChecks": "29/29 Blood native tests, zero lint findings, release WASM build pass."
+}

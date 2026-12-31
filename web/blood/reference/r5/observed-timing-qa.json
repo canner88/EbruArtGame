@@ -1,0 +1,65 @@
+{
+  "source": "https://sun-yue.com/assets/pdf/thesis/sun_phd_ch4.pdf#page=8",
+  "chartReadingApproximate": true,
+  "notPhysicalValidation": true,
+  "holdoutChartRMSEmm": 0.25727552095276285,
+  "legacyStretchedRMSEmm": 8.337208666370218,
+  "rows": [
+    {
+      "elapsedFromFirstPointSeconds": 0,
+      "approxRadiusMm": 10.5,
+      "fitKnot": true,
+      "observedModeMm": 10.5,
+      "legacyStretchedModeMm": 7.223999977111816
+    },
+    {
+      "elapsedFromFirstPointSeconds": 4,
+      "approxRadiusMm": 26.8,
+      "fitKnot": true,
+      "observedModeMm": 26.799999237060547,
+      "legacyStretchedModeMm": 15.611894607543945
+    },
+    {
+      "elapsedFromFirstPointSeconds": 9,
+      "approxRadiusMm": 35.1,
+      "fitKnot": false,
+      "observedModeMm": 35.3294677734375,
+      "legacyStretchedModeMm": 23.53167724609375
+    },
+    {
+      "elapsedFromFirstPointSeconds": 14,
+      "approxRadiusMm": 40.7,
+      "fitKnot": true,
+      "observedModeMm": 40.70000076293945,
+      "legacyStretchedModeMm": 30.436616897583008
+    },
+    {
+      "elapsedFromFirstPointSeconds": 19,
+      "approxRadiusMm": 45.3,
+      "fitKnot": false,
+      "observedModeMm": 44.926387786865234,
+      "legacyStretchedModeMm": 36.76398468017578
+    },
+    {
+      "elapsedFromFirstPointSeconds": 24,
+      "approxRadiusMm": 48.1,
+      "fitKnot": true,
+      "observedModeMm": 48.099998474121094,
+      "legacyStretchedModeMm": 42.696468353271484
+    },
+    {
+      "elapsedFromFirstPointSeconds": 29,
+      "approxRadiusMm": 50.6,
+      "fitKnot": false,
+      "observedModeMm": 50.52043533325195,
+      "legacyStretchedModeMm": 49.24445724487305
+    },
+    {
+      "elapsedFromFirstPointSeconds": 32,
+      "approxRadiusMm": 51.6,
+      "fitKnot": true,
+      "observedModeMm": 51.599998474121094,
+      "legacyStretchedModeMm": 51.599998474121094
+    }
+  ]
+}

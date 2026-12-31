@@ -1,0 +1,16 @@
+{
+  "htmlSHA256": "0889cd583e5000b8e4f19ad2fe69915ffc71865602670129423e552481ac3d40",
+  "checks": [
+    {
+      "name": "legacy r4 exact visual data and real webgl",
+      "sha": "757b09cc8a629c7026ea510c8bfab6ed9baa7b4e6c366f8851ab5ed69c91127e"
+    },
+    {
+      "name": "paper transfer 5 distinct, mirror deterministic and toggle nonmutating"
+    },
+    {
+      "name": "smart Lale recipe exact replay and 3D preview",
+      "actions": 380
+    }
+  ]
+}

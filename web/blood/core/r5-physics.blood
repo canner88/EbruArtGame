@@ -1,0 +1,273 @@
+namespace core
+
+// R5 optional actual time-evolved 2D flow with backward coordinate traces.
+// Kind 13: [13,cx,cy,r,kitre,vx,vy,t]. No color is mixed/resampled.
+// Fixed free-slip rectangular boundary, dimensionless coefficients; not
+// a multiphase or Marangoni simulation. See reference/r5/R5-FLOW.md.
+const R5_NY:u64=17
+const R5_MY:u64=49
+const R5_MX:u64=97
+const R5_CELLS:u64=R5_MX*R5_MY*2
+const R5_CAP:u64=12
+
+struct R5Maps { slots: Vec<u32>, grids: Vec<f32>, valid: bool }
+
+fn r5_valid(e:[f32],a:f32)->bool {
+    e.len()==8 && e[0]==13.0 && a>=0.5 && a<=2.0 && e[1]>=0.0 && e[1]<=a && e[2]>=0.0 && e[2]<=1.0 &&
+    e[3]>=0.12 && e[3]<=0.5 && e[4]>=0.0 && e[4]<=1.0 && e[5]>=-0.55 && e[5]<=0.55 && e[6]>=-0.55 && e[6]<=0.55 && e[7]>=0.0 && e[7]<=0.25
+}
+fn r5_nu(kitre:f32)->f32 {0.0015+0.0105*kitre}
+
+fn r5_initial(p:Point,e:[f32],a:f32)->f32 {
+    if p.x<=0.0 || p.x>=a || p.y<=0.0 || p.y>=1.0 {return 0.0}
+    let dx=p.x-e[1]
+    let dy=p.y-e[2]
+    let r=e[3]
+    let q=(dx*dx+dy*dy)/(r*r)
+    if q>=1.0 {return 0.0}
+    let wall=r*0.45
+    let l=std.num.clamp(p.x/wall,0.0,1.0)
+    let ri=std.num.clamp((a-p.x)/wall,0.0,1.0)
+    let b=std.num.clamp(p.y/wall,0.0,1.0)
+    let top=std.num.clamp((1.0-p.y)/wall,0.0,1.0)
+    let mask=l*l*(3.0-2.0*l)*ri*ri*(3.0-2.0*ri)*b*b*(3.0-2.0*b)*top*top*(3.0-2.0*top)
+    let m=1.0-q
+    // Limit local travel relative to support instead of allowing a small
+    // disk to make a long trajectory through unresolved gradients.
+    let speed=std.f32.sqrt(e[5]*e[5]+e[6]*e[6])
+    let clearance=std.num.min(std.num.min(e[1],a-e[1]),std.num.min(e[2],1.0-e[2]))
+    let wall_gain=0.58+0.42*std.num.clamp(clearance/r,0.0,1.0)
+    let gain=std.num.min(1.0,1.15*r/std.num.max(speed,0.00001))*wall_gain
+    (e[5]*dy-e[6]*dx)*m*m*m*mask*gain
+}
+
+// SOR warm-start; 128 sweeps absolute cap, early converged residual.
+fn r5_poisson(omega:[f32],mut psi:[f32],w:u64,h:u64,ax:f32,ay:f32)->bool {
+    let fd=2.0*(ax+ay)
+    for sweep in 0..128u64 {
+        for y in 1..h-1 {
+            for x in 1..w-1 {
+                let j=y*w+x
+                let q=(omega[j]+ax*(psi[j-1]+psi[j+1])+ay*(psi[j-w]+psi[j+w]))/fd
+                psi[j]+=1.82*(q-psi[j])
+            }
+        }
+        if sweep%8==7 {
+            let norm:f32=0.0
+            let err:f32=0.0
+            for y in 1..h-1 {for x in 1..w-1 {
+                let j=y*w+x
+                let ex=ax*(psi[j-1]+psi[j+1]-2.0*psi[j])+ay*(psi[j-w]+psi[j+w]-2.0*psi[j])+omega[j]
+                err+=ex*ex;norm+=omega[j]*omega[j]
+            }}
+            if err<=0.00000001*norm+0.000000001 {return true}
+        }
+    }
+    false
+}
+
+// Time interpolation of psi, odd ghost reflection fixes psi=0 along walls.
+// Catmull-Rom cubic: derivative used analytically, so interpolated velocity
+// has zero divergence in each cell (rather than bilinear velocity samples).
+fn r5_node(psi:[f32],w:u64,h:u64,b0:u64,b1:u64,x:i64,y:i64)->f32 {
+    let xx=if x<0 {-x} else if x>=w.to_i64() {2*(w.to_i64()-1)-x} else {x}
+    let yy=if y<0 {-y} else if y>=h.to_i64() {2*(h.to_i64()-1)-y} else {y}
+    let sx=if x<0 || x>=w.to_i64() {-1.0} else {1.0}
+    let sy=if y<0 || y>=h.to_i64() {-1.0} else {1.0}
+    let j=yy.to_u64()*w+xx.to_u64()
+    0.5*(psi[b0+j]+psi[b1+j])*sx*sy
+}
+fn r5_cubic(a:f32,b:f32,c:f32,d:f32,t:f32)->f32 {
+    let A=(-a+3.0*b-3.0*c+d)*0.5
+    let B=(2.0*a-5.0*b+4.0*c-d)*0.5
+    let C=(c-a)*0.5
+    ((A*t+B)*t+C)*t+b
+}
+fn r5_cubic_d(a:f32,b:f32,c:f32,d:f32,t:f32)->f32 {
+    let A=(-a+3.0*b-3.0*c+d)*0.5
+    let B=(2.0*a-5.0*b+4.0*c-d)*0.5
+    (3.0*A*t+2.0*B)*t+(c-a)*0.5
+}
+fn r5_velocity(psi:[f32],w:u64,h:u64,b0:u64,b1:u64,p:Point,a:f32)->Point {
+    let fx=std.num.clamp(p.x/a,0.0,1.0)*(w-1).to_f32()
+    let fy=std.num.clamp(p.y,0.0,1.0)*(h-1).to_f32()
+    let ix=std.num.min(fx.to_u64(),w-2)
+    let iy=std.num.min(fy.to_u64(),h-2)
+    let tx=fx-ix.to_f32()
+    let ty=fy-iy.to_f32()
+    let values:[f32;4]=[0.0,0.0,0.0,0.0]
+    let derivs:[f32;4]=[0.0,0.0,0.0,0.0]
+    for j in 0..4u64 {
+        let yy=iy.to_i64()+j.to_i64()-1
+        let xx=ix.to_i64()
+        let a0=r5_node(psi,w,h,b0,b1,xx-1,yy)
+        let b=r5_node(psi,w,h,b0,b1,xx,yy)
+        let c=r5_node(psi,w,h,b0,b1,xx+1,yy)
+        let d=r5_node(psi,w,h,b0,b1,xx+2,yy)
+        values[j]=r5_cubic(a0,b,c,d,tx)
+        derivs[j]=r5_cubic_d(a0,b,c,d,tx)
+    }
+    Point {x:if p.x<=0.0 || p.x>=a {0.0} else {r5_cubic_d(values[0],values[1],values[2],values[3],ty)*(h-1).to_f32()},
+           y:if p.y<=0.0 || p.y>=1.0 {0.0} else {-r5_cubic(derivs[0],derivs[1],derivs[2],derivs[3],ty)*(w-1).to_f32()/a}}
+}
+
+priv fn r5_grid(e:[f32],mut out:[f32],a:f32,forward:bool,nonlinear:bool)->bool {
+    if !r5_valid(e,a) || out.len()!=R5_CELLS {return false}
+    if e[7]==0.0 || (e[5]==0.0 && e[6]==0.0) {for j in 0..R5_CELLS {out[j]=0.0};return true}
+    // Horizontal resolution tracks aspect to maintain near-square cells.
+    let h=R5_NY
+    let w=(a*(h-1).to_f32()+0.5).to_u64()+1
+    let n=w*h
+    let dx=a/(w-1).to_f32()
+    let dy=1.0/(h-1).to_f32()
+    let ax=1.0/(dx*dx)
+    let ay=1.0/(dy*dy)
+    let nu=r5_nu(e[4])
+    let steps=if e[7]<=0.0 {0} else {(e[7]/0.0125).to_u64()+1}
+    let dt=if steps==0 {0.0} else {e[7]/steps.to_f32()}
+    let diff=2.0*nu*dt*(ax+ay)
+    if diff>=0.8 {return false}
+    let psi:Vec<f32>=Vec.filled(n,0.0)
+    let omega:Vec<f32>=Vec.filled(n,0.0)
+    let base:Vec<f32>=Vec.filled(n,0.0)
+    let rhs:Vec<f32>=Vec.filled(n,0.0)
+    let frames:Vec<f32>=Vec.filled(n*(steps+1),0.0)
+    for y in 0..h {for x in 0..w {
+        let j=y*w+x
+        psi[j]=r5_initial(Point{x:x.to_f32()*dx,y:y.to_f32()*dy},e,a)
+        frames[j]=psi[j]
+    }}
+    for y in 1..h-1 {for x in 1..w-1 {
+        let j=y*w+x
+        omega[j]=-(ax*(psi[j-1]+psi[j+1]-2.0*psi[j])+ay*(psi[j-w]+psi[j+w]-2.0*psi[j]))
+    }}
+    for step in 0..steps {
+        for j in 0..n {base[j]=omega[j]}
+        for stage in 0..3u64 {
+            if !r5_poisson(omega.items.slice(0,n),mut psi.items.slice_mut(0,n),w,h,ax,ay) {return false}
+            for y in 1..h-1 {for x in 1..w-1 {
+                let j=y*w+x
+                let px=psi[j+1]-psi[j-1]
+                let py=psi[j+w]-psi[j-w]
+                let wx=omega[j+1]-omega[j-1]
+                let wy=omega[j+w]-omega[j-w]
+                if !(dt*(std.f32.abs(px)+std.f32.abs(py))/(2.0*dx*dy)+diff<0.9) {return false}
+                let lap=ax*(omega[j-1]+omega[j+1]-2.0*omega[j])+ay*(omega[j-w]+omega[j+w]-2.0*omega[j])
+                let j1=px*wy-py*wx
+                let j2=psi[j+1]*(omega[j+w+1]-omega[j-w+1])-psi[j-1]*(omega[j+w-1]-omega[j-w-1])-psi[j+w]*(omega[j+w+1]-omega[j+w-1])+psi[j-w]*(omega[j-w+1]-omega[j-w-1])
+                let j3=omega[j+w]*(psi[j+w+1]-psi[j+w-1])-omega[j-w]*(psi[j-w+1]-psi[j-w-1])-omega[j+1]*(psi[j+w+1]-psi[j-w+1])+omega[j-1]*(psi[j+w-1]-psi[j-w-1])
+                rhs[j]=nu*lap+if nonlinear {(j1+j2+j3)/(12.0*dx*dy)} else {0.0}
+            }}
+            for j in 0..n {
+                let trial=omega[j]+dt*rhs[j]
+                omega[j]=if stage==0 {trial} else if stage==1 {0.75*base[j]+0.25*trial} else {(base[j]+2.0*trial)/3.0}
+                if !(omega[j]>=-1.0e6 && omega[j]<=1.0e6) {return false}
+            }
+        }
+        if !r5_poisson(omega.items.slice(0,n),mut psi.items.slice_mut(0,n),w,h,ax,ay) {return false}
+        for j in 0..n {frames[(step+1)*n+j]=psi[j]}
+    }
+    // Integrate each material coordinate in reverse chronological order
+    // through solved psi frames. Midpoint method, not repeated RGB filters.
+    let span=if forward {dt} else {-dt}
+    for y in 0..R5_MY {for x in 0..R5_MX {
+        let origin=Point{x:x.to_f32()*a/(R5_MX-1).to_f32(),y:y.to_f32()/(R5_MY-1).to_f32()}
+        let p=origin
+        for k in 0..steps {
+            let s=if forward {k} else {steps-k-1}
+            let b0=s*n
+            let b1=(s+1)*n
+            let end=p
+            for _ in 0..4u64 {
+                let mid=Point{x:(p.x+end.x)*0.5,y:(p.y+end.y)*0.5}
+                let u=r5_velocity(frames.items.slice(0,n*(steps+1)),w,h,b0,b1,mid,a)
+                end=Point{x:p.x+span*u.x,y:p.y+span*u.y}
+            }
+            p=Point{x:std.num.clamp(end.x,0.0,a),y:std.num.clamp(end.y,0.0,1.0)}
+        }
+        let j=2*(y*R5_MX+x)
+        out[j]=p.x-origin.x;out[j+1]=p.y-origin.y
+    }}
+    r5_map_valid(out,a)
+}
+
+// For a bilinear cell, determinant is affine in local x,y. Checking all
+// four corners proves positivity throughout that interpolated cell.
+fn r5_map_valid(map:[f32],a:f32)->bool {
+    let dx=a/(R5_MX-1).to_f32()
+    let dy=1.0/(R5_MY-1).to_f32()
+    for y in 0..R5_MY-1 {for x in 0..R5_MX-1 {
+        let i=2*(y*R5_MX+x)
+        let d=2*R5_MX
+        for yy in 0..2u64 {for xx in 0..2u64 {
+            let h=i+yy*d
+            let v=i+xx*2
+            let ux=1.0+(map[h+2]-map[h])/dx
+            let vx=(map[h+3]-map[h+1])/dx
+            let uy=(map[v+d]-map[v])/dy
+            let vy=1.0+(map[v+d+1]-map[v+1])/dy
+            let det=ux*vy-vx*uy
+            if !(det>=0.55 && det<=1.45) {return false}
+        }}
+    }}
+    true
+}
+
+// Sample displacement map, not image: all original operations are still
+// evaluated at the resulting coordinates (including paper coverage).
+fn r5_sample_map(p:Point,maps:[f32],base:u64,a:f32)->Point {
+    let fx=std.num.clamp(p.x/a,0.0,1.0)*(R5_MX-1).to_f32()
+    let fy=std.num.clamp(p.y,0.0,1.0)*(R5_MY-1).to_f32()
+    let ix=std.num.min(fx.to_u64(),R5_MX-2)
+    let iy=std.num.min(fy.to_u64(),R5_MY-2)
+    let tx=fx-ix.to_f32();let ty=fy-iy.to_f32()
+    let i=base+2*(iy*R5_MX+ix)
+    let d=2*R5_MX
+    let vx=(maps[i]*(1.0-tx)+maps[i+2]*tx)*(1.0-ty)+(maps[i+d]*(1.0-tx)+maps[i+d+2]*tx)*ty
+    let vy=(maps[i+1]*(1.0-tx)+maps[i+3]*tx)*(1.0-ty)+(maps[i+d+1]*(1.0-tx)+maps[i+d+3]*tx)*ty
+    Point{x:std.num.clamp(p.x+vx,0.0,a),y:std.num.clamp(p.y+vy,0.0,1.0)}
+}
+
+fn r5_prepare(ops:[f32],a:f32)->R5Maps {
+    let n=ops.len()/8
+    let count:u64=0
+    for i in 0..n {if ops[i*8]==13.0 {count+=1}}
+    let slots:Vec<u32>=Vec.filled(if count==0 {0} else {n},0)
+    let grids:Vec<f32>=Vec.filled(if count<=R5_CAP {count*R5_CELLS} else {0},0.0)
+    let valid=count<=R5_CAP
+    if valid && count>0 {
+        let slot:u64=0
+        for i in 0..n {
+            if ops[i*8]!=13.0 {continue}
+            if !r5_grid(ops[i*8..i*8+8],mut grids.items.slice_mut(slot*R5_CELLS,(slot+1)*R5_CELLS),a,false,true) {valid=false;break}
+            slots[i]=(slot+1).to_u32();slot+=1
+        }
+    }
+    R5Maps{slots:slots,grids:grids,valid:valid}
+}
+
+// Public diagnostic uses precisely the same solver as production kind 13.
+// No writes to caller on numerical rejection. 97*49 displacement pairs.
+@export("ebru_r5_grid")
+pub fn ebru_r5_grid(event:[f32],mut out:[f32],a:f32,dir:u32,nonlinear:u32)->u32 {
+    if dir>1 || nonlinear>1 || out.len()!=R5_CELLS || !r5_valid(event,a) {return 0}
+    let data:Vec<f32>=Vec.filled(R5_CELLS,0.0)
+    if !r5_grid(event,mut data.items.slice_mut(0,R5_CELLS),a,dir==1,nonlinear==1) {return 2}
+    for i in 0..R5_CELLS {out[i]=data[i]}
+    1
+}
+
+test "R5 zero-time actual flow leaves pigment coordinates unchanged and rejects invalid data" {
+    let e:[f32;8]=[13.0,0.75,0.5,0.25,0.5,0.4,0.1,0.0]
+    let m:Vec<f32>=Vec.filled(R5_CELLS,1.0)
+    assert r5_grid(e,mut m.items.slice_mut(0,R5_CELLS),1.5,false,true)
+    for i in 0..R5_CELLS {assert m[i]==0.0}
+    e[3]=0.08
+    assert !r5_grid(e,mut m.items.slice_mut(0,R5_CELLS),1.5,false,true)
+}
+test "R5 cell proof rejects foldover" {
+    let m:Vec<f32>=Vec.filled(R5_CELLS,0.0)
+    assert r5_map_valid(m.items.slice(0,R5_CELLS),1.5)
+    m[2]=-0.04
+    assert !r5_map_valid(m.items.slice(0,R5_CELLS),1.5)
+}

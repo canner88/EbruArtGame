@@ -6,7 +6,7 @@ Path('r4evidence').mkdir(exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/tmp/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  page=b.new_page(viewport={'width':1440,'height':1050},accept_downloads=True);errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
- page.goto(Path('Ebru-Blood-R4.html').resolve().as_uri())
+ page.goto(Path(os.getenv('EBRU_HTML','Ebru-Blood-R4.html')).resolve().as_uri())
  def wait(n):page.wait_for_function("(n)=>document.querySelector('#status').textContent.startsWith(n+' hareket · Blood') && !document.querySelector('#save').disabled",arg=str(n),timeout=180000)
  def raw():return page.locator('#paint').evaluate("(c)=>c.toDataURL()")
  def paper():return page.locator('#paperCanvas').evaluate("(c)=>c.toDataURL()")

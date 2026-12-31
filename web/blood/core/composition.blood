@@ -1,0 +1,395 @@
+namespace core
+
+// R5: composition candidates are actual marbling recipes, not image layers.
+// The ranker is an explicitly heuristic image metric on the inverse-map
+// sample of each recipe. It does not pretend to judge artistic mastery.
+fn comp_abs(x:f32)->f32 { if x<0.0 {-x} else {x} }
+fn comp_blend(a:u32,b:u32,t:f32)->u32 {
+    let w=std.num.clamp(t,0.0,1.0)
+    let r=(((a>>16)&255).to_f32()*(1.0-w)+((b>>16)&255).to_f32()*w+0.5).to_u32()
+    let g=(((a>>8)&255).to_f32()*(1.0-w)+((b>>8)&255).to_f32()*w+0.5).to_u32()
+    let k=((a&255).to_f32()*(1.0-w)+(b&255).to_f32()*w+0.5).to_u32()
+    (r<<16)|(g<<8)|k
+}
+fn comp_luma(c:u32)->f32 {
+    (0.2126*((c>>16)&255).to_f32()+0.7152*((c>>8)&255).to_f32()+0.0722*(c&255).to_f32())/255.0
+}
+fn comp_chroma(c:u32)->f32 {
+    let r=((c>>16)&255).to_f32()
+    let g=((c>>8)&255).to_f32()
+    let b=(c&255).to_f32()
+    (std.num.max(std.num.max(r,g),b)-std.num.min(std.num.min(r,g),b))/255.0
+}
+fn comp_distance(a:u32,b:u32)->f32 {
+    let r=((a>>16)&255).to_f32()-((b>>16)&255).to_f32()
+    let g=((a>>8)&255).to_f32()-((b>>8)&255).to_f32()
+    let k=(a&255).to_f32()-(b&255).to_f32()
+    std.f32.sqrt((r*r+g*g+k*k)/3.0)/255.0
+}
+fn comp_target(x:f32,target:f32,tolerance:f32)->f32 {
+    std.num.max(0.0,1.0-comp_abs(x-target)/tolerance)
+}
+
+// Elegant low-contrast sand/cream/celadon field. Multiscale quiet pigment,
+// nested drops like the traditional battal preparation, fine opposing
+// pulls. Subtle variation is intentional, separating motif from ground.
+fn comp_ground(mut out:[f32],mut n:u64,theme:u32,mut state:u64,aspect:f32,variant:u64) {
+    let cols=std.num.clamp((aspect*7.0+0.5).to_u64(),4,14)
+    let cream=comp_blend(palette(theme,5),0xf2ebd8,0.70)
+    for row in 0..6u64 {
+        for col in 0..cols {
+            let x=(col.to_f32()+0.5+(random(mut state)-0.5)*0.65)*aspect/cols.to_f32()
+            let y=(row.to_f32()+0.5+(random(mut state)-0.5)*0.62)/6.0
+            let r=0.105+random(mut state)*0.040
+            let role=(row+col+variant)%3
+            let base=floral_ground_color(theme,role)
+            let c=comp_blend(base,cream,0.25+0.35*random(mut state))
+            add(mut out,mut n,0.0,x,y,r,c,0.0,0.0)
+            if (row+col*2)%3==0 {
+                let inner=comp_blend(base,cream,0.66)
+                add(mut out,mut n,0.0,x,y,r*0.50,inner,0.0,0.0)
+            }
+        }
+    }
+    // Sparse rim pigments complete the floating film, independent from
+    // the tray-optics mask. Avoid heavy saturated background noise.
+    for row in 0..6u64 {
+        let y=(row.to_f32()+0.5)/6.0
+        let c=comp_blend(floral_ground_color(theme,(row+variant)%3),cream,0.39)
+        add(mut out,mut n,0.0,0.016,y,0.065,c,0.0,0.0)
+        add(mut out,mut n,0.0,aspect-0.016,y,0.065,c,0.0,0.0)
+    }
+    for col in 0..cols {
+        let x=(col.to_f32()+0.5)*aspect/cols.to_f32()
+        let c=comp_blend(floral_ground_color(theme,(col+1)%3),cream,0.43)
+        add(mut out,mut n,0.0,x,0.017,0.055,c,0.0,0.0)
+        add(mut out,mut n,0.0,x,0.983,0.055,c,0.0,0.0)
+    }
+    rake(mut out,mut n,7.0,0.118,0.024,0.060,0.03,true)
+    rake(mut out,mut n,8.0,0.075,0.018,0.050,0.02,false)
+    wave(mut out,mut n,9.0,0.42,0.021,variant.to_f32()*0.019)
+}
+
+// Hatip: ordered staggered medallions. Fine central dot, contrast rings
+// and longer inwards radial pulls create pointed/cusped lobes in the
+// floating film. The soft ground lets the motifs read at thumbnail size.
+fn comp_hatip(mut out:[f32],theme:u32,seed:u32,aspect:f32,variant:u64)->u64 {
+    let n:u64=0
+    let state:u64=seed.to_u64()+1
+    comp_ground(mut out,mut n,theme,mut state,aspect,variant)
+    let cols=std.num.clamp((aspect*2.35+0.45).to_u64(),1,4)
+    let row_count:u64=3
+    let cell=aspect/cols.to_f32()
+    for row in 0..row_count {
+        let count=if row%2==1 && cols>1 {cols-1} else {cols}
+        for col in 0..count {
+            let x=aspect*0.5+((col.to_f32()+0.5+(if count<cols {0.5} else {0.0}))*cell-aspect*0.5)*0.88
+            let y=0.50+((row.to_f32()+0.5)/row_count.to_f32()-0.50)*0.86
+            let center=Point{x:x,y:y}
+            let r=std.num.min(cell*0.29,0.100)*(0.92+random(mut state)*0.12)
+            let accent=if (col+row+variant)%3==0 {palette(theme,2)} else {palette(theme,3)}
+            let dark=palette(theme,0)
+            let pale=comp_blend(palette(theme,5),0xfff5db,0.57)
+            add(mut out,mut n,0.0,x,y,r,dark,0.0,0.0)
+            add(mut out,mut n,0.0,x,y,r*0.88,pale,0.0,0.0)
+            add(mut out,mut n,0.0,x,y,r*0.73,accent,0.0,0.0)
+            add(mut out,mut n,0.0,x,y,r*0.56,pale,0.0,0.0)
+            add(mut out,mut n,0.0,x,y,r*0.39,palette(theme,1),0.0,0.0)
+            add(mut out,mut n,0.0,x,y,r*0.20,pale,0.0,0.0)
+            add(mut out,mut n,0.0,x,y,r*0.095,accent,0.0,0.0)
+            let petals:u64=if variant%2==0 {4} else {6}
+            let pose=FlowerPose{x:center.x,y:center.y,scale:r,cs:1.0,sn:0.0}
+            for petal in 0..petals {
+                let theta=petal.to_f32()*TAU/petals.to_f32()+if variant==1 {0.0} else {TAU/(petals.to_f32()*2.0)}
+                let vx=std.f32.cos(theta)
+                let vy=std.f32.sin(theta)
+                floral_pull(mut out,mut n,pose,vx*0.98,vy*0.98,-vx*0.58,-vy*0.58,0.72,4,0.42)
+            }
+        }
+    }
+    n
+}
+
+// Şal: fine parallel forked lanes then deliberately spaced opposing waves,
+// localized alternated turns on a reduced chroma-dominant palette. Global
+// regularities retain the recognizable flow of cloth rather than isolated
+// randomized vortices, and existing finite-wall pulls preserve the bath.
+fn comp_shawl(mut out:[f32],theme:u32,seed:u32,aspect:f32,variant:u64)->u64 {
+    let n:u64=0
+    let state:u64=seed.to_u64()+1
+    let cols=std.num.clamp((aspect*7.0+0.5).to_u64(),4,14)
+    let rows:u64=8
+    for layer in 0..3u64 {
+        for row in 0..rows {
+            for col in 0..cols {
+                let x=(col.to_f32()+0.5+(random(mut state)-0.5)*0.68)*aspect/cols.to_f32()
+                let y=(row.to_f32()+0.5+(random(mut state)-0.5)*0.65)/rows.to_f32()
+                let base=if layer==0 {if (row+col)%3==0 {palette(theme,0)} else {palette(theme,1)}} else if layer==1 {if (row+col*2+variant)%4<2 {palette(theme,5)} else {palette(theme,4)}} else {if (row+col+variant)%4==0 {palette(theme,2)} else {palette(theme,3)}}
+                let r=if layer==0 {0.132} else if layer==1 {0.077} else {0.027}
+                let c=if layer==2 && (col+row)%4!=0 {comp_blend(base,palette(theme,5),0.23)} else {base}
+                add(mut out,mut n,0.0,x,y,r*(0.85+random(mut state)*0.29),c,0.0,0.0)
+            }
+        }
+    }
+    let phase=variant.to_f32()*0.02
+    rake(mut out,mut n,7.0,0.105+0.01*variant.to_f32(),0.023,0.21,0.01+phase,true)
+    rake(mut out,mut n,8.0,0.058,0.017,0.15,phase,false)
+    wave(mut out,mut n,9.0,0.30+0.05*variant.to_f32(),0.048,phase)
+    wave(mut out,mut n,10.0,0.60,0.04,-phase)
+    // Deliberate short alternating swirls instead of a random field.
+    let count=std.num.clamp((aspect*3.0+0.5).to_u64(),2,6)
+    for row in 0..3u64 {
+        for col in 0..count {
+            let x=(col.to_f32()+0.5)*aspect/count.to_f32()
+            let y=(row.to_f32()+0.5)/3.0
+            let r=std.num.min(aspect/count.to_f32()*0.48,0.149)
+            let sign:f32=if (row+col)%2==0 {1.0} else {-1.0}
+            add(mut out,mut n,3.0,x,y,r,0,sign*(1.22+0.20*variant.to_f32()),0.0)
+        }
+    }
+    n
+}
+
+fn comp_floral_stalk(mut out:[f32],mut n:u64,p:FlowerPose,theme:u32,style:u32) {
+    // The proven R4 two-tone leaves and continuous stem are retained:
+    // viewers rejected the draft R5 overworked, detached leaf/stem tips.
+    floral_stem(mut out,mut n,p,theme,if style==10 {0.06} else {0.0})
+    if style==10 {
+        floral_drop(mut out,mut n,p,-0.025,0.012,0.016,flower_color(theme,0))
+        floral_pull(mut out,mut n,p,-0.025,0.012,0.012,0.10,0.038,12,0.88)
+    }
+}
+fn comp_tulip(mut out:[f32],mut n:u64,p:FlowerPose,theme:u32,center:bool) {
+    let red=flower_color(theme,2)
+    let gold=flower_color(theme,3)
+    let burgundy=comp_blend(red,flower_color(theme,4),0.25)
+    let coral=comp_blend(red,gold,0.72)
+    floral_drop(mut out,mut n,p,0.0,0.0,0.088,burgundy)
+    floral_drop(mut out,mut n,p,0.0,-0.006,0.080,red)
+    floral_drop(mut out,mut n,p,0.0,0.008,0.056,coral)
+    floral_drop(mut out,mut n,p,0.0,0.01,0.044,red)
+    floral_pull(mut out,mut n,p,-0.034,-0.034,-0.036,-0.125,0.092,11,0.25)
+    floral_pull(mut out,mut n,p,0.034,-0.034,0.036,-0.125,0.092,11,0.25)
+    floral_pull(mut out,mut n,p,0.0,0.056,0.0,0.054,0.076,6,0.55)
+    floral_pull(mut out,mut n,p,0.0,-0.044,0.0,-0.104,0.053,8,0.24)
+}
+fn comp_carnation(mut out:[f32],mut n:u64,p:FlowerPose,theme:u32) {
+    let red=flower_color(theme,2)
+    let blush=comp_blend(red,flower_color(theme,3),0.85)
+    floral_drop(mut out,mut n,p,0.0,0.0,0.086,red)
+    floral_drop(mut out,mut n,p,0.0,0.013,0.067,blush)
+    floral_drop(mut out,mut n,p,0.0,0.005,0.047,comp_blend(red,flower_color(theme,4),0.10))
+    floral_pull(mut out,mut n,p,-0.067,-0.012,-0.050,-0.040,0.070,7,0.60)
+    floral_pull(mut out,mut n,p,0.067,-0.012,0.050,-0.040,0.070,7,0.60)
+    for i in 0..5u64 {
+        let angle=3.14159265*(1.03+i.to_f32()*0.235)
+        let vx=std.f32.cos(angle)
+        let vy=std.f32.sin(angle)
+        floral_pull(mut out,mut n,p,vx*0.083,vy*0.078,vx*0.023,vy*0.037,0.050,4,0.50)
+    }
+    floral_pull(mut out,mut n,p,0.0,0.057,0.0,0.063,0.076,6,0.40)
+}
+// Five clustered blossom tiers with pale layered inner pigment.
+fn comp_hyacinth(mut out:[f32],mut n:u64,p:FlowerPose,theme:u32) {
+    let dark=flower_color(theme,5)
+    let light=flower_color(theme,6)
+    for i in 0..5u64 {
+        let t=i.to_f32()
+        let y=-t*0.043
+        let sep=0.028*(1.0-t*0.11)
+        let s=1.0-t*0.08
+        for side in 0..2u64 {
+            let d=if side==0 {-1.0} else {1.0}
+            let x=d*sep
+            floral_drop(mut out,mut n,p,x,y,0.032*s,dark)
+            floral_drop(mut out,mut n,p,x,y,0.022*s,light)
+            floral_pull(mut out,mut n,p,x,y,d*0.036,-0.022,0.044,3,0.3)
+        }
+    }
+    floral_drop(mut out,mut n,p,0.0,-0.21,0.023,dark)
+    floral_drop(mut out,mut n,p,0.0,-0.215,0.013,light)
+    floral_pull(mut out,mut n,p,0.0,-0.21,0.0,-0.032,0.037,4,0.45)
+}
+fn comp_floral(mut out:[f32],style:u32,theme:u32,seed:u32,aspect:f32,variant:u64)->u64 {
+    let state:u64=seed.to_u64()+1
+    let n:u64=0
+    comp_ground(mut out,mut n,theme,mut state,aspect,variant)
+    // Landscape bouquet: thirds gently clustered around a focal flower.
+    // Portrait: single large focal stem; nearly square: left/right pair.
+    // Reserve maximum operation count for three complete stems.
+    let count:u64=if aspect<0.88 {1} else if aspect<1.32 {2} else {3}
+    let slot=aspect/count.to_f32()
+    for i in 0..count {
+        let center=count==1 || count==3 && i==1
+        let center_scale=if center {1.24} else {1.12}
+        let scale=std.num.min(slot*2.36,center_scale)*(0.97+random(mut state)*0.06)
+        let x=aspect*0.5+((i.to_f32()+0.5)*slot-aspect*0.5)*(0.91+0.025*variant.to_f32())
+        let y=(if center {0.40} else {0.46})+(random(mut state)-0.5)*0.027
+        let angle=(if center {0.0} else if i==0 {-0.16} else {0.16})+(random(mut state)-0.5)*0.040
+        let p=FlowerPose{x:x,y:y,scale:scale,cs:std.f32.cos(angle),sn:std.f32.sin(angle)}
+        if style==8 {comp_tulip(mut out,mut n,p,theme,center)}
+        else if style==9 {comp_carnation(mut out,mut n,p,theme)}
+        else {comp_hyacinth(mut out,mut n,p,theme)}
+        comp_floral_stalk(mut out,mut n,p,theme,style)
+
+    }
+    n
+}
+
+fn comp_rank(ops:[f32],style:u32,aspect:f32)->f32 {
+    let rows:u64=16
+    let cols=std.num.clamp((aspect*rows.to_f32()+0.5).to_u64(),8,32)
+    let cells=cols*rows
+    let grid:Vec<u32>=Vec.filled(cells,0)
+    let weights:Vec<f32>=Vec.filled(cells,0.0)
+    let ground:u64=0
+    let rich:u64=0
+    let tonal:f32=0.0
+    let tone_sq:f32=0.0
+    let total:f32=0.0
+    let lx:f32=0.0
+    let ly:f32=0.0
+    let chroma:f32=0.0
+    let hue_x:f32=0.0
+    let hue_y:f32=0.0
+    let hue_w:f32=0.0
+    let floral=style>=8 || style==3
+    for y in 0..rows {
+        for x in 0..cols {
+            let c=sample(ops,Point{x:(x.to_f32()+0.5)*aspect/cols.to_f32(),y:(y.to_f32()+0.5)/rows.to_f32()},0x1000000,aspect)
+            let bare=c==0x1000000
+            if bare {ground+=1}
+            let shown=if bare {GROUND} else {c}
+            let ch=comp_chroma(shown)
+            let lu=comp_luma(shown)
+            if ch>0.35 {rich+=1}
+            chroma+=ch
+            tonal+=lu
+            tone_sq+=lu*lu
+            let weight=if floral {ch*0.55+(1.0-lu)*0.45} else {ch*0.40+(1.0-lu)*0.60}
+            let i=y*cols+x
+            grid[i]=shown
+            weights[i]=weight
+            total+=weight
+            lx+=weight*(x.to_f32()+0.5)/cols.to_f32()
+            ly+=weight*(y.to_f32()+0.5)/rows.to_f32()
+            // Chroma-weighted opponent hue vector: penalize large,
+            // unrelated saturated hue mixtures, but preserve complementary
+            // accent palettes through broad rank tolerance.
+            if ch>0.22 {
+                let r=((shown>>16)&255).to_f32()/255.0
+                let g=((shown>>8)&255).to_f32()/255.0
+                let b=(shown&255).to_f32()/255.0
+                let u=r-(g+b)*0.5
+                let v=(g-b)*0.8660254
+                let l=std.f32.sqrt(u*u+v*v)
+                if l>0.0001 {hue_x+=ch*u/l; hue_y+=ch*v/l; hue_w+=ch}
+            }
+        }
+    }
+    let symmetry:f32=0.0
+    let contrast:f32=0.0
+    let edge_count:u64=0
+    let quadrants:Vec<f32>=Vec.filled(4,0.0)
+    let edges:f32=0.0
+    for y in 0..rows {
+        for x in 0..cols {
+            let i=y*cols+x
+            let mirror=y*cols+(cols-x-1)
+            symmetry+=comp_abs(weights[i]-weights[mirror])
+            let q=(if x<cols/2 {0} else {1})+(if y<rows/2 {0} else {2})
+            quadrants[q]+=weights[i]
+            if x+1<cols {
+                let d=comp_distance(grid[i],grid[i+1])
+                contrast+=d; edge_count+=1
+                if d>0.08 {edges+=1.0}
+            }
+            if y+1<rows {
+                let d=comp_distance(grid[i],grid[i+cols])
+                contrast+=d; edge_count+=1
+                if d>0.08 {edges+=1.0}
+            }
+        }
+    }
+    let f=cells.to_f32()
+    let mean=tonal/f
+    let variance=std.num.max(0.0,tone_sq/f-mean*mean)
+    let sat=rich.to_f32()/f
+    let hues=std.f32.sqrt(hue_x*hue_x+hue_y*hue_y)/std.num.max(0.0001,hue_w)
+    let layout=comp_target(lx/std.num.max(0.001,total),0.50,0.18)*0.6+comp_target(ly/std.num.max(0.001,total),if style>=8 {0.46} else {0.5},0.24)*0.4
+    let balance=1.0-std.num.clamp(symmetry/f*3.0,0.0,1.0)
+    let spread:f32=0.0
+    for q in 0..4u64 {spread+=comp_abs(quadrants[q]/std.num.max(0.001,total)-0.25)}
+    let spacing=1.0-std.num.clamp(spread*1.25,0.0,1.0)
+    let harmony=comp_target(hues,0.48,0.52)*0.30+comp_target(chroma/f,if floral {0.13} else {0.37},if floral {0.18} else {0.30})*0.35+comp_target(sat,if floral {0.14} else {0.43},if floral {0.30} else {0.44})*0.35
+    let variation=comp_target(edges/edge_count.to_f32(),if floral {0.27} else {0.60},0.40)*0.40+comp_target(contrast/edge_count.to_f32(),if floral {0.11} else {0.26},0.25)*0.30+comp_target(std.f32.sqrt(variance),if floral {0.21} else {0.25},0.26)*0.30
+    let coverage=comp_target(ground.to_f32()/f,if floral {0.04} else {0.035},0.15)
+    (0.28*harmony+0.20*variation+0.17*layout+0.14*balance+0.11*spacing+0.10*coverage)*100.0
+}
+fn comp_candidate(mut out:[f32],style:u32,theme:u32,seed:u32,aspect:f32,variant:u64)->u64 {
+    if style==3 {return comp_hatip(mut out,theme,seed,aspect,variant)}
+    if style==4 {return comp_shawl(mut out,theme,seed,aspect,variant)}
+    if style>=8 {return comp_floral(mut out,style,theme,seed,aspect,variant)}
+    generate(mut out,style,theme,seed,aspect)
+}
+@export("ebru_composition_score")
+pub fn ebru_composition_score(ops:[f32],style:u32,aspect:f32)->f32 {
+    if style>10 || !(aspect>=0.5 && aspect<=2.0) || ops.len()==0 || ops.len()%STRIDE!=0 || ops.len()>MAX_OPS*STRIDE {return -1.0}
+    comp_rank(ops,style,aspect)
+}
+@export("ebru_plan_smart")
+pub fn ebru_plan_smart(mut out:[f32],style:u32,theme:u32,seed:u32,aspect:f32)->u32 {
+    if style>10 || theme>2 || !(aspect>=0.5 && aspect<=2.0) || out.len()<MAX_OPS*STRIDE {return 0}
+    let candidate:Vec<f32>=Vec.filled(MAX_OPS*STRIDE,0.0)
+    let best:f32=-1.0
+    let best_n:u64=0
+    for variant in 0..3u64 {
+        let s=((seed.to_u64()+variant*2654435761)%4294967296).to_u32()
+        let count=comp_candidate(mut candidate.items.slice_mut(0,MAX_OPS*STRIDE),style,theme,s,aspect,variant)
+        // Don't silently truncate the partial last shape.
+        if count==0 || count>=MAX_OPS {continue}
+        let q=comp_rank(candidate.items.slice(0,count*STRIDE),style,aspect)
+        if q>best {
+            best=q
+            best_n=count
+            for i in 0..(count*STRIDE) {out[i]=candidate[i]}
+        }
+    }
+    if best_n==0 {return 0}
+    best_n.to_u32()
+}
+
+test "smart rank rejects invalid dimensions and chooses real candidate maximum" {
+    let a:Vec<f32>=Vec.filled(MAX_OPS*STRIDE,0.0)
+    let b:Vec<f32>=Vec.filled(MAX_OPS*STRIDE,0.0)
+    for style in 0..11u64 {
+        let n=ebru_plan_smart(mut a.items.slice_mut(0,MAX_OPS*STRIDE),style.to_u32(),0,1567,1.5).to_u64()
+        assert n>60 && n<MAX_OPS
+        let score=comp_rank(a.items.slice(0,n*STRIDE),style.to_u32(),1.5)
+        for variant in 0..3u64 {
+            let seed=((1567+variant*2654435761)%4294967296).to_u32()
+            let m=comp_candidate(mut b.items.slice_mut(0,MAX_OPS*STRIDE),style.to_u32(),0,seed,1.5,variant)
+            if m>0 && m<MAX_OPS {assert score+0.0001>=comp_rank(b.items.slice(0,m*STRIDE),style.to_u32(),1.5)}
+        }
+        assert score>0.0 && score<=100.0001
+    }
+}
+test "smart floral, hatip and shawl never exceed the recipe budget or tray" {
+    let a:Vec<f32>=Vec.filled(MAX_OPS*STRIDE,0.0)
+    for style in 3..11u64 {
+        if style>4 && style<8 {continue}
+        for k in 0..3u64 {
+            let aspect=if k==0 {0.5} else if k==1 {1.5} else {2.0}
+            for variant in 0..3u64 {
+                let count=comp_candidate(mut a.items.slice_mut(0,MAX_OPS*STRIDE),style.to_u32(),0,1428,aspect,variant)
+                assert count>60 && count<MAX_OPS
+                for i in 0..count {
+                    let q=i*STRIDE
+                    if a[q]==0.0 || a[q]==4.0 || a[q]==3.0 {
+                        assert a[q+1]>0.0 && a[q+1]<aspect && a[q+2]>0.0 && a[q+2]<1.0
+                    }
+                }
+            }
+        }
+    }
+}

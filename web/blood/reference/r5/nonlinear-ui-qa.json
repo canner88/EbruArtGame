@@ -1,0 +1,17 @@
+{
+  "file_url": true,
+  "nonlinear_changed_pixels": true,
+  "undo_redo_exact": true,
+  "v2_recipe_roundtrip_exact": true,
+  "kind13": [
+    13,
+    0.28125,
+    0.5,
+    0.20800000429153442,
+    0.4000000059604645,
+    0.5415093898773193,
+    0.09626834094524384,
+    0.25
+  ],
+  "errors": []
+}

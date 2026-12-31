@@ -1,6 +1,6 @@
-# Ebru Atlası / Blood — R4 çiçek ve baskı atölyesi
+# Ebru Atlası / Blood — R5 canlı akış ve ustalık atölyesi
 
-Deney dalı `experiment/blood-rewrite`. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3 `631f0f5` korunur. R4, gerçek bağımsız Blood WASM ve Three.js Web Light atölyesini çiçekli kompozisyon, optik malzemeler, kâğıt baskısı ile genişletir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
+Deney dalı `experiment/blood-rewrite`. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3 `631f0f5`, R4 `16f79c3` korunur. R4, gerçek bağımsız Blood WASM ve Three.js Web Light atölyesini çiçekli kompozisyon, optik malzemeler, kâğıt baskısı ile genişletir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
 
 ## Derleme / kullanım
 
@@ -19,7 +19,29 @@ npm run build:visual
 python3 pack.py
 ```
 
-`Ebru-Blood-R4.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 11 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
+`Ebru-Blood-R5.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 11 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
+
+## R5 yenilikleri (aday)
+
+- **Çözücülü hava hareketi (isteğe bağlı):** Blood nonlinear vortisite çözümünden hazırlanmış ters koordinat haritası, gerçek pigment örnekleme zincirine bağlıdır. Kategorik ham renkleri karıştırmadan kıvırır; 12 çözücülü darbe sınırı, ters harita katlanma kontrolü. Çözüm yaklaşık, 2B ve sınırlıdır; gerçek zamanlı 3B serbest yüzey CFD veya ölçülmüş viskozite değildir. Eski analitik hava yolu varsayılan olarak korunur.
+- **Deney örneği (32 s, isteğe bağlı):** Yue Sun yüksek hızlı damla video grafiğinden yaklaşık okunan beş nokta ile monoton interpolasyon; üç ayrı grafik noktasıyla sınama. Son gözlenen yarıçap hedefe normalize edilir, gerçek denge ya da her boya türünün kesin zamansal kalibrasyonu değildir. Hızlı oyun modu ve ayrı serpme eğrisi korunur.
+- **Akıllı kompozisyon:** gerçek Blood damla/tarak/biz reçetelerini değerlendiren deterministik, sınırlı aday seçimi; Hatip, Şal, Lale, Karanfil, Sümbül için yeni üretim adayları. Diğer stillerde aday seçimi; R4 reçete üretimi ve ham piksel yolu değişmez. Ölçütler estetik vekilleridir, usta değerlendirmesi değil.
+- **Malzeme + baskı:** gerçek örtüm ve pigment RGB ayrı taşınarak doğrusal uzayda 3B kenar bileşimi, beş farklı tekne tabanı, yeni alet geometrileri, ışık/doku düzeni; baskıda isteğe bağlı yaklaşık kâğıt emilimi (beş gözenek/retansiyon profili) yalnız kâğıt tarafında. Malzeme profilleri ölçülmüş kimyasal sabitler olarak sunulmaz.
+- **Atölye:** dokuz tekne yönü/oranı (3:2, 4:3, 16:9, 1:1, A4 yatay/dikey, 2:3, 3:4, 9:16), yeni boş tekne ve geri al/yinele, gerçek alet/pigment ayarları, yerel opt-in eser galerisi, JSON reçete ve oranlı PNG/baskı, dört adımlı rehberli alıştırma. V1 reçeteler içe alınabilir, V2 oran ve ayarlar taşır. Dosya tarayıcıda yerel çalışır; galeri tarayıcı deposu kapalıysa oturumla sınırlı, JSON yedek önerilir. El/kol yok, Osmanlı ebru üslubu korunur.
+
+Geliştirme hedefi Web Light; fotogerçekçilik, kullanıcı GPU performansı, kontrollü tam fiziksel video kalibrasyonu, gerçek kâğıt transferi ve Unreal PC henüz son kabul değildir.
+
+Kaynak ve kanıt: `reference/r5/R5-FLOW.md`, `OBSERVATION-TIMING.md`, `R5-SMART-COMPOSITION.md`, `PAPER-TRANSFER.md`, `ATELIER-EXPERIENCE.md`.
+
+```sh
+node qa-r5-physics.mjs
+node qa-observed-timing-r5.mjs
+node qa-paper-transfer-r5.mjs
+node qa-paper.mjs
+CHROMIUM_PATH=/path/to/chromium EBRU_HTML=Ebru-Blood-R5.html python3 qa-atelier-r5.py
+```
+
+R4'ün tarihsel özellik ve kanıtları aşağıda korunmuştur.
 
 ## R4 yenilikleri
 

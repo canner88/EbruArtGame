@@ -6,7 +6,7 @@ out=Path('r4evidence');out.mkdir(exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/tmp/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  page=b.new_page(viewport={'width':1440,'height':1050},accept_downloads=True);err=[];page.on('pageerror',lambda e:err.append(str(e)))
- page.goto(Path('Ebru-Blood-R4.html').resolve().as_uri())
+ page.goto(Path(os.getenv('EBRU_HTML','Ebru-Blood-R4.html')).resolve().as_uri())
  def ready():page.wait_for_function("document.querySelector('#status').textContent.includes(' · Blood ile hesaplandı') && !document.querySelector('#save').disabled",timeout=180000)
  def raw():return page.locator('#paint').evaluate("(c)=>c.toDataURL()")
  ready()

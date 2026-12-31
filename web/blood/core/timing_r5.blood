@@ -1,0 +1,38 @@
+namespace core
+// Optional observation mode. Digitized from Sun, thesis Fig.4.2C, p.104.
+// Five rounded knots of the measured radius curve, normalized to last shown
+// radius (51.6 mm), not to a claimed equilibrium. Duration 32s from first point.
+fn observed_hermite(t:f32,t0:f32,t1:f32,r0:f32,r1:f32,m0:f32,m1:f32)->f32{
+    let dt=t1-t0
+    let u=std.num.clamp((t-t0)/dt,0.0,1.0)
+    let u2=u*u
+    let u3=u2*u
+    (2.0*u3-3.0*u2+1.0)*r0+(u3-2.0*u2+u)*dt*m0+(-2.0*u3+3.0*u2)*r1+(u3-u2)*dt*m1
+}
+@export("ebru_observed_drop_radius")
+pub fn ebru_observed_drop_radius(radius:f32,progress:f32)->f32 {
+    let t=std.num.clamp(progress,0.0,1.0)*32.0
+    let r=if t<=4.0 {
+        observed_hermite(t,0.0,4.0,10.5,26.8,4.84214286,2.22939275)
+    } else if t<=14.0 {
+        observed_hermite(t,4.0,14.0,26.8,40.7,2.22939275,0.96582160)
+    } else if t<=24.0 {
+        observed_hermite(t,14.0,24.0,40.7,48.1,0.96582160,0.54471101)
+    } else {
+        observed_hermite(t,24.0,32.0,48.1,51.6,0.54471101,0.30305556)
+    }
+    radius*std.num.clamp(r/51.6,0.0,1.0)
+}
+test "observation curve endpoints held-out chart values monotone" {
+    assert std.f32.abs(ebru_observed_drop_radius(51.6,0.0)-10.5)<0.001
+    assert std.f32.abs(ebru_observed_drop_radius(51.6,1.0)-51.6)<0.001
+    assert std.f32.abs(ebru_observed_drop_radius(51.6,9.0/32.0)-35.1)<0.4
+    assert std.f32.abs(ebru_observed_drop_radius(51.6,19.0/32.0)-45.3)<0.4
+    assert std.f32.abs(ebru_observed_drop_radius(51.6,29.0/32.0)-50.6)<0.4
+    let previous=ebru_observed_drop_radius(1.0,0.0)
+    for i in 1..1001u64 {
+        let current=ebru_observed_drop_radius(1.0,i.to_f32()/1000.0)
+        assert current>=previous
+        previous=current
+    }
+}

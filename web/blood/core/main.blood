@@ -171,7 +171,12 @@ fn sinusoidal_drag(coord:f32,wavelength:f32,offset:f32,strength:f32) -> f32 {
     strength*std.f32.sin(TAU*(coord-offset)/std.num.max(0.04,wavelength))
 }
 
-fn sample(ops: [f32], start: Point, ground: u32, aspect: f32) -> u32 {
+priv fn sample(ops: [f32], start: Point, ground: u32, aspect: f32) -> u32 {
+    let prepared=r5_prepare(ops,aspect)
+    if !prepared.valid {return ground}
+    sample_prepared(ops,start,ground,aspect,prepared.slots.items.slice(0,prepared.slots.len()),prepared.grids.items.slice(0,prepared.grids.len()))
+}
+fn sample_prepared(ops:[f32],start:Point,ground:u32,aspect:f32,r5_slots:[u32],r5_grids:[f32])->u32 {
     let p = start
     let n = ops.len() / STRIDE
     let skip:u64=0
@@ -224,6 +229,9 @@ fn sample(ops: [f32], start: Point, ground: u32, aspect: f32) -> u32 {
             p.x = bounded_shift(p.x,aspect,sinusoidal_drag(p.y,r,ops[i+6],strength))
         } else if kind == 10 {
             p.y = bounded_shift(p.y,1.0,sinusoidal_drag(p.x,r,ops[i+6],strength))
+        } else if kind == 13 && r5_slots.len()>i/STRIDE {
+            let slot=r5_slots[i/STRIDE]
+            if slot>0 {p=r5_sample_map(p,r5_grids,(slot-1).to_u64()*R5_CELLS,aspect)}
         } else if kind == 12 {
             p = inverse_broad(p,Point {x:cx,y:cy},r,Point {x:strength,y:ops[i+6]},aspect)
         }
@@ -491,10 +499,14 @@ pub fn ebru_render(ops: [f32], mut pixels: [u8], width: u32, height: u32, ground
     let w = width.to_u64()
     let h = height.to_u64()
     if pixels.len() != w * h * 4 { return 0 }
+    let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
+    if !prepared.valid {return 0}
+    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
+    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
     for y in 0..h {
         for x in 0..w {
             let p = Point { x: (x.to_f32() + 0.5) / height.to_f32(), y: (y.to_f32() + 0.5) / height.to_f32() }
-            let c = sample(ops, p, ground, width.to_f32()/height.to_f32())
+            let c = sample_prepared(ops,p,ground,width.to_f32()/height.to_f32(),r5_slots,r5_grids)
             let j = (y * w + x) * 4
             pixels[j] = ((c >> 16) & 255).to_u8()
             pixels[j + 1] = ((c >> 8) & 255).to_u8()
@@ -515,6 +527,10 @@ pub fn ebru_render_aa(ops:[f32], mut pixels:[u8], width:u32,height:u32,ground:u3
     // Snapshot exact categorical color before output blending to avoid a
     // scan-order-dependent edge test.
     let raw = pixels.to_vec()
+    let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
+    if !prepared.valid {return 0}
+    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
+    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
     for y in 0..h {
         for x in 0..w {
             let j=(y*w+x)*4
@@ -543,7 +559,7 @@ pub fn ebru_render_aa(ops:[f32], mut pixels:[u8], width:u32,height:u32,ground:u3
             for sy in 0..2u64 {
                 for sx in 0..2u64 {
                     let p=Point { x:(x.to_f32()+0.25+sx.to_f32()*0.5)/height.to_f32(),y:(y.to_f32()+0.25+sy.to_f32()*0.5)/height.to_f32() }
-                    let c=sample(ops,p,ground,width.to_f32()/height.to_f32())
+                    let c=sample_prepared(ops,p,ground,width.to_f32()/height.to_f32(),r5_slots,r5_grids)
                     rs+=(c>>16)&255
                     gs+=(c>>8)&255
                     bs+=c&255
