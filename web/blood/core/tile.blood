@@ -1,0 +1,132 @@
+namespace core
+
+// A tile remains part of the same physical 3:2 surface. Pixel coordinates
+// are absolute so CPU chunks can be scheduled independently with no seam.
+@export("ebru_render_rows")
+pub fn ebru_render_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32) -> u32 {
+    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS { return 0 }
+    let w=width.to_u64()
+    let h=rows.to_u64()
+    if pixels.len()!=w*h*4 { return 0 }
+    for y in 0..h {
+        for x in 0..w {
+            let p=Point { x:(x.to_f32()+0.5)/height.to_f32(),y:((start.to_u64()+y).to_f32()+0.5)/height.to_f32() }
+            let c=sample(ops,p,ground,width.to_f32()/height.to_f32())
+            let j=(y*w+x)*4
+            pixels[j]=((c>>16)&255).to_u8()
+            pixels[j+1]=((c>>8)&255).to_u8()
+            pixels[j+2]=(c&255).to_u8()
+            pixels[j+3]=255
+        }
+    }
+    1
+}
+
+test "render rows equal exact full surface" {
+    let ops:[f32;8]=[0.0,0.75,0.5,0.2,1193046.0,0.0,0.0,0.0]
+    let raw:Vec<u8>=Vec.filled(16*12*4,0)
+    let a:Vec<u8>=Vec.filled(16*5*4,0)
+    let b:Vec<u8>=Vec.filled(16*7*4,0)
+    assert ebru_render(ops,mut raw.items.slice_mut(0,16*12*4),16,12,0xeee4cc)==1
+    assert ebru_render_rows(ops,mut a.items.slice_mut(0,16*5*4),16,12,0,5,0xeee4cc)==1
+    assert ebru_render_rows(ops,mut b.items.slice_mut(0,16*7*4),16,12,5,7,0xeee4cc)==1
+    for i in 0..(16*5*4) { assert a[i]==raw[i] }
+    for i in 0..(16*7*4) { assert b[i]==raw[i+16*5*4] }
+}
+
+@export("ebru_render_rows_aa")
+pub fn ebru_render_rows_aa(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32) -> u32 {
+    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS { return 0 }
+    let w=width.to_u64()
+    let h=rows.to_u64()
+    if pixels.len()!=w*h*4 { return 0 }
+    let before:u32=if start>0 {1} else {0}
+    let after:u32=if start+rows<height {1} else {0}
+    let rawlen=w*(rows+before+after).to_u64()*4
+    let raw:Vec<u8>=Vec.filled(rawlen,0)
+    if ebru_render_rows(ops,mut raw.items.slice_mut(0,rawlen),width,height,start-before,rows+before+after,ground)!=1 {return 0}
+    for y in 0..h {
+        let gy=start.to_u64()+y
+        for x in 0..w {
+            let j=(y*w+x)*4
+            let k=((y+before.to_u64())*w+x)*4
+            let rs=raw[k].to_u32()
+            let gs=raw[k+1].to_u32()
+            let bs=raw[k+2].to_u32()
+            let edge=false
+            if x>0 {
+                let z=k-4
+                edge=raw[z]!=raw[k] || raw[z+1]!=raw[k+1] || raw[z+2]!=raw[k+2]
+            }
+            if !edge && x+1<w {
+                let z=k+4
+                edge=raw[z]!=raw[k] || raw[z+1]!=raw[k+1] || raw[z+2]!=raw[k+2]
+            }
+            if !edge && gy>0 {
+                let z=k-w*4
+                edge=raw[z]!=raw[k] || raw[z+1]!=raw[k+1] || raw[z+2]!=raw[k+2]
+            }
+            if !edge && gy+1<height.to_u64() {
+                let z=k+w*4
+                edge=raw[z]!=raw[k] || raw[z+1]!=raw[k+1] || raw[z+2]!=raw[k+2]
+            }
+            if edge {
+                for sy in 0..2u64 {
+                    for sx in 0..2u64 {
+                        let p=Point { x:(x.to_f32()+0.25+sx.to_f32()*0.5)/height.to_f32(),y:(gy.to_f32()+0.25+sy.to_f32()*0.5)/height.to_f32() }
+                        let c=sample(ops,p,ground,width.to_f32()/height.to_f32())
+                        rs+=(c>>16)&255
+                        gs+=(c>>8)&255
+                        bs+=c&255
+                    }
+                }
+                rs=(rs+2)/5
+                gs=(gs+2)/5
+                bs=(bs+2)/5
+            }
+            pixels[j]=rs.to_u8()
+            pixels[j+1]=gs.to_u8()
+            pixels[j+2]=bs.to_u8()
+            pixels[j+3]=255
+        }
+    }
+    1
+}
+
+test "AA tile boundary uses global neighbours and exact samples" {
+    let ops:[f32;8]=[0.0,0.75,0.5,0.2,1193046.0,0.0,0.0,0.0]
+    let raw:Vec<u8>=Vec.filled(30*20*4,0)
+    let a:Vec<u8>=Vec.filled(30*10*4,0)
+    let b:Vec<u8>=Vec.filled(30*10*4,0)
+    assert ebru_render_aa(ops,mut raw.items.slice_mut(0,30*20*4),30,20,0xeee4cc)==1
+    assert ebru_render_rows_aa(ops,mut a.items.slice_mut(0,30*10*4),30,20,0,10,0xeee4cc)==1
+    assert ebru_render_rows_aa(ops,mut b.items.slice_mut(0,30*10*4),30,20,10,10,0xeee4cc)==1
+    for i in 0..(30*10*4) { assert a[i]==raw[i] }
+    for i in 0..(30*10*4) { assert b[i]==raw[i+30*10*4] }
+}
+
+// Ground-colored pigment is still pigment. A sentinel outside 24-bit RGB
+// provides a separate binary material mask without guessing from the color.
+@export("ebru_coverage_rows")
+pub fn ebru_coverage_rows(ops:[f32],mut mask:[u8],width:u32,height:u32,start:u32,rows:u32) -> u32 {
+    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS { return 0 }
+    let w=width.to_u64()
+    let h=rows.to_u64()
+    if mask.len()!=w*h {return 0}
+    for y in 0..h {
+        for x in 0..w {
+            let p=Point { x:(x.to_f32()+0.5)/height.to_f32(),y:((start.to_u64()+y).to_f32()+0.5)/height.to_f32() }
+            let c=sample(ops,p,0x1000000,width.to_f32()/height.to_f32())
+            mask[y*w+x]=if c==0x1000000 {0} else {255}
+        }
+    }
+    1
+}
+
+test "coverage does not erase ground-coloured pigment" {
+    let ops:[f32;8]=[0.0,0.5,0.5,0.2,15656140.0,0.0,0.0,0.0]
+    let a:Vec<u8>=Vec.filled(10*10,0)
+    assert ebru_coverage_rows(ops,mut a.items.slice_mut(0,100),10,10,0,10)==1
+    assert a[0]==0
+    assert a[5*10+5]==255
+}

@@ -1,0 +1,107 @@
+namespace core
+
+// EXPERIMENT ONLY. A fixed rectangular free-slip streamfunction-vorticity
+// diffusion model. No nonlinear vorticity advection, momentum forcing,
+// surface tension, or pressure calculation; not used by ebru_render.
+// ψ solves Δψ=-ω (Dirichlet). ω_t=νΔω (Dirichlet approximate free slip).
+// Incompressibility is enforced by u=(ψ_y,-ψ_x), not a pressure projection.
+
+fn lab_psi(p:Point,events:[f32],aspect:f32)->f32 {
+    let s:f32=0.0
+    for i in 0..events.len()/8 {
+        let j=i*8
+        let r=events[j+3]
+        let x=p.x-events[j+1]
+        let y=p.y-events[j+2]
+        let q=(x*x+y*y)/(r*r)
+        if q>=1.0 {continue}
+        let w=r*0.45
+        let l=std.num.clamp(p.x/w,0.0,1.0)
+        let ri=std.num.clamp((aspect-p.x)/w,0.0,1.0)
+        let b=std.num.clamp(p.y/w,0.0,1.0)
+        let top=std.num.clamp((1.0-p.y)/w,0.0,1.0)
+        let mask=l*l*(3.0-2.0*l)*ri*ri*(3.0-2.0*ri)*b*b*(3.0-2.0*b)*top*top*(3.0-2.0*top)
+        let m=1.0-q
+        s+=(events[j+5]*y-events[j+6]*x)*m*m*m*mask
+    }
+    s
+}
+
+// output 6 floats/cell: initial ω, final ω, final ψ, vx, vy,
+// discrete Poisson residual. Row order y=0..1. Test-only public ABI.
+@export("ebru_viscous_lab")
+pub fn ebru_viscous_lab(events:[f32],mut out:[f32],wu:u32,hu:u32,a:f32,nu:f32,dt:f32,steps:u32)->u32 {
+    if wu<9 || hu<9 || wu>97 || hu>97 || steps>12 ||
+        !(nu>=0.0 && nu<=0.02 && dt>=0.001 && dt<=0.1) || !flow_group_valid(events,a) {return 0}
+    let w=wu.to_u64()
+    let h=hu.to_u64()
+    let n=w*h
+    if out.len()!=n*6 {return 0}
+    let dx=a/(wu-1).to_f32()
+    let dy=1.0/(hu-1).to_f32()
+    let ax=1.0/(dx*dx)
+    let ay=1.0/(dy*dy)
+    let psi:Vec<f32>=Vec.filled(n,0.0)
+    let omega:Vec<f32>=Vec.filled(n,0.0)
+    let rhs:Vec<f32>=Vec.filled(n,0.0)
+    let tmp:Vec<f32>=Vec.filled(n,0.0)
+    for y in 1..h-1 {
+        for x in 1..w-1 {
+            psi[y*w+x]=lab_psi(Point{x:x.to_f32()*dx,y:y.to_f32()*dy},events,a)
+        }
+    }
+    for y in 1..h-1 {
+        for x in 1..w-1 {
+            let j=y*w+x
+            omega[j]=-(ax*(psi[j-1]+psi[j+1]-2.0*psi[j])+ay*(psi[j-w]+psi[j+w]-2.0*psi[j]))
+            out[j*6]=omega[j]
+        }
+    }
+    let rx=nu*dt*ax
+    let ry=nu*dt*ay
+    let dn=1.0+2.0*(rx+ry)
+    for _ in 0..steps.to_u64() {
+        // Backward Euler diffusion, 50 Jacobi sweeps; residual checked
+        // by independent QA. Stable for tested ν,dt; no claim arbitrary.
+        for j in 0..n {rhs[j]=omega[j]}
+        for _ in 0..50u64 {
+            for y in 1..h-1 {
+                for x in 1..w-1 {
+                    let j=y*w+x
+                    tmp[j]=(rhs[j]+rx*(omega[j-1]+omega[j+1])+ry*(omega[j-w]+omega[j+w]))/dn
+                }
+            }
+            for j in 0..n {omega[j]=tmp[j]}
+        }
+    }
+    // Reconstruct streamfunction using a fixed-boundary Poisson solve.
+    // Weighted Gauss-Seidel SOR; fixed upper bound, measured residual.
+    if steps>0 {
+        let fd=2.0*(ax+ay)
+        for _ in 0..600u64 {
+            for y in 1..h-1 {
+                for x in 1..w-1 {
+                    let j=y*w+x
+                    let q=(omega[j]+ax*(psi[j-1]+psi[j+1])+ay*(psi[j-w]+psi[j+w]))/fd
+                    psi[j]+=1.75*(q-psi[j])
+                }
+            }
+        }
+    }
+    for y in 0..h {
+        for x in 0..w {
+            let j=y*w+x
+            let k=j*6
+            out[k+1]=omega[j]
+            out[k+2]=psi[j]
+            // ψ tangential derivative vanishes exactly on rectangle sides.
+            // One-sided normal derivative permits tangential wall slip.
+            out[k+3]=if y==0 {(psi[j+w]-psi[j])/dy} else if y+1==h {(psi[j]-psi[j-w])/dy} else {(psi[j+w]-psi[j-w])/(2.0*dy)}
+            out[k+4]=if x==0 {-(psi[j+1]-psi[j])/dx} else if x+1==w {-(psi[j]-psi[j-1])/dx} else {-(psi[j+1]-psi[j-1])/(2.0*dx)}
+            if x>0 && x+1<w && y>0 && y+1<h {
+                out[k+5]=ax*(psi[j-1]+psi[j+1]-2.0*psi[j])+ay*(psi[j-w]+psi[j+w]-2.0*psi[j])+omega[j]
+            } else {out[k]=0.0;out[k+5]=0.0}
+        }
+    }
+    1
+}

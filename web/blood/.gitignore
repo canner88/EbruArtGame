@@ -1,4 +1,7 @@
-/ebru-core.wasm
+/ebru-core*.wasm
 /Ebru-Blood-R*.html
 /evidence/
+/r3evidence/
+/node_modules/
+/visual/dist/
 /__pycache__/

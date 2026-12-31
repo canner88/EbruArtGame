@@ -1,0 +1,8 @@
+{
+ "name":"ebru-blood-atelier",
+ "private":true,
+ "type":"module",
+ "scripts":{"build:visual":"vite build --config visual/vite.config.mjs"},
+ "dependencies":{"three":"0.188.0"},
+ "devDependencies":{"vite":"8.4.6"}
+}

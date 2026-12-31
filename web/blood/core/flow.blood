@@ -1,0 +1,234 @@
+namespace core
+
+// Original compact streamfunction pulse, inspired by coordinate advection
+// in Qu et al. (2019), not a Navier-Stokes or BiMocq² implementation.
+// Event ABI: [6,cx,cy,r,0,vx,vy,t], r in tray heights, velocity /s,
+// t in seconds. Keep one event and update elapsed; do not append snapshots.
+// Each pulse is separable in time: u(p,t) = U(p)/(1+6t)^2.
+// Its exact integrated amplitude is t/(1+6t); no discrete-time dye loss.
+
+fn flow_valid(c:Point,r:f32,v:Point,t:f32,a:f32) -> bool {
+    a>=0.5 && a<=2.0 && c.x>=0.0 && c.x<=a && c.y>=0.0 && c.y<=1.0 &&
+    r>=0.015 && r<=0.50 && v.x>=-1.5 && v.x<=1.5 && v.y>=-1.5 && v.y<=1.5 &&
+    t>=0.0 && t<=1.5
+}
+
+fn flow_shape(p:Point,c:Point,r:f32,v:Point,a:f32) -> Point {
+    let dx=p.x-c.x
+    let dy=p.y-c.y
+    let rr=r*r
+    let q=(dx*dx+dy*dy)/rr
+    if q>=1.0 || p.x<=0.0 || p.x>=a || p.y<=0.0 || p.y>=1.0 {
+        return Point { x:0.0,y:0.0 }
+    }
+    // Smooth zero value and first derivative at disk rim and tray walls.
+    // This no-slip-like mask keeps streamfunction constant at walls,
+    // without clipping the whole tool disk when it encounters a boundary.
+    let w=r*0.45
+    let l=std.num.clamp(p.x/w,0.0,1.0)
+    let ri=std.num.clamp((a-p.x)/w,0.0,1.0)
+    let b=std.num.clamp(p.y/w,0.0,1.0)
+    let top=std.num.clamp((1.0-p.y)/w,0.0,1.0)
+    let fl=l*l*(3.0-2.0*l)
+    let fr=ri*ri*(3.0-2.0*ri)
+    let fb=b*b*(3.0-2.0*b)
+    let ft=top*top*(3.0-2.0*top)
+    let wx=fl*fr
+    let wy=fb*ft
+    let gx=6.0*(l*(1.0-l)*fr-ri*(1.0-ri)*fl)/w
+    let gy=6.0*(b*(1.0-b)*ft-top*(1.0-top)*fb)/w
+    let m=1.0-q
+    let f=m*m*m
+    let grad=-6.0*m*m/rr
+    let psi=v.x*dy-v.y*dx
+    let mask=wx*wy
+    // u=dψ/dy, v=-dψ/dx: mixed derivatives cancel analytically.
+    Point {
+        x:(v.x*f+psi*grad*dy)*mask+psi*f*wx*gy,
+        y:(v.y*f-psi*grad*dx)*mask-psi*f*gx*wy
+    }
+}
+
+// Integrate a prescribed characteristic, in either direction. Fixed-point
+// implicit midpoint is time-symmetric and area-preserving in the limit
+// of solver convergence; finite iteration error is measured in QA.
+fn flow_map(p:Point,c:Point,r:f32,v:Point,t:f32,a:f32,forward:bool) -> Point {
+    if !flow_valid(c,r,v,t,a) || t<=0.0 { return p }
+    let dx=p.x-c.x
+    let dy=p.y-c.y
+    if dx*dx+dy*dy>=r*r { return p }
+    let speed=std.f32.sqrt(v.x*v.x+v.y*v.y)
+    if speed<0.000001 { return p }
+    let amp=t/(1.0+6.0*t)
+    // Bound travel relative to support, smooth in elapsed: limit the
+    // initial speed, not the end displacement or the clock itself.
+    let lim=std.num.min(1.0,r*2.8/speed)
+    let travel=amp*lim
+    let ratio=speed*travel/r
+    let steps:u64=if ratio<0.035 {2} else if ratio<0.13 {4} else {8}
+    let h=(if forward {travel} else {-travel})/steps.to_f32()
+    let pos=p
+    for _ in 0..steps {
+        let end=pos
+        for _ in 0..7u64 {
+            let mid=Point{x:(pos.x+end.x)*0.5,y:(pos.y+end.y)*0.5}
+            let u=flow_shape(mid,c,r,v,a)
+            end=Point{x:pos.x+h*u.x,y:pos.y+h*u.y}
+        }
+        pos=end
+    }
+    // Defensive numeric bound (typically inactive; measured by QA).
+    Point{x:std.num.clamp(pos.x,0.0,a),y:std.num.clamp(pos.y,0.0,1.0)}
+}
+
+// Diagnostic/export for public WASM ABI; validates every scalar.
+// Writes a pair of f32 values; direction must be 0 inverse or 1 forward.
+@export("ebru_flow_point")
+pub fn ebru_flow_point(mut out:[f32], x:f32,y:f32,cx:f32,cy:f32,r:f32,vx:f32,vy:f32,t:f32,a:f32,dir:u32) -> u32 {
+    let c=Point{x:cx,y:cy}
+    let v=Point{x:vx,y:vy}
+    if out.len()!=2 || dir>1 || !flow_valid(c,r,v,t,a) || !(x>=0.0 && x<=a && y>=0.0 && y<=1.0) {return 0}
+    let p=flow_map(Point{x:x,y:y},c,r,v,t,a,dir==1)
+    out[0]=p.x
+    out[1]=p.y
+    1
+}
+
+test "zero elapsed, remote pixel and wall are invariant" {
+    let c=Point{x:0.10,y:0.50}
+    let v=Point{x:0.10,y:0.20}
+    let p=Point{x:0.12,y:0.42}
+    let zero=flow_map(p,c,0.2,v,0.0,1.5,true)
+    assert zero.x==p.x && zero.y==p.y
+    let far=flow_map(Point{x:0.8,y:0.8},c,0.2,v,1.0,1.5,true)
+    assert far.x==0.8 && far.y==0.8
+    let wall=flow_map(Point{x:0.0,y:0.5},c,0.2,v,1.0,1.5,true)
+    assert wall.x==0.0 && wall.y==0.5
+}
+
+test "pulse moves along impulse and progressively damps" {
+    let c=Point{x:0.75,y:0.50}
+    let v=Point{x:0.28,y:0.0}
+    let p=flow_map(c,c,0.2,v,0.15,1.5,true)
+    let q=flow_map(c,c,0.2,v,0.75,1.5,true)
+    let s=flow_map(c,c,0.2,v,1.5,1.5,true)
+    assert p.x>c.x && q.x>p.x && s.x>q.x
+    assert s.x-q.x < (q.x-p.x)*0.5
+    assert p.y==0.5 && s.y==0.5
+}
+
+test "forward inverse are consistent even at wall" {
+    let c=Point{x:0.06,y:0.09}
+    let v=Point{x:0.5,y:-0.7}
+    for i in 0..31u64 {
+        for j in 0..31u64 {
+            let p=Point{x:i.to_f32()*0.01,y:j.to_f32()*0.01}
+            let q=flow_map(p,c,0.23,v,1.5,1.5,true)
+            let b=flow_map(q,c,0.23,v,1.5,1.5,false)
+            let dx=b.x-p.x
+            let dy=b.y-p.y
+            assert dx*dx+dy*dy<0.00000001
+            assert q.x>=0.0 && q.x<=1.5 && q.y>=0.0 && q.y<=1.0
+        }
+    }
+}
+
+// Optional concurrent field: adjacent kind-6 events with the same positive
+// exact tag (ops[4]) and identical elapsed t represent one shared pulse.
+// At most 4 sources, same start/time/decay. ψ=sum ψ_i. No sequential
+// per-source RGB or position update. Only source characteristics, not CFD.
+fn flow_group_valid(events:[f32],a:f32) -> bool {
+    let n=events.len()/8
+    if n<1 || n>4 || events.len()!=n*8 {return false}
+    let tag=events[4]
+    let t=events[7]
+    if !(tag>=1.0 && tag<=1000000.0) || tag.to_u32().to_f32()!=tag {return false}
+    for i in 0..n {
+        let j=i*8
+        if events[j]!=6.0 || events[j+4]!=tag || events[j+7]!=t {return false}
+        if !flow_valid(Point{x:events[j+1],y:events[j+2]},events[j+3],Point{x:events[j+5],y:events[j+6]},t,a) {return false}
+    }
+    true
+}
+
+fn flow_group_map(p:Point,events:[f32],a:f32,forward:bool) -> Point {
+    if !flow_group_valid(events,a) || events[7]<=0.0 {return p}
+    let n=events.len()/8
+    let support=false
+    let metric:f32=0.0
+    for i in 0..n {
+        let j=i*8
+        let dx=p.x-events[j+1]
+        let dy=p.y-events[j+2]
+        let r=events[j+3]
+        if dx*dx+dy*dy<r*r {support=true}
+        let vx=events[j+5]
+        let vy=events[j+6]
+        metric+=std.f32.sqrt(vx*vx+vy*vy)/r
+    }
+    if !support || metric<0.00001 {return p}
+    let elapsed=events[7]
+    let amp=elapsed/(1.0+6.0*elapsed)
+    let travel=amp*std.num.min(1.0,2.8/metric)
+    let ratio=metric*travel
+    let steps:u64=if ratio<0.035 {2} else if ratio<0.13 {4} else {8}
+    let h=(if forward {travel} else {-travel})/steps.to_f32()
+    let pos=p
+    for _ in 0..steps {
+        let end=pos
+        for _ in 0..7u64 {
+            let mid=Point{x:(pos.x+end.x)*0.5,y:(pos.y+end.y)*0.5}
+            let vx:f32=0.0
+            let vy:f32=0.0
+            for i in 0..n {
+                let j=i*8
+                let u=flow_shape(mid,Point{x:events[j+1],y:events[j+2]},events[j+3],Point{x:events[j+5],y:events[j+6]},a)
+                vx+=u.x
+                vy+=u.y
+            }
+            end=Point{x:pos.x+h*vx,y:pos.y+h*vy}
+        }
+        pos=end
+    }
+    Point{x:std.num.clamp(pos.x,0.0,a),y:std.num.clamp(pos.y,0.0,1.0)}
+}
+
+// Sample a real forward or backward characteristic grid, including exact
+// walls, for independent consistency/Jacobian evaluation. Output pairs
+// interleaved x,y; grid aspect independent of number of nodes.
+@export("ebru_flow_grid")
+pub fn ebru_flow_grid(events:[f32],mut out:[f32],w:u32,h:u32,a:f32,dir:u32) -> u32 {
+    if w<2 || h<2 || w>257 || h>257 || dir>1 || out.len()!=w.to_u64()*h.to_u64()*2 || !flow_group_valid(events,a) {return 0}
+    for y in 0..h.to_u64() {
+        for x in 0..w.to_u64() {
+            let p=Point{x:x.to_f32()*a/(w-1).to_f32(),y:y.to_f32()/(h-1).to_f32()}
+            let q=flow_group_map(p,events,a,dir==1)
+            let j=(y*w.to_u64()+x)*2
+            out[j]=q.x
+            out[j+1]=q.y
+        }
+    }
+    1
+}
+
+@export("ebru_flow_group_point")
+pub fn ebru_flow_group_point(events:[f32],mut out:[f32],x:f32,y:f32,a:f32,dir:u32) -> u32 {
+    if out.len()!=2 || dir>1 || !(x>=0.0 && x<=a && y>=0.0 && y<=1.0) || !flow_group_valid(events,a) {return 0}
+    let q=flow_group_map(Point{x:x,y:y},events,a,dir==1)
+    out[0]=q.x
+    out[1]=q.y
+    1
+}
+
+test "concurrent pulses are not sequential per-source maps" {
+    let a:[f32;16]=[6.0,0.64,0.50,0.23,1.0,0.35,0.09,1.5,6.0,0.81,0.55,0.23,1.0,-0.12,0.32,1.5]
+    let p=Point{x:0.70,y:0.55}
+    let q=flow_group_map(p,a,1.5,true)
+    let b=flow_group_map(q,a,1.5,false)
+    let dx=b.x-p.x
+    let dy=b.y-p.y
+    assert dx*dx+dy*dy<0.00000001
+    let s=flow_map(p,Point{x:0.64,y:0.50},0.23,Point{x:0.35,y:0.09},1.5,1.5,true)
+    let z=flow_map(s,Point{x:0.81,y:0.55},0.23,Point{x:-0.12,y:0.32},1.5,1.5,true)
+    assert (q.x-z.x)*(q.x-z.x)+(q.y-z.y)*(q.y-z.y)>0.0000001
+}

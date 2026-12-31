@@ -1,10 +1,10 @@
-# Ebru Atlası / Blood — bağımsız yeniden yazım R2
+# Ebru Atlası / Blood — R3 hibrit araştırma atölyesi
 
-Deney dalı `experiment/blood-rewrite`. R1 sabit commit `8c17d25e479f00a4955c235068d6349e1bc82209` ve bağımsız HTML'de korunur. Eski WebGL, Unity ve Unreal kodları değiştirilmez. Bu henüz 2B araştırma atölyesidir, tam oyun değil.
+Deney dalı `experiment/blood-rewrite`. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3, gerçek bağımsız Blood WASM motoru ve Three.js 3B Web Light atölye adayını birleştirir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
 
-## Kullanım
+## Derleme / kullanım
 
-Blood **0.0.28** ([resmî sürüm](https://github.com/anomalyco/blood/releases/tag/v0.0.28)), Clang 16+, wasm-ld, Python 3, Node 22+. Linux x64 ve Clang 19 doğrulandı. HTML'yi Edge/Chrome'da açmak için derleyici veya internet gerekmez.
+Blood **0.0.28** ([resmî sürüm](https://github.com/anomalyco/blood/releases/tag/v0.0.28)), Clang 16+, wasm-ld, Node.js 22.13+ veya 24, Python 3. Linux x64 Clang 19 ile doğrulandı. Three.js 0.188.0 ve Vite 8.4.6 kesin bağımlılıklar. Ücretsiz çevrimdışı tek HTML için:
 
 ```sh
 cd core
@@ -14,39 +14,41 @@ blood test
 blood lint
 blood build --release --emit cdylib --target wasm32 -o ../ebru-core.wasm
 cd ..
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build:visual
 python3 pack.py
-node qa.mjs
-# İsteğe bağlı gerçek Chromium testi: Python playwright, Pillow.
-CHROMIUM_PATH=/path/to/chromium python3 qa-browser.py
-# Video karşılaştırma numerikleri için NumPy.
-python3 reference/drop-timing-r2.py
 ```
 
-`Ebru-Blood-R2.html` çevrimdışı tek dosya olarak oluşur. 5 desen, 3 renk ailesi, seed, 4 alet, 3 göreli malzeme ayarı, 320 işlem sınırı, geri al/temizle ve 1500×1000 PNG. Damla/serpme tıkla; biz/tarak sürükle. Worker ile ana arayüz yüksek çözünürlüklü piksel hesabını beklerken kilitlenmez; gerçek zamanlı FPS iddiası yoktur.
+`Ebru-Blood-R3.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 8 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
 
-## R2 fizik
+## Gerçekleşen R3
 
-- `core/main.blood` — her damla, tarak, biz/drag, serpme ve renk pikseli gerçek Blood WASM. JS yalnız dosya arayüzü, zamanlama, işaretçi, WASM taşıma ve Canvas.
-- Sonlu tepsi: merkezden duvar boyunca uzaklığı L olan ışında R yarıçaplı yeni damla için r_old² = L²(r_new² − R²)/(L² − R²). Damlaya denk gelmeyen duvar noktası yerinde kalır; eski film sıkıştırılmış alanı doldurur. Bu, fiziksel film kütlesi korunuyor demek değildir. Duvarla kesişen yeni pigment duvara temas edebilir.
-- Tarak: otomatik desen için sınırlanmış Möbius ters kayma; manuel sürükleme için yedi diş bandı çevresinde yerel iz. Sınır dışına kaçış yok ancak sıkıştırma yaklaşık; katı diş/pigment çarpışması değil. Biz: kompakt, iç bölgede diverjanssız hız alanı, 3 RK2 geri adım ve güvenli duvar yarıçapı. Sonlu adım alan hatası ve gerçek diş fiziği ayrıca test gerektirir.
-- Yayılma: önceki görsel ölçülerin video perspektifi, kimyası ve gerçek denge yarıçapı bilinmiyor. 3.1 sn olağan damla ve .58 sn serpme oyun zamanlaması; malzemeye bağlı göreli yarıçap/süre. [Ayrıntılı karşılaştırma](reference/R2-DROP-TIMING-EVIDENCE.md). Gerçek laboratuvar damlasının 30+ sn yayıldığı [birincil tez grafiğinden](https://sun-yue.com/assets/pdf/thesis/sun_phd_ch4.pdf) görüldü; bu bir oyun kolaylığıdır, fiziksel sabit değil.
-- Aynı kısmi gözlenen son genişliğe normalizasyonda Garip Ay iç örnek hatası %18.52→%6.24; Great Big Story %28.59→%1.72; serpme %25.97→%3.17. Kimya/ölçek/son denge kontrollü bağımsız video olmadığı için tam kalibrasyon değil. Ters klipler arası tutma deneyinde R2 her zaman üstün çıkmadı, ayrıntılar referans dosyasında.
-- Kitre, öd, pigment yoğunluğu ayrı ayarlar ve formüller; gerçek birim veya kimyasal deney doğrulaması yok.
-- Desen: daha küçük temeller, 64 ince serpme, yeni Şal esintisi ve Hatip esintisine dört yönlü yerel çekiş. Bunlar tarihsel desenlerin nihai rekonstrüksiyonu değildir.
+- **Matematiksel marbling:** Jaffer'ın üstel diş etkisinden esinlenen özgün periyodik seri ve aynı/karşılıklı taraklar. Periyot ortalaması çıkarılarak yığılma azaltıldı. Kabuk, karşılıklı buket, kuş kanadı esintileri; yeni küçük katmanlar ve Hatip rozet varyasyonu. 2 seed × 8 desen gerçek WASM: 273–302 işlem; %93.98–96.42 pigment, ham pikselde palet dışı renk sıfır; optik AA değişimi yalnız kenar. Estetik/tarihsel birebir kabul ayrı.
+- **Zamanla sönen canlı akış:** yerel kompakt streamfunction, analitik sönümlenen faz, geri izlenen implicit midpoint karakteristikleri. Aynı tag'e sahip en fazla dört darbe gerçekten toplam hız alanı olarak çalışır. Üfleme sürükle ve isteğe bağlı otomatik doğal esinti 1.5 sn. Raster RGB tekrar tekrar taşınmaz. Sayısal testte 4455 nokta, 0 taşma, ileri-geri hata en çok 1.76e-7 tekne yüksekliği, ayrık Jacobian p95 hatası 0.000138. 144×96 deneyinde 4 özgün renk, 0 palet dışı; aynı alanı 12 bilinear RGB adımında taşıyan kıyas 289 renk ve 796 palet dışı piksel. Bu tam BiMocq² veya Navier–Stokes değildir.
+- **Performans:** paralel satır döşemeleri, AA için komşu satır halosu. 720×480 gerçek WASM, aynı pikselin byte-exact eşitliği; iki bulut CPU koşusunda ham 1.54–1.82 kat, AA 2.05–2.11 kat; son ham 1788→1162 ms, AA 4103→1948 ms. Daha karmaşık R3'ün mutlak hızı R2'den yüksek iddiası yok. İşçi iptalinde eski hesaplar kesilir, bekleme sınırı var. Gerçek RTX/FPS kabulü açık.
+- **Reçete:** önceki işlemin yarıçapı/gücü/rengi, sıralama/silme; geri al/yinele; boyutu/kind/sonlu parametreleri kontrol edilen JSON içe/dışa aktarımı. Kayıtlar yalnız kullanıcı indirdiğinde dosya olur. Her işlemin tüm parametrelerini elle düzenleme henüz yok.
+- **3B:** fiziksel ölçü hissi, ceviz masa, eskitilmiş metal tekne, özgün İznik-esintili çini, boya kapları, 200 fırça lifi, 19 tarak dişi. Üstten 90° ve perspektif; gerçek Blood pigment Canvas'ı su yüzeyi. Ayrı native kapsama maskesi sayesinde tabanla tam aynı RGB'de boya bile örtülü kalır; berraklık ve isteğe bağlı ince pigment yüzey dokusu yalnız 3B optiği etkiler, PNG kaydı değişmez. Doku kapalı olduğunda örtülü pigment RGB aynen korunur. Yüzey koordinatında gerçek çizim yapılır. Çizimin ortasında çıkmak/Escape durumunda aktif işlemin iptali/geri dönüş kapısı vardır.
 
-## Doğrulama
+## Tekrarlanabilir QA
 
-Gerçek 12 Blood testi, check, lint ve wasm32 build; aynı seed 1428, beş desen, 184/186/187/188/197 işlem. 720×480 renk kapsaması %97.58–98.39, sadece palet+zemin renkleri, 100% opak piksel. R1'deki %99.9 kapsama burada bilinçli olarak duvar alanı korumasından ödün vermiyor; daha düşük kapsama estetik kayıp veya kazanç tek başına değildir. 720×480 hesapları bulut CPU/WASM'da yaklaşık 0.6–1.94 sn (ham piksel, farklı koşu ölçüleri); R1'den yavaş. Worker ana iş parçacığını ayırır, algoritmayı hızlandırmış sayılmaz.
+```sh
+node qa-flow.mjs
+node qa-tiles.mjs
+node qa-pattern-r3.mjs r3evidence/patterns
+# Opsiyonel R2 karşılaştırması: EBRU_R2_WASM=/path/to/r2.wasm node qa-pattern-r3.mjs
+CHROMIUM_PATH=/path/to/chromium python3 qa-browser-r3.py
+CHROMIUM_PATH=/path/to/chromium python3 qa-atelier-r3.py
+CHROMIUM_PATH=/path/to/chromium python3 qa-finish-r3.py
+```
 
-Ayrı optik geçiş, yalnız kategorik piksel kenarlarında dört alt örnek alır; ham pigment alanı değişmez. WASM 240×160 kontrolünde iç bölge değişimi sıfır.
+Python Playwright ve Chromium gerekir; 3B için WebGL2. 24 Blood testi, check/lint/build; 16 gerçek WASM desen; gerçek file:// Chromium 282 işlemli buket, üfleme/undo/redo, reçete JSON, geçersiz kayıt korunması, pipet/renksiz halka/yassı fırça, PNG, mobil ve WebGL 3B girişleri. Erlik kapanış hatasını saptadı; Escape sonrası 2B yeniden çizim regresyonu geçti. Yazılım WebGL (SwiftShader) ile doğrulandı, RTX 4060 ve iş PC'si performansı reddedilmiş değil ama doğrulanmadı. 3B görünüm stilize Web Light adayı, fotogerçek değil.
 
-Gerçek file:// Chromium: otomatik 187 hareket tamamlandı; durdur/temizle; manuel damla; biz 15 ve tarak 10 yerel örnekli sürükleme; 103 örnekli hızlı tek olayda yol; 10 gerçek serpme; tek seferde tüm çizgiyi geri alma; 1500×1000 PNG; animasyonda ihracat kilidi; sağ tık yok; mobil taşma yok; JS hata yok. R1 ve R2'yi farklı cihaz/çözünürlükte ölçmeden üretim kabulü yok.
+## Referanslar ve açık kalanlar
 
-## Kalan aşamalar
+- [Amanda Ghassaei: Digital Marbling](https://blog.amandaghassaei.com/2022/10/25/digital-marbling/)
+- [Aubrey Jaffer: Mathematical Marbling](https://people.csail.mit.edu/jaffer/Marbling/Mathematics)
+- [Qu ve diğerleri: BiMocq²](https://doi.org/10.1145/3306346.3322945)
 
-1. R3: fizik testleri ve bağımsız, sabit kamera/ölçekli, son yarıçapı görülen video ölçümleri; kontrollü denge, daha iyi desen kompozisyonu (çiçek ve Hatip), gerçek tarak dişlerinin geometrik ve fiziksel temas doğrulaması.
-2. R4: Blood için yüksek çözünürlüklü kenar örnekleme optimizasyonu ve performans (WASM SIMD / tile / önbellek). Şeffaf su, pigment optiği ve 3B aletler (el/kol yok). Beş tekne oranı, 90° üst kamera, gerçek materyal referansları.
-3. R5: Modern minimal Three.js web stüdyo; kaliteli Osmanlı atölyesi, kağıda aktarım, kayıt, atölye/öğretim ve kariyer. Hat, tezhip, cilt ayrı.
-4. Unreal PC: ortak işlemler ve seed sözleşmesi, native Blood veya uygun FFI; RTX 4060 testleri; Bloodshot referans render ayrı değerlendirilir.
+R3 kaynak çalışmaları `reference/r3/` altında. Ayrı sayısal viskozite laboratuvarı üretimde **kullanılmaz**. 49×33 gerçek WASM deneyinde 0.60 sn'de girdap L2 oranı 0.213; Poisson artık 5.4e-6 ve duvar normale sıfır (sentetik alan). Tam nonlinear vorticity taşınımı, basınç, uzun süreli iki seviyeli grid eşlemesi, yüzey gerilimi ve gerçek fizik/kimya kalibrasyonu yok. Deneme için core'un ayrı kopyasına `reference/r3/flow-grid-lab.blood` eklenir, FFI'ye `ebru_viscous_lab` eklenip `ebru-core-lab.wasm` olarak derlenir; `node qa-flow-lab.mjs` çalıştırılır. Üretim çekirdeğine eklenmez.
 
-Her aşama Erlik bağımsız kalite kontrolü, gerekli düzeltmeler ve tekrar testten sonra devam eder. Eski R9 ve R1 geri dönüş noktalarıdır.
+Sonraki kalite kapıları: gerçek overhead video kalibrasyonu ve canlı grid fizik; görsel olarak daha doğal geleneksel çiçekler (Hatip/lale/karanfil), ince pigment doku ve gerçekçi su; 7 aracın analitik davranışlarını gerçek temas/kimya ile doğrulama; tekne boyları ve kâğıda transfer; oyun/kariyer ve ayrı hat, tezhip, cilt; gerçek RTX performansı; sonra Unreal PC tam sürümü. Her aşama bağımsız Erlik QA ve kullanıcı görsel onayı gerektirir. Bloodshot yalnız ileride referans render/asset adayı; bu çalışmada kullanılmadı.
