@@ -14,12 +14,18 @@
 @media(max-width:780px){.panel{position:static;max-height:none}.shell{gap:10px}.work{gap:10px}}
 /* R7 workshop hub. Preserve the dominant drawing area. */
 .r7-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;background:#1e211d;border:1px solid #3c4037;border-radius:10px}.r7-nav>span{font-size:11px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-right:3px}.r7-nav button{font-size:12px;padding:8px 11px}.r7-nav button:hover{border-color:var(--gold);color:#f7ddac}.r7-nav button:disabled{opacity:.5}.r7-dialog{width:min(1080px,96vw);max-height:92vh;overflow:auto;background:#242622;color:var(--paper);border:1px solid #70614a;border-radius:14px;padding:18px;box-shadow:0 24px 85px #0009}.r7-dialog::backdrop{background:#0d100dd9}.r7-dialog .r7-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}.r7-dialog .r7-head h2{font:24px Georgia;margin:0}.r7-dialog .rt-timeline .rt-footer{position:sticky;bottom:0;z-index:2;background:#242622;padding:10px 0 2px;border-top:1px solid #45473d}.r7-module{min-width:0}.r7-module canvas,.r7-module img{max-width:100%;height:auto}.r7-module button{white-space:normal}.r7-module textarea,.r7-module select,.r7-module input{max-width:100%}.r7-module textarea{background:#1b1e1b;color:var(--paper);border:1px solid var(--border);border-radius:6px;padding:9px}.r7-module [aria-live]{overflow-wrap:anywhere}@media(max-width:600px){.r7-dialog{width:96vw;padding:10px;max-height:94vh}.r7-nav>span{width:100%}.r7-nav button{flex:1 1 105px}.r7-dialog .r7-head h2{font-size:20px}}
-</style></head><body><header><div class="title"><div class="mark">✦</div><div><h1>Ebru Atlası</h1><small>Blood R7 / sanat atölyesi</small></div></div><div id="engine" class="badge">Motor yükleniyor</div></header>
+/* R8: persistent close affordance and accessible modal heading. */
+#r7Dialog>.r7-head{position:sticky;top:-18px;z-index:12;background:#242622;margin-top:-4px;padding-top:8px}
+#r7Dialog #r7Close{flex:none;min-height:40px}
+#r7Dialog .r7-module [data-r7m="close"],#r7Dialog .r7-module [data-r7="close"]{display:none}
+#r7Dialog :focus-visible{outline:2px solid #e1c389;outline-offset:2px}
+@media(max-width:600px){#r7Dialog>.r7-head{top:-10px;padding-top:6px}#r7Dialog .r7-module{font-size:14px}}
+</style></head><body><header><div class="title"><div class="mark">✦</div><div><h1>Ebru Atlası</h1><small>Blood R8 / sanat atölyesi</small></div></div><div id="engine" class="badge">Motor yükleniyor</div></header>
 <div class="shell"><aside class="panel"><h2>Atölye</h2><div class="section"><label for="theme" class="label">Renk koleksiyonu</label><select id="theme"><option value="0">Osmanlı — mercan ve zümrüt</option><option value="1">Mavi çini</option><option value="2">Akşam — mürdüm ve bakır</option></select><p></p><div class="swatches" id="swatches"></div><div class="row" style="margin-top:10px"><input type="color" id="customColor" value="#923d47" aria-label="Özel pigment"><button id="customUse" class="compact">Özel renk</button></div></div>
 <div class="section"><span class="label">Aletler</span><div class="row"><button class="toolbtn active" data-tool="drop">Biz · damla</button><button class="toolbtn" data-tool="comb">Tarak</button><button class="toolbtn" data-tool="swirl">Biz · çekiş</button></div><div class="row" style="margin-top:8px"><button class="toolbtn" data-tool="spray">At kılı fırça · serpme</button><button class="toolbtn" data-tool="air">Üfleme</button></div><div class="row" style="margin-top:8px"><button class="toolbtn" data-tool="pipette">Pipet</button><button class="toolbtn" data-tool="broad">Yassı fırça</button><button class="toolbtn" data-tool="ring">Halka</button></div><p class="hint">Damla, pipet, serpme ve halka için tıkla; biz, tarak, yassı fırça ve üfleme için sürükle.</p><p></p><label class="label" for="toolProfile">Alet ön ayarı</label><select id="toolProfile" aria-label="Alet boyut ve güç ön ayarı"></select><p class="hint" id="toolProfileHint"></p><label class="label" for="radius">Alet boyutu / aralık</label><div class="num"><input type="range" class="range" id="radius" min="2" max="20" value="8"><output id="size">8</output></div><label class="label" for="force">Çekiş şiddeti</label><div class="num"><input type="range" class="range" id="force" min="1" max="10" value="5"><output id="power">5</output></div><label class="hint" style="display:block;margin:9px 0"><input type="checkbox" id="nonlinearAir"> Çözücülü üfleme (deneysel, daha yavaş)</label></div><div class="section"><label class="label" for="style">Otomatik desen</label><select id="style"><option value="0">Battal</option><option value="1">Gelgit</option><option value="2">Taraklı</option><option value="3">Hatip esintisi</option><option value="4">Şal esintisi</option><option value="5">Kabuk esintisi</option><option value="6">Karşılıklı buket esintisi</option><option value="7">Kuş kanadı esintisi</option><option value="8">Lale esintisi</option><option value="9">Karanfil esintisi</option><option value="10">Sümbül esintisi</option></select><p class="hint">Aynı tohum, aynı desen.</p><div class="num"><input type="number" min="0" max="4294967295" id="seed" value="1428" aria-label="Desen tohumu"><button id="random" title="Yeni varyasyon">↻</button></div><p></p><button id="auto" class="primary">Desen oluştur</button><p class="hint" id="autohint">Blood, damlaların sırasını ve büyüklüğünü belirler.</p><label class="hint"><input type="checkbox" id="breeze"> Doğal akış esintisi</label><label class="label" for="planMode" style="margin-top:8px">Kompozisyon motoru</label><select id="planMode"><option value="art">Sanatkâr (R6)</option><option value="smart">Akıllı (R5)</option><option value="classic">Klasik (R4)</option></select><input id="smartPlan" type="checkbox" checked hidden aria-hidden="true" tabindex="-1"></div>
 <details class="section" id="traySettings"><summary>Tekne ve taban</summary><label for="trayFormat" class="label">Tekne biçimi</label><div class="tray-controls"><select id="trayFormat"><option value="3:2">3:2 · Atölye</option><option value="4:3">4:3 · Klasik</option><option value="16:9">16:9 · Geniş</option><option value="1:1">1:1 · Kare</option><option value="99:70">A4 · Yatay</option><option value="70:99">A4 · Dikey</option><option value="2:3">2:3 · Dikey</option><option value="3:4">3:4 · Dikey</option><option value="9:16">9:16 · Dikey</option></select><button id="trayRotate" class="compact" title="Yeni tekneyi dikey/yatay yap">↻ Yön</button></div><button id="trayApply" style="width:100%;margin-top:8px" class="compact">Yeni boş tekne</button><p class="hint">Biçim değişimi yeni yüzey açar; eski eser Geri al ile korunur.</p><label class="label" for="linerStyle" style="margin-top:13px">Tekne tabanı · 3B</label><select id="linerStyle"><option value="metal">Metal</option><option value="copper">Bakır</option><option value="stone">Açık taş</option><option value="wood">Ahşap</option><option value="black">Siyah</option></select></details><details class="section" id="materialSettings"><summary>Malzeme ve deney ayarları</summary><span class="label">Kitre ve pigment (deneysel)</span><label class="label" for="materialPreset">Malzeme ön ayarı</label><select id="materialPreset"><option value="custom">Serbest ayar</option><option value="balanced">Dengeli</option><option value="dense">Yoğun kitre</option><option value="loose">Açık kitre / akışkan</option><option value="strong">Fazla öd</option><option value="heavy">Yoğun pigment</option></select><p></p><label class="hint" style="display:block;margin-bottom:10px"><input type="checkbox" id="observedTiming"> Deney örneği: 32 sn + öd aralığı (yaklaşık)</label><p class="hint">Gözlenen 32 sn yayılma penceresi ve yaklaşık öd oranı etkisi; doğrulanmış kimya veya evrensel denge süresi değildir.</p><label for="kitre">Kitre yoğunluğu</label><div class="num"><input type="range" id="kitre" class="range" min="0" max="100" value="50"><output id="kitreOut">50</output></div><label for="od">Öd oranı</label><div class="num"><input type="range" id="od" class="range" min="0" max="100" value="50"><output id="odOut">50</output></div><label for="density">Pigment yoğunluğu</label><div class="num"><input type="range" id="density" class="range" min="0" max="100" value="50"><output id="densityOut">50</output></div><p class="hint">Göreli etkiler, gerçek kimyasal ölçü birimi değildir.</p></details><details class="section" id="academy"><summary>Ebru alıştırması</summary><p class="hint">Bu çalışma için yalnızca tamamlanan elle yapılan hareketleri sayar. Otomatik desen ve dışarıdan yüklenen eser ders puanı sayılmaz.</p><ul id="lessonList" class="lesson-list"></ul><p class="hint" id="lessonStatus" aria-live="polite"></p></details></aside>
 <main class="work"><nav class="r7-nav" aria-label="Sanat atölyesi"><span>Sanat atölyesi</span><button type="button" id="r7Mentor">Akıllı usta</button><button type="button" id="r7Timeline">Zaman çizelgesi</button><button type="button" id="r7Prep">Malzeme hazırlığı</button><button type="button" id="r7Career">Kariyer</button><button type="button" id="r7Collection">Eser koleksiyonu</button></nav><div class="toolbar"><div><small id="trayLabel">TEKNE / 3:2</small><div style="font-family:Georgia;font-size:20px;margin-top:4px">Pigment yüzeyi</div></div><div class="row"><button id="undo">Geri al</button><button id="redo">Yinele</button><button id="clear">Temizle</button><button id="save">PNG aktar</button><button id="recipeOpen">Reçete</button><button id="galleryOpen">Galeri</button><button id="paperOpen">Kâğıda al</button><button id="atelierOpen">3B atölye</button></div></div><div class="tray"><div class="tray-inner"><canvas id="paint" width="1200" height="800" aria-label="Ebru çizim yüzeyi"></canvas></div></div><div class="status" id="status" aria-live="polite"></div><div class="foot">Yeni, bağımsız Blood 0.0.28 / WebAssembly çekirdeği. Damlalar mevcut filmi yer değiştirerek açılır; tarak ve biz, renkleri yumuşatmadan yeniden konumlandırır. Hassas tarak, zamanla sönen akış ve kâğıda aktarım prototipidir. Damla zamanlaması yaklaşık modeldir. Kâğıt emilimi yaklaşık, deneysel modeldir; gerçek malzeme ölçümü ve Unreal bağlantısı henüz doğrulanmadı.</div></main></div>
-<dialog id="r7Dialog" class="r7-dialog"><div class="r7-head"><div><h2 id="r7Title">Atölye</h2><small id="r7Subtitle">Gerçek Blood çizim verisi · yerel</small></div><button id="r7Close" type="button">Kapat</button></div><div class="r7-module" id="r7Body"></div></dialog>
+<dialog id="r7Dialog" class="r7-dialog" aria-labelledby="r7Title" aria-describedby="r7Subtitle"><div class="r7-head"><div><h2 id="r7Title">Atölye</h2><small id="r7Subtitle">Gerçek Blood çizim verisi · yerel</small></div><button id="r7Close" type="button">Kapat</button></div><div class="r7-module" id="r7Body"></div></dialog>
 <dialog id="recipeDialog" style="width:min(650px,95vw);background:#242622;color:var(--paper);border:1px solid #5c5647;border-radius:12px;padding:20px;max-height:88vh;overflow:auto"><div class="toolbar"><div><h2 style="margin:0">Desen reçetesi</h2><small>Bir işlemi değiştir, sırasını ayarla ve yeniden hesapla.</small></div><button id="recipeClose">Kapat</button></div><p><label class="label" for="recipeOps">Desen işlemleri</label><select id="recipeOps" size="8" style="height:200px;width:100%"></select></p><div class="row"><label>Yarıçap / aralık<input id="opRadius" type="number" min="0.001" max="2" step=".001" style="width:100%"></label><label>Güç<input id="opStrength" type="number" min="-8" max="8" step=".01" style="width:100%"></label><label>Renk<input type="color" id="opColor" style="width:100%;height:42px"></label></div><p class="hint" id="recipeMessage" aria-live="polite"></p><div class="row"><button id="opApply">Uygula</button><button id="opUp">↑ Önce</button><button id="opDown">↓ Sonra</button><button id="opDelete">Sil</button></div><p></p><div class="row"><button id="recipeSave">JSON indir</button><button id="recipeLoad">JSON aç</button><input id="recipeFile" type="file" accept=".json,application/json" hidden></div></dialog>
 <dialog id="atelierDialog" style="width:min(1390px,96vw);max-width:96vw;max-height:94vh;overflow:auto;background:#171d1a;color:var(--paper);border:1px solid #5c5647;border-radius:12px;padding:16px"><div class="toolbar"><div><h2 style="margin:0">İznik atölyesi</h2><small>Gerçek Blood pigment yüzeyi · el/kol yok</small></div><div class="row"><button id="atelierTop">90° üstten</button><button id="atelierPerspective">3B açı</button><button id="atelierClose">Kapat</button></div></div><div class="row" style="flex-wrap:wrap;margin-top:10px"><button data-atelier-tool="drop">Damla</button><button data-atelier-tool="swirl">Biz çekiş</button><button data-atelier-tool="comb">Tarak</button><button data-atelier-tool="spray">Serpme</button><button data-atelier-tool="air">Üfleme</button><button data-atelier-tool="pipette">Pipet</button><button data-atelier-tool="broad">Yassı fırça</button><button data-atelier-tool="ring">Halka</button></div><div id="atelierStage" style="width:100%;height:clamp(320px,68vh,820px);margin:12px 0;border-radius:9px;overflow:hidden;background:#253029;position:relative"></div><div class="toolbar"><label>Kitre optik berraklığı <input id="clarity" type="range" min="0" max="100" value="85"></label><label>Pigment yüzey dokusu <input id="filmFinish" type="range" min="0" max="100" value="35"></label><span id="atelierStatus" role="status">Görünüm hazırlanıyor…</span></div><p class="hint">Su yüzeyinde mevcut aletle çiz; sağdaki desteklenen aletleri seç. Berraklık sadece görünümü etkiler, PNG'yi değiştirmez.</p></dialog>
 <dialog id="paperDialog" style="width:min(1000px,95vw);background:#242622;color:var(--paper);border:1px solid #5c5647;border-radius:12px;padding:18px;max-height:94vh;overflow:auto"><div class="toolbar"><div><h2 style="margin:0">Kâğıda aktarım</h2><small>Blood filminden ayrı baskı görünümü</small></div><button id="paperClose">Kapat</button></div><div class="toolbar" style="margin:14px 0"><label>Kâğıt türü <select id="paperType" style="width:auto;max-width:100%"></select></label><label><input id="paperMirror" type="checkbox"> Aynala</label><label><input id="paperAbsorb" type="checkbox" checked> Yaklaşık kâğıt emilimi</label><button id="paperSave" disabled>Baskı PNG indir</button></div><div style="padding:20px;background:#171a18;border-radius:8px;box-shadow:inset 0 1px 12px #0006"><canvas id="paperCanvas" width="900" height="600" style="aspect-ratio:3/2;cursor:default;box-shadow:0 8px 24px #0008"></canvas></div><p class="hint" id="paperStatus" role="status">Kâğıt hazırlanıyor…</p><p class="hint">Beş kâğıt türünün emilim ve doku modeli yaklaşıktır; ölçülmüş fiziksel emilim değildir. Teknedeki desen ve ham PNG değişmez.</p></dialog>
@@ -168,8 +174,7 @@ async function auto(){
  if(running){stop();await settle();return}
  if(!allowRecipe())return
  checkpoint();academyEvents=[];const mine=++token;running=true;$('auto').textContent='Durdur';busyControls();
- const mode=$('planMode').value,planner=mode==='art'&&typeof core.planArt==='function'?core.planArt:mode!=='classic'&&typeof core.planSmart==='function'?core.planSmart:core.plan;
- const plan=planner(+$('style').value,+$('theme').value,+$('seed').value,trayAspect()), total=plan.length/STRIDE;const material=knobs();for(let i=0;i<plan.length;i+=STRIDE){if(plan[i]===0)plan[i+3]=core.materialRadius(plan[i+3],...material)}
+ const mode=$('planMode').value,aspect=trayAspect(),planned=materialR8Plan(core,mode,+$('style').value,+$('theme').value,+$('seed').value>>>0,aspect,captureRecipe().settings),plan=planned.base,total=plan.length/STRIDE;
  const step=Math.max(2,Math.ceil(total/26));
  actions=new Float32Array(0);await display(actions,true);
  for(let end=step;end<=total+step;end+=step){
@@ -186,13 +191,11 @@ async function auto(){
    if(count===total)break;
    await pause(25);
  }
- if(mine===token&&$('breeze').checked&&actions.length/STRIDE+2<=LIMIT){
+ if(mine===token&&planned.breezeApplied){
    const initial=actions.slice(),start=performance.now();
    while(mine===token){
      const t=Math.min(1.5,(performance.now()-start)/1000);
-     const a=new Float32Array(initial.length+2*STRIDE);a.set(initial);
-     // Two concurrent weak air impulses (group tag 1, same elapsed time).
-     a.set([6,trayAspect()*.3533333333,.38,.29,1,.14,.05,t,6,trayAspect()*.64,.61,.28,1,-.11,-.045,t],initial.length);
+     const a=t>=1.5?planned.actions:materialR8Breeze(initial,aspect,t);
      await display(a,true);if(mine!==token)return;
      status('Doğal akış · '+t.toFixed(2)+' sn');
      if(t>=1.5){actions=a;break}
@@ -491,7 +494,7 @@ function restoreSettings(settings){if(!settings||typeof settings!=='object')retu
  $('materialPreset').value=mp&&mp.every((v,i)=>v===+$(['kitre','od','density'][i]).value)?settings.materialPreset:'custom';
  const tp=typeof settings.toolProfile==='string'&&/^[0-4]$/.test(settings.toolProfile)?profiles[tool][+settings.toolProfile]:null;
  $('toolProfile').value=tp&&tp[1]===+$('radius').value&&tp[2]===+$('force').value?settings.toolProfile:'custom';syncSwatches();}
-async function loadRecipe(v){const next=decodeRecipe(v);if(!allowRecipe())return false;checkpoint();try{actions=next.actions;academyEvents=[];setTray(next.trayKey);restoreSettings(next.settings);const ok=await settle();if(ok)recipeRefresh(0);return ok}catch(e){return failTransition(e.message)}}
+async function loadRecipe(v,liveExercise=[]){const next=decodeRecipe(v);if(!allowRecipe())return false;checkpoint();try{actions=next.actions;academyEvents=liveExercise.map(e=>({...e}));setTray(next.trayKey);restoreSettings(next.settings);const ok=await settle();if(ok)recipeRefresh(0);return ok}catch(e){return failTransition(e.message)}}
 function exportRecipe(v,name='Ebru-Recete.json'){downloadBlob(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}),name)}
 $('recipeSave').onclick=()=>{if(allowRecipe())exportRecipe(captureRecipe())};
 $('recipeLoad').onclick=()=>$('recipeFile').click();
@@ -511,7 +514,7 @@ $('gallerySave').onclick=()=>{if(!allowRecipe()||!actions.length||gallery.length
 // R7_MODULES_INLINE
 // All R7 editors use the existing transactional gate. Preview uses independent
 // native tile renders without touching the main canvas, actions or history.
-let r7Epoch=0,r7Cleanup=null,r7Applying=false;
+let r7Epoch=0,r7Cleanup=null,r7Applying=false,r7Closing=false,r7Mounted=false,r7Queued=null;
 function r7Canvas(pixels,w,h){
  const c=document.createElement('canvas');c.width=w;c.height=h;
  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels),w,h),0,0);return c;
@@ -525,13 +528,15 @@ function r7Host(epoch){
   snapshot:()=>{r7Check(epoch);if(!allowRecipe())throw Error('Çizim henüz doğrulanmadı');return structuredClone(captureRecipe())},
   activity:()=>{r7Check(epoch);return academyEvents.map(e=>({...e}))},
   validate:r7Validate,
-  plan:(mode,style,theme,seed,aspect)=>{r7Check(epoch);const fn=mode==='classic'?core.plan:mode==='smart'?core.planSmart:core.planArt;return fn(style,theme,seed,aspect)},
+  plan:(mode,style,theme,seed,aspect,settings)=>{r7Check(epoch);return materialR8Plan(core,mode,style,theme,seed,aspect,settings??captureRecipe().settings).actions},
   preview:(recipe,count)=>guarded(async()=>{const v=decodeRecipe(recipe),n=count===undefined?v.actions.length/STRIDE:count;if(!Number.isInteger(n)||n<0||n>v.actions.length/STRIDE)throw Error('Geçersiz adım');const [w,h]=rasterSize(v.trayKey,600);return r7Canvas(await renderAsync(v.actions.slice(0,n*STRIDE),w,h,true),w,h)}),
   previewPaper:(recipe,type=0,absorb=true,mirror=false)=>guarded(async()=>{const v=decodeRecipe(recipe);if(!Number.isInteger(type)||type<0||type>=PAPER_TYPES.length)throw Error('Geçersiz kâğıt');const [w,h]=rasterSize(v.trayKey,900),rgb=await renderAsync(v.actions,w,h,false,true),mask=new Uint8Array(w*h);for(let j=0;j<mask.length;j++)mask[j]=rgb[j*4+3];const data=(absorb?printTransferredPaper:printPaper)(rgb,mask,w,h,type,recipe.settings?.seed>>>0,!!mirror);return r7Canvas(data,w,h)}),
   completePaper:recipe=>{r7Check(epoch);if(!allowRecipe()||!r7Validate(recipe))return false;const v=decodeRecipe(recipe);if(v.trayKey!==trayKey||v.actions.length!==actions.length||!v.actions.every((x,i)=>x===actions[i]))return false;if(lessonProgress(academyEvents).stage===3){recordLesson('print');return true}return false},
   measure:(recipe)=>guarded(async()=>{const v=decodeRecipe(recipe);const [w,h]=rasterSize(v.trayKey,300),rgb=await renderAsync(v.actions,w,h,false,true);let area=0;const counts=new Map();for(let j=0;j<rgb.length;j+=4){const a=rgb[j+3];area+=a/255;if(a>=128){const color=(rgb[j]<<16)|(rgb[j+1]<<8)|rgb[j+2];counts.set(color,(counts.get(color)||0)+a/255)}}return {coverage:area/(w*h),colors:[...counts].filter(([,n])=>n>=w*h*.004).length,pixels:w*h}}),
   predictDrop:patch=>{r7Check(epoch);const [k,o,d]=['kitre','od','density'].map(id=>{if(!safeInt(patch[id],0,100))throw Error('Geçersiz hazırlık');return patch[id]/100});const observed=patch.observedTiming===true;return {radiusFactor:(observed?core.observedMaterialRadius:core.materialRadius)(1,k,o,d),seconds:observed?32:core.materialSeconds(3.1,k,o,d)}},
   apply:async recipe=>{r7Check(epoch);if(r7Applying||!allowRecipe()||!r7Validate(recipe))return false;r7Applying=true;if(requests.size)resetWorkers();try{return await loadRecipe(recipe)}finally{r7Applying=false}},
+  timelineEffect:(recipe,structureSafe)=>{r7Check(epoch);const next=decodeRecipe(recipe),effect=timelineR8LessonEffect(actions,next.actions,academyEvents,structureSafe===true&&next.trayKey===trayKey);return {kind:effect.kind,confirm:effect.confirm}},
+  applyTimeline:async(recipe,policy)=>{r7Check(epoch);if(r7Applying||!allowRecipe()||!r7Validate(recipe))return false;const next=decodeRecipe(recipe),effect=timelineR8LessonEffect(actions,next.actions,academyEvents,policy?.structureSafe===true&&next.trayKey===trayKey);if(effect.confirm&&policy?.confirmed!==true)return false;r7Applying=true;if(requests.size)resetWorkers();try{return await loadRecipe(recipe,effect.events)}finally{r7Applying=false}},
   applySettings:async patch=>{r7Check(epoch);if(r7Applying||!allowRecipe()||!patch||typeof patch!=='object')return false;
    const allowed={kitre:[0,100],od:[0,100],density:[0,100],paper:[0,4],radius:[2,20],force:[1,10],theme:[0,2],colorIndex:[0,5]};
    const bools=['customActive','paperMirror','paperAbsorb','observedTiming','nonlinearAir'];const next=captureRecipe().settings;
@@ -542,13 +547,29 @@ function r7Host(epoch){
     else throw Error('Bilinmeyen ayar: '+k);next[k]=v}
    restoreSettings(next);return true;
   },
-  close:()=>r7Close()
+  close:()=>{if(epoch===r7Epoch)r7Close()}
  });
 }
-function r7Close(){if(r7Applying||r7Cleanup?.canClose?.()===false)return; if($('r7Dialog').open)$('r7Dialog').close()}
+// Native dialog "close" is asynchronous. Dispose the exact old instance
+// immediately, then defer any next mount until that event has fully finished.
+function r7Dispose(){
+ if(!r7Mounted)return;r7Mounted=false;++r7Epoch;
+ const cleanup=r7Cleanup;r7Cleanup=null;
+ try{if(typeof cleanup==='function')cleanup();else cleanup?.destroy?.()}catch{}
+ $('r7Body').replaceChildren();if(requests.size&&!transaction)resetWorkers();busyControls();
+}
+function r7Close(){
+ if(r7Closing||r7Applying||r7Cleanup?.canClose?.()===false||!$('r7Dialog').open)return;
+ r7Closing=true;r7Dispose();$('r7Dialog').close();
+}
 $('r7Close').onclick=r7Close;
 $('r7Dialog').addEventListener('cancel',e=>{e.preventDefault();r7Close()});
-$('r7Dialog').addEventListener('close',()=>{++r7Epoch;try{if(typeof r7Cleanup==='function')r7Cleanup();else r7Cleanup?.destroy?.()}catch{}r7Cleanup=null;$('r7Body').replaceChildren();if(requests.size&&!transaction)resetWorkers();busyControls()});
+$('r7Dialog').addEventListener('close',()=>{
+ // Also handle a native/direct close; no new instance can mount while the
+ // previous instance still owns this shared dialog.
+ if(r7Mounted)r7Dispose();r7Closing=false;
+ const queued=r7Queued;r7Queued=null;if(queued)queueMicrotask(queued);
+});
 const r7Modules=[
  ['r7Mentor','Akıllı usta','Kural tabanlı rehber · gerçek Blood planı',mountMentorR7],
  ['r7Timeline','Desen zaman çizelgesi','Taslak üzerinde düzenle · yalnız Uygula ile aktar',mountTimelineR7],
@@ -556,6 +577,14 @@ const r7Modules=[
  ['r7Career','Çıraklık ve kariyer','Oyun içi görevler · gerçek para yok',mountCareerR7],
  ['r7Collection','Eser koleksiyonu','Yerel eser albümleri · orijinal çizim korunur',mountCollectionR7]
 ];
-for(const [id,title,sub,mount] of r7Modules)$(id).onclick=()=>{if(!allowRecipe()||$('r7Dialog').open)return;const epoch=++r7Epoch;$('r7Title').textContent=title;$('r7Subtitle').textContent=sub;$('r7Body').replaceChildren();$('r7Dialog').showModal();try{r7Cleanup=mount(r7Host(epoch),$('r7Body'))}catch(e){$('r7Body').textContent='Atölye bölümü açılamadı: '+e.message}};
+for(const [id,title,sub,mount] of r7Modules){
+ const open=()=>{
+  if(r7Closing||(r7Mounted&&!$('r7Dialog').open)){r7Queued=open;return}
+  if(!allowRecipe()||$('r7Dialog').open)return;
+  const epoch=++r7Epoch;r7Mounted=true;$('r7Title').textContent=title;$('r7Subtitle').textContent=sub;
+  $('r7Body').replaceChildren();$('r7Dialog').showModal();$('r7Dialog').scrollTop=0;
+  try{r7Cleanup=mount(r7Host(epoch),$('r7Body'))}catch(e){$('r7Body').textContent='Atölye bölümü açılamadı: '+e.message}
+ };$(id).onclick=open;
+}
 syncProfiles();syncSwatches();setTray(trayKey);settle();
 </script></body></html>

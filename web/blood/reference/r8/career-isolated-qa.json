@@ -1,0 +1,36 @@
+{
+  "test_scope": "R7 sealed standalone HTML, replacing only the exact inline career module with R8; same Blood WASM, before final combined build",
+  "career_storage_model_cases": 10,
+  "career_storage_model_passed": 10,
+  "original_career_model_passed": true,
+  "actual_chromium_failure_injection": {
+    "actual_blood_operations": 70,
+    "career_xp_before": 110,
+    "career_xp_after_failure_reopen": 220,
+    "local_old_protected": true,
+    "dirty_retry_failure_safe": true,
+    "session_backup_exact": true,
+    "no_second_reward": true,
+    "retry_exact_persisted": true,
+    "reload_xp": 220,
+    "raw_preserved": true,
+    "errors": []
+  },
+  "original_career_browser_regression": {
+    "actual_manual_sprays": 7,
+    "actual_operations": 70,
+    "empty_work_rejected": true,
+    "earned_level": 3,
+    "duplicate_no_reward": true,
+    "auction_locked_level10": true,
+    "actual_purchase_and_tool_settings": true,
+    "storage_survives_reload": true,
+    "raw_preserved": true,
+    "auction_level10_test_fixture_sale_once": true,
+    "errors": []
+  },
+  "Ebru-Career-R8-Isolated.html_sha256": "10f806fb896e193707044b1d31656a8e095a75389873718229e14c4f0386732c",
+  "career-r7.mjs_sha256": "a91371a1360e543732c4f7e60e590ec2b3e13d992d984d34ce659f39d9a0adb9",
+  "qa-career-r8.mjs_sha256": "b552b38a1932da164d1d478007c4ce3f37570123c7a3590d92a92371789df908",
+  "qa-career-r8.py_sha256": "766fa238439c1188f2065f3de76340b0c04d40317857d96bfe64dfb786a7aa3e"
+}

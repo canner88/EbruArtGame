@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {timelineR8LessonEffect as effect} from './timeline-r7.mjs';
+const row=(...a)=>a;
+const original=Float32Array.from([...row(0,.2,.3,.08,0xaa2255,0,0,0),...row(5,.6,.5,.12,0,.02,.03,0),...row(4,.5,.5,.14,0,-.02,.03,0)]);
+const evidence=[{type:'pigment',color:0xaa2255},{type:'pigment',color:0x112299},{type:'pigment',color:0x88aa11},{type:'comb'},{type:'swirl'}];
+const edit=(i,value)=>{const v=original.slice();v[i]=value;return v};
+let n=0;
+function test(name,fn){fn();console.log('PASS',name);n++}
+test('radius-only retains exact real evidence',()=>{const a=effect(original,edit(3,.11),evidence,true);assert.equal(a.kind,'preserve');assert.deepEqual(a.events,evidence);assert(!a.confirm);assert.notEqual(a.events[0],evidence[0])});
+test('comb strength same sign remains valid manual drag',()=>assert.equal(effect(original,edit(13,.03),evidence,true).kind,'preserve'));
+test('reverse and zero drag strength reset',()=>{for(const x of [0,-.03])assert.equal(effect(original,edit(13,x),evidence,true).kind,'reset')});
+test('color edit resets and requires explicit confirmation',()=>{const a=effect(original,edit(4,0),evidence,true);assert.deepEqual(a,{kind:'reset',events:[],confirm:true})});
+test('delete resets even though remaining values exact',()=>assert.equal(effect(original,original.slice(8),evidence,true).kind,'reset'));
+test('operation reorder with same other values still resets',()=>assert.equal(effect(original,edit(3,.11),evidence,false).kind,'reset'));
+test('changed operation position or other parameter resets',()=>{for(const i of [0,1,2,5,6,7])assert.equal(effect(original,edit(i,1),evidence,true).kind,'reset')});
+test('invalid zero/nonfinite radius resets',()=>{for(const r of [0,NaN,Infinity])assert.equal(effect(original,edit(3,r),evidence,true).kind,'reset')});
+test('verified paper print invalidated but manual actions retained',()=>{const a=effect(original,edit(3,.09),[...evidence,{type:'print'}],true);assert.deepEqual(a,{kind:'print',events:evidence,confirm:true})});
+test('auto/import never yields manual evidence',()=>{for(const safe of [true,false])assert.deepEqual(effect(original,edit(3,.11),[],safe),{kind:'none',events:[],confirm:false})});
+test('partial manual color history preserved only on safe geometry',()=>{const e=evidence.slice(0,1);assert.deepEqual(effect(original,edit(3,.09),e,true).events,e);assert.deepEqual(effect(original,edit(4,1),e,true).events,[])});
+console.log(JSON.stringify({passed:n,policy:'conservative live-only numeric geometry provenance'},null,2));

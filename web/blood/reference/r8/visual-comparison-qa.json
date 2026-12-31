@@ -1,0 +1,23 @@
+{
+  "actual_browser": true,
+  "exact_same_native_recipe": true,
+  "raw_unchanged": true,
+  "records": [
+    {
+      "version": "r7",
+      "operations": 275,
+      "raw_sha256": "023c8a52beb722e80f47c71751d4ef61b4ca3f63016cf7fa21343753a176c9b4",
+      "blank_open_seconds": 9.93,
+      "paint_open_seconds": 11.8,
+      "errors": []
+    },
+    {
+      "version": "r8",
+      "operations": 275,
+      "raw_sha256": "023c8a52beb722e80f47c71751d4ef61b4ca3f63016cf7fa21343753a176c9b4",
+      "blank_open_seconds": 8.41,
+      "paint_open_seconds": 7.59,
+      "errors": []
+    }
+  ]
+}

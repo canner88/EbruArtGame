@@ -1,0 +1,14 @@
+{
+  "actual_blood_operations": 70,
+  "career_xp_before": 110,
+  "career_xp_after_failure_reopen": 220,
+  "local_old_protected": true,
+  "dirty_retry_failure_safe": true,
+  "session_backup_exact": true,
+  "no_second_reward": true,
+  "retry_exact_persisted": true,
+  "reload_xp": 220,
+  "raw_preserved": true,
+  "errors": [],
+  "html_sha256": "b78a25da72e3f0ec1c886fd0ebd993007e3072c9321c5c60795f236316e69fcd"
+}

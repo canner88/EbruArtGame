@@ -1,0 +1,27 @@
+{
+  "artifactSHA256": "b78a25da72e3f0ec1c886fd0ebd993007e3072c9321c5c60795f236316e69fcd",
+  "cases": [
+    {
+      "case": "bath-pigment-prepared",
+      "actions": 275,
+      "pixels_sha256": "c1472d1ae5adb7f8fa423275e3ca58c8d7b3872baf8672d615c6ab6096e4bf39",
+      "recipeActions_exact": true,
+      "settings_exact": true,
+      "mainPixels_exact": true,
+      "previewDoesNotAlterMain": true,
+      "materialLabel": "Ortak malzeme planı: Kitre 62 · Öd 66 · Pigment 72 · esinti kapalı. Standart hedef damla boyu; otomatik ders hızlandırılmıştır.",
+      "errors": []
+    },
+    {
+      "case": "observed-wind",
+      "actions": 375,
+      "pixels_sha256": "8aab50cf0596aeaf02cb016018d1beb147371d2c19bb7224269a4bc9aaf9ce52",
+      "recipeActions_exact": true,
+      "settings_exact": true,
+      "mainPixels_exact": true,
+      "previewDoesNotAlterMain": true,
+      "materialLabel": "Ortak malzeme planı: Kitre 20 · Öd 85 · Pigment 35 · doğal esinti dahil. Gözlem modeli hedef damla boyuna uygulanır; otomatik ders hızlandırılmıştır (32 sn bekletmez).",
+      "errors": []
+    }
+  ]
+}

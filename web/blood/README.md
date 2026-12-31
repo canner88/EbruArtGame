@@ -1,6 +1,6 @@
-# Ebru Atlası / Blood — R7 öğrenme ve kariyer atölyesi
+# Ebru Atlası / Blood — R8 güvenilir sanat atölyesi
 
-R7 ayrı deney dalı `experiment/blood-r7`. R6 ayrı deney dalı `experiment/blood-r6`; R5 `49e5d3e` ve eski `experiment/blood-rewrite` dalı korunur. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3 `631f0f5`, R4 `16f79c3` korunur. R4, gerçek bağımsız Blood WASM ve Three.js Web Light atölyesini çiçekli kompozisyon, optik malzemeler, kâğıt baskısı ile genişletir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
+R8 ayrı deney dalı `experiment/blood-r8`; R7 `3883ad9` ve R7 ayrı deney dalı `experiment/blood-r7`. R6 ayrı deney dalı `experiment/blood-r6`; R5 `49e5d3e` ve eski `experiment/blood-rewrite` dalı korunur. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3 `631f0f5`, R4 `16f79c3` korunur. R4, gerçek bağımsız Blood WASM ve Three.js Web Light atölyesini çiçekli kompozisyon, optik malzemeler, kâğıt baskısı ile genişletir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
 
 ## Derleme / kullanım
 
@@ -19,7 +19,20 @@ npm run build:visual
 python3 pack.py
 ```
 
-`Ebru-Blood-R7.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 11 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
+`Ebru-Blood-R8.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 11 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
+
+## R8 düzeltmeleri ve görünüm (aday)
+
+Bağımsız R7 denetiminin altı bulgusu için geliştirildi. R6/R7 Blood WASM çekirdeği aynı kalır; materyal ve esinti planı kullanıcı arayüzünde ortaklaşır. Eski reçete dosyaları yeniden yorumlanmaz.
+
+- **Kariyer:** geçici yazma hatasında yeni kazanım oturumda korunur; açık yeniden deneme ve yedek; başka kayıt değişirse sessiz üzerine yazma yok.
+- **Koleksiyon:** eserler ve kayıt tercihi tek atomik yerel kayda bağlı. Eski R7 koleksiyonunu okuyabilir; yeni kayıt tercihi eski ayrı anahtardan öncelikli. Eski R7 ile aynı origin üzerinde eşzamanlı yazma önerilmez.
+- **Pencereler:** gecikmiş native kapanış yeni modülü temizlemez; sıra ve oturuma bağlı temizleme, erişilebilir ad, görünür odak ve tek yapışkan kapatma.
+- **Zaman çizelgesi:** güvenli geometri düzenlemeleri doğrulanmış manuel eğitim kökenini korur. Renk/sıra/silme gibi yapısal değişiklikte gerçek ilerleme silinmeden açıklama/onay; baskı kökeni değişen eserde yeniden aktarım gerektirir. Undo eski kanıtı geri getirir.
+- **Akıllı usta:** aynı planlayıcı, tohum, malzeme, gözlem modu ve esinti ile ana otomatik çizimle aynı native işlem dizisi. Otomatik ders hızlandırılmıştır; gerçek zamanlı 32 saniyelik damla deneyi değildir.
+- **3B atölye:** daha sakin ahşap, farklı özgün kap/karo desenleri, ölçülü yüzey yansıması; sadece görünüş katmanı, gerçek piksel ve su/pigment fiziği değişmez. El/kol eklenmedi.
+
+Test ve bağımsız kabul kanıtları `reference/r8/`. Gerçek fizik için ölçek/doz/viskozite bilgili bağımsız kalibrasyon, Windows RTX ve Unreal kabulü açık kalır.
 
 ## R7 yenilikleri (aday)
 

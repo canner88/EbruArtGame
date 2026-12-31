@@ -3,6 +3,33 @@
 // or mutation of the main artwork except an explicitly confirmed
 // transactional host.apply call.
 const MENTOR_R7_STRIDE=8, MENTOR_R7_LIMIT=512;
+// R8: one recipe planner for both automatic painting and lesson previews.
+// Blood owns the plan, material scaling, deformation and pigment raster.
+// The final two wind records exactly reproduce R7's simultaneous impulses.
+export function materialR8Breeze(base,aspect,elapsed=1.5){
+ if(!(base instanceof Float32Array)||base.length%MENTOR_R7_STRIDE||base.length>MENTOR_R7_LIMIT*MENTOR_R7_STRIDE)throw Error('Geçersiz rüzgâr reçetesi.');
+ if(!Number.isFinite(aspect)||aspect<.5||aspect>2||!Number.isFinite(elapsed)||elapsed<0||elapsed>1.5)throw Error('Geçersiz rüzgâr ayarı.');
+ if(base.length/MENTOR_R7_STRIDE+2>MENTOR_R7_LIMIT)return base.slice();
+ const result=new Float32Array(base.length+2*MENTOR_R7_STRIDE);
+ result.set(base);result.set([6,aspect*.3533333333,.38,.29,1,.14,.05,elapsed,6,aspect*.64,.61,.28,1,-.11,-.045,elapsed],base.length);
+ return result;
+}
+export function materialR8Plan(core,mode,style,theme,seed,aspect,settings={}){
+ if(!['art','smart','classic'].includes(mode)||!Number.isInteger(style)||style<0||style>10||!Number.isInteger(theme)||theme<0||theme>2||!Number.isInteger(seed)||seed<0||seed>4294967295||!Number.isFinite(aspect)||aspect<.5||aspect>2)throw Error('Geçersiz desen ayarı.');
+ const material=['kitre','od','density'].map(key=>{
+  const n=settings[key]??50;
+  if(!Number.isInteger(n)||n<0||n>100)throw Error('Geçersiz malzeme ayarı: '+key);
+  return n/100;
+ });
+ const planner=mode==='art'&&typeof core.planArt==='function'?core.planArt:mode!=='classic'&&typeof core.planSmart==='function'?core.planSmart:core.plan;
+ const radius=settings.observedTiming===true&&typeof core.observedMaterialRadius==='function'?core.observedMaterialRadius:core.materialRadius;
+ const base=Float32Array.from(planner(style,theme,seed,aspect));
+ if(!base.length||base.length%MENTOR_R7_STRIDE||base.length/MENTOR_R7_STRIDE>MENTOR_R7_LIMIT)throw Error('Geçersiz gerçek Blood planı.');
+ for(let i=0;i<base.length;i+=MENTOR_R7_STRIDE)if(base[i]===0)base[i+3]=radius(base[i+3],...material);
+ if(!base.every(Number.isFinite))throw Error('Geçersiz malzeme sonucu.');
+ const breezeApplied=settings.breeze===true&&base.length/MENTOR_R7_STRIDE+2<=MENTOR_R7_LIMIT;
+ return {base,actions:breezeApplied?materialR8Breeze(base,aspect):base.slice(),breezeApplied};
+}
 const MENTOR_R7_STYLE_NAMES=['Battal','Gelgit','Taraklı','Hatip esintisi','Şal esintisi','Kabuk esintisi','Karşılıklı buket esintisi','Kuş kanadı esintisi','Lale esintisi','Karanfil esintisi','Sümbül esintisi'];
 const MENTOR_R7_THEME_NAMES=['Osmanlı — mercan ve zümrüt','Mavi çini','Akşam — mürdüm ve bakır'];
 const MENTOR_R7_MODE_NAMES={art:'Sanatkâr (R6)',smart:'Akıllı (R5)',classic:'Klasik (R4)'};
@@ -228,8 +255,8 @@ export function mountMentorR7(host,container){
  .r7m-step[aria-current=step]{border-color:#d9bd87;background:#3a4130}
  .r7m-num{display:grid;place-items:center;height:24px;width:24px;background:#141d16;border:1px solid #697b68;border-radius:50%;color:#e6d49d;font-weight:700}
  .r7m-step strong,.r7m-step small{display:block}
- .r7m-canvasbox{display:flex;justify-content:center;align-items:center;background:#161e19;border:1px solid #50604d;border-radius:8px;padding:8px;min-height:145px;overflow:hidden}
- .r7m-canvasbox canvas{width:auto;max-width:100%;height:auto;max-height:260px;display:block;border:1px solid #76694c;border-radius:4px}
+ .r7m-canvasbox{display:flex;justify-content:center;align-items:center;background:#161e19;border:1px solid #50604d;border-radius:8px;padding:8px;min-height:180px;overflow:hidden}
+ .r7m-canvasbox canvas{width:auto;max-width:100%;height:auto;max-height:360px;display:block;border:1px solid #76694c;border-radius:4px}
  .r7m-current{margin-top:12px;padding-top:11px;border-top:1px solid var(--m-border)}
  .r7m-current strong{color:#e2ca9a}
  .r7m-swatchlist{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0}
@@ -252,6 +279,7 @@ export function mountMentorR7(host,container){
   <label>Planlayıcı<select data-r7m="mode"></select></label>
  </div>
  <div class="r7m-row"><button data-r7m="prepare" class="r7m-primary">Dersi hazırla</button><button data-r7m="random">Başka örnek</button><button data-r7m="close">Kapat</button><span data-r7m="aspect" class="r7m-muted"></span></div>
+ <p data-r7m="material" class="r7m-muted" aria-live="polite"></p>
  <p data-r7m="status" class="r7m-status" role="status" aria-live="polite"></p>
  <div class="r7m-grid">
   <section class="r7m-card"><h4 data-r7m="lessonTitle">Ders planı</h4><p data-r7m="guide" class="r7m-muted"></p>
@@ -350,11 +378,13 @@ export function mountMentorR7(host,container){
   if(seed<0||!MENTOR_R7_MODE_NAMES[mode]){status('0–4294967295 arasında bir tam sayı tohum gir.');return}
   const ver=++generation;previewVersion++;preparing=true;previewing=false;previewReady=false;hideConfirm();controls();status('Gerçek Blood reçetesi hazırlanıyor…');
   try{
-   const base=safeSnapshot(),aspect=base.aspect;const a=mentorR7Array(await Promise.resolve(host.plan(mode,style,theme,seed,aspect)));
+   const base=safeSnapshot(),aspect=base.aspect;const a=mentorR7Array(await Promise.resolve(host.plan(mode,style,theme,seed,aspect,base.settings)));
    if(disposed||ver!==generation)return;
    if(!a.length)throw Error('Boş hedef reçete.');
    plan=a;target=mentorR7MakeRecipe(base,a,style,theme,seed,mode,aspect);steps=mentorR7Steps(a,style);selection=0;
    el('aspect').textContent=`Mevcut tekne oranı: ${aspect.toFixed(3)}`;
+   const ms=base.settings,wind=ms.breeze===true?(a.length>=16&&a[a.length-16]===6&&a[a.length-8]===6&&a[a.length-9]===1.5&&a[a.length-1]===1.5?'doğal esinti dahil':'esinti için işlem alanı yok'):'esinti kapalı';
+   el('material').textContent=`Ortak malzeme planı: Kitre ${ms.kitre??50} · Öd ${ms.od??50} · Pigment ${ms.density??50} · ${wind}. ${ms.observedTiming===true?'Gözlem modeli hedef damla boyuna uygulanır; otomatik ders hızlandırılmıştır (32 sn bekletmez).':'Standart hedef damla boyu; otomatik ders hızlandırılmıştır.'}`;
    const g=MENTOR_R7_GUIDES[style];el('lessonTitle').textContent=g[0]+' · '+MENTOR_R7_STYLE_NAMES[style];el('guide').textContent=g[1];
    list();current();status('Ders hazır. İlk adım hesaplanıyor.');
   }catch(e){if(!disposed&&ver===generation){target=null;plan=new Float32Array(0);steps=[];list();clearCanvas();current();status('Ders hazırlanamadı. Geçerli bir tohum ve desen seçerek yeniden dene.')}}finally{
@@ -363,7 +393,7 @@ export function mountMentorR7(host,container){
  }
  function dirty(){
   if(disposed||applying||preparing)return;
-  generation++;previewVersion++;previewing=false;previewReady=false;target=null;plan=new Float32Array(0);steps=[];hideConfirm();list();clearCanvas();el('progress').textContent='';el('operationSummary').textContent='';el('tool').textContent='';el('instruction').textContent='';el('palette').replaceChildren();current();status('Seçimler değişti. Yeni gerçek reçete için “Dersi hazırla”ya bas.');controls();
+  generation++;previewVersion++;previewing=false;previewReady=false;target=null;plan=new Float32Array(0);steps=[];hideConfirm();list();clearCanvas();el('material').textContent='Malzeme ve esinti, yeni ders hazırlanırken mevcut atölye ayarlarından alınır.';el('progress').textContent='';el('operationSummary').textContent='';el('tool').textContent='';el('instruction').textContent='';el('palette').replaceChildren();current();status('Seçimler değişti. Yeni gerçek reçete için “Dersi hazırla”ya bas.');controls();
  }
  function requestApply(){
   if(disposed||applying||preparing||previewing||!previewReady||!target||!steps.length||typeof host.apply!=='function')return;

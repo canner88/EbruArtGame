@@ -1,0 +1,63 @@
+{
+  "actual_webgl": true,
+  "empty_rest_clicks": [
+    [
+      "top",
+      "drop"
+    ],
+    [
+      "top",
+      "pipette"
+    ],
+    [
+      "top",
+      "spray"
+    ],
+    [
+      "top",
+      "broad"
+    ],
+    [
+      "top",
+      "comb"
+    ],
+    [
+      "top",
+      "air"
+    ],
+    [
+      "top",
+      "ring"
+    ],
+    [
+      "perspective",
+      "drop"
+    ],
+    [
+      "perspective",
+      "pipette"
+    ],
+    [
+      "perspective",
+      "spray"
+    ],
+    [
+      "perspective",
+      "broad"
+    ],
+    [
+      "perspective",
+      "comb"
+    ],
+    [
+      "perspective",
+      "air"
+    ],
+    [
+      "perspective",
+      "ring"
+    ]
+  ],
+  "surface_near_rack_unblocked": true,
+  "errors": []
+}

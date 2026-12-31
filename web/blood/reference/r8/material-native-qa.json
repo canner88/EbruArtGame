@@ -1,0 +1,173 @@
+{
+  "recipes": 990,
+  "defaultCompatibility": 99,
+  "windMatches": 990,
+  "observedDifferences": 396,
+  "stepsValid": 990,
+  "renderedCases": 18,
+  "wasmSha256": "066ddda960ae858ec2f74dcdbaddc61ee393bde00cf641509dc0d00766a128cc",
+  "pixels": [
+    {
+      "style": 0,
+      "observedTiming": false,
+      "kitre": 50,
+      "od": 50,
+      "density": 50,
+      "operations": 279,
+      "rgba": "c02673b9dcb65f97650e1b73db4f953b97ccf77260db9c370712639732616edb"
+    },
+    {
+      "style": 0,
+      "observedTiming": true,
+      "kitre": 50,
+      "od": 50,
+      "density": 50,
+      "operations": 279,
+      "rgba": "c02673b9dcb65f97650e1b73db4f953b97ccf77260db9c370712639732616edb"
+    },
+    {
+      "style": 0,
+      "observedTiming": false,
+      "kitre": 85,
+      "od": 35,
+      "density": 60,
+      "operations": 279,
+      "rgba": "d06bd3934f020e749c781c42cd45fd7ce7a0561fbc036f49417e145bdcd1b04e"
+    },
+    {
+      "style": 0,
+      "observedTiming": true,
+      "kitre": 85,
+      "od": 35,
+      "density": 60,
+      "operations": 279,
+      "rgba": "baa53f30573b2e99b2b84e74594a3b681e4a3e2d8f11d6904b4bbd96246a12b9"
+    },
+    {
+      "style": 0,
+      "observedTiming": false,
+      "kitre": 20,
+      "od": 55,
+      "density": 35,
+      "operations": 279,
+      "rgba": "8e42d5c520d0e8a79f559824e02d504e09416ba57f58a8cdfa79ae715616d284"
+    },
+    {
+      "style": 0,
+      "observedTiming": true,
+      "kitre": 20,
+      "od": 55,
+      "density": 35,
+      "operations": 279,
+      "rgba": "c68f28f9249a0ad388dceb0f980fcf8d47642cf64d5dd2622ff5612421242a8f"
+    },
+    {
+      "style": 3,
+      "observedTiming": false,
+      "kitre": 50,
+      "od": 50,
+      "density": 50,
+      "operations": 285,
+      "rgba": "b3c93e59f0d53ae29b419c74a0d3c61a0dc9407fef4a778c2af1412b2602dde2"
+    },
+    {
+      "style": 3,
+      "observedTiming": true,
+      "kitre": 50,
+      "od": 50,
+      "density": 50,
+      "operations": 285,
+      "rgba": "b3c93e59f0d53ae29b419c74a0d3c61a0dc9407fef4a778c2af1412b2602dde2"
+    },
+    {
+      "style": 3,
+      "observedTiming": false,
+      "kitre": 85,
+      "od": 35,
+      "density": 60,
+      "operations": 285,
+      "rgba": "2dea588e5d8636c59af67a7b85e39b75e44e29cb6984528352fd5e0b7149b7d0"
+    },
+    {
+      "style": 3,
+      "observedTiming": true,
+      "kitre": 85,
+      "od": 35,
+      "density": 60,
+      "operations": 285,
+      "rgba": "a424e8fc0703e7f756334049d70b7642cb6af53a66799b5f045bbe46c3e504b8"
+    },
+    {
+      "style": 3,
+      "observedTiming": false,
+      "kitre": 20,
+      "od": 55,
+      "density": 35,
+      "operations": 285,
+      "rgba": "30211e59adfc5489cf68d262de732f03369024a3702bd17fe370c93610dba405"
+    },
+    {
+      "style": 3,
+      "observedTiming": true,
+      "kitre": 20,
+      "od": 55,
+      "density": 35,
+      "operations": 285,
+      "rgba": "5d681b7a4c255f89a925cb9bd6c73e7cfdf20b66c6dede3ace56d843109a792d"
+    },
+    {
+      "style": 8,
+      "observedTiming": false,
+      "kitre": 50,
+      "od": 50,
+      "density": 50,
+      "operations": 192,
+      "rgba": "e79d4af1464cb106cd8ba9cb371c79178cd16e8e2b7c32b34195532b4e018417"
+    },
+    {
+      "style": 8,
+      "observedTiming": true,
+      "kitre": 50,
+      "od": 50,
+      "density": 50,
+      "operations": 192,
+      "rgba": "e79d4af1464cb106cd8ba9cb371c79178cd16e8e2b7c32b34195532b4e018417"
+    },
+    {
+      "style": 8,
+      "observedTiming": false,
+      "kitre": 85,
+      "od": 35,
+      "density": 60,
+      "operations": 192,
+      "rgba": "515b38410afb40578a6924b8b3a387cd55b4e219c59424f6f2a953963700dd0b"
+    },
+    {
+      "style": 8,
+      "observedTiming": true,
+      "kitre": 85,
+      "od": 35,
+      "density": 60,
+      "operations": 192,
+      "rgba": "ba70829f5250a9d6e948d44ebcf21c82dfd290ab6dea6c897b53bdb29983724d"
+    },
+    {
+      "style": 8,
+      "observedTiming": false,
+      "kitre": 20,
+      "od": 55,
+      "density": 35,
+      "operations": 192,
+      "rgba": "c83210b3900fab0937f79f3a6b70ee753ba5ecaec835044aa2b8a4d23def7ba9"
+    },
+    {
+      "style": 8,
+      "observedTiming": true,
+      "kitre": 20,
+      "od": 55,
+      "density": 35,
+      "operations": 192,
+      "rgba": "a6eaf1801a128547ba2a0dc874f35fa1f856b8f16ec018b612f3999c63bbf123"
+    }
+  ]
+}

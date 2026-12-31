@@ -1,0 +1,20 @@
+{
+  "obsolete_preference_failure_single_atomic_commit": true,
+  "atomic_disable_failure_preserves_prior": true,
+  "failed_enable_byte_exact_and_retry_merge": true,
+  "legacy_opted_in_reads_without_migration": true,
+  "dirty_session_survives_reopen_and_migrates_only_on_successful_explicit_retry": true,
+  "concurrent_record_preserved_on_edit_and_disable": true,
+  "actual_native_canvas_recipe": [
+    0,
+    0.6899999380111694,
+    0.4899989366531372,
+    0.07999999821186066,
+    1392464,
+    0,
+    0,
+    0
+  ],
+  "html_sha256": "b78a25da72e3f0ec1c886fd0ebd993007e3072c9321c5c60795f236316e69fcd",
+  "page_errors": []
+}

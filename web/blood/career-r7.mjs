@@ -13,7 +13,7 @@ const CAREER_R7_ITEMS=Object.freeze([
  {id:'paper',name:'Usta baskı hazırlığı',price:120,minLevel:10,settings:{paper:0,paperAbsorb:true,kitre:65,od:48,density:42},description:'Yaklaşık emilim ve malzeme hazırlığı için özel ayar.'}
 ]);
 const CAREER_R7_KEY='EbruAtlas.Blood.R7.career.v1';
-let careerR7Session=null;
+
 export function careerR7Initial(){return {xp:0,coins:0,owned:[],records:[],sales:[]}}
 export function careerR7Level(xp){return Math.min(100,1+Math.floor(Math.max(0,xp)/100))}
 function careerR7Title(level){return level>=10?'Usta':level>=4?'Kalfa':'Çırak'}
@@ -45,19 +45,54 @@ export function careerR7Award(state,order,assessment){
 export function careerR7Purchase(state,id){const item=CAREER_R7_ITEMS.find(x=>x.id===id);if(!item||state.owned.includes(id)||careerR7Level(state.xp)<item.minLevel||state.coins<item.price)return null;return {...state,coins:state.coins-item.price,owned:[...state.owned,id]}}
 export function careerR7Offer(state,record){if(!record||careerR7Level(state.xp)<10||state.sales.includes(record.id))return null;return 20+Math.round(record.score*.8)+Math.min(40,Math.floor(state.xp/100)*2)}
 export function careerR7Sale(state,id){const r=state.records.find(x=>x.id===id),price=careerR7Offer(state,r);return price===null?null:{...state,coins:Math.min(100000,state.coins+price),sales:[...state.sales,id]}}
-function careerR7Read(){
- try{const raw=localStorage.getItem(CAREER_R7_KEY);if(!raw)return {state:careerR7Session||careerR7Initial(),stored:true};if(raw.length>200000)throw Error('Depo sınırı');const v=JSON.parse(raw);
-  if(!Number.isInteger(v.xp)||v.xp<0||v.xp>9900||!Number.isInteger(v.coins)||v.coins<0||v.coins>100000||!Array.isArray(v.records)||v.records.length>250||!Array.isArray(v.owned)||!Array.isArray(v.sales))throw Error('Geçersiz kayıt');
-  const ids=new Set();for(const r of v.records){if(!r||typeof r.id!=='string'||!/^\w{8}-\d+$/.test(r.id)||ids.has(r.id)||!CAREER_R7_ORDERS.some(o=>o.id===r.order)||!Number.isFinite(r.score)||r.score<0||r.score>100||!Number.isFinite(r.coverage)||r.coverage<0||r.coverage>1||!Number.isFinite(r.colors)||r.colors<0)throw Error('Geçersiz eser kaydı');ids.add(r.id)}
-  if(v.owned.some(x=>!CAREER_R7_ITEMS.some(y=>y.id===x))||v.sales.some(x=>!ids.has(x))||new Set(v.owned).size!==v.owned.length||new Set(v.sales).size!==v.sales.length)throw Error('Geçersiz envanter');
-  return {state:v,stored:true};
- }catch{return {state:careerR7Session||careerR7Initial(),stored:false}}
+// The legacy storage key and schema deliberately remain unchanged. A failed
+// write never demotes the newer, valid in-memory session to the older disk copy.
+function careerR7Parse(raw){
+ if(raw===null)return careerR7Initial();
+ if(typeof raw!=='string'||raw.length>200000)throw Error('Depo sınırı');
+ const v=JSON.parse(raw);
+ if(!v||!Number.isInteger(v.xp)||v.xp<0||v.xp>9900||!Number.isInteger(v.coins)||v.coins<0||v.coins>100000||!Array.isArray(v.records)||v.records.length>250||!Array.isArray(v.owned)||!Array.isArray(v.sales))throw Error('Geçersiz kayıt');
+ const ids=new Set();for(const r of v.records){if(!r||typeof r.id!=='string'||!/^\w{8}-\d+$/.test(r.id)||ids.has(r.id)||!CAREER_R7_ORDERS.some(o=>o.id===r.order)||!Number.isFinite(r.score)||r.score<0||r.score>100||!Number.isFinite(r.coverage)||r.coverage<0||r.coverage>1||!Number.isFinite(r.colors)||r.colors<0)throw Error('Geçersiz eser kaydı');ids.add(r.id)}
+ if(v.owned.some(x=>!CAREER_R7_ITEMS.some(y=>y.id===x))||v.sales.some(x=>!ids.has(x))||new Set(v.owned).size!==v.owned.length||new Set(v.sales).size!==v.sales.length)throw Error('Geçersiz envanter');
+ return v;
 }
+export function createCareerR8Store(storage=()=>globalThis.localStorage){
+ let state=careerR7Initial(),baseKnown=false,baseRaw=null,dirty=false,stored=false,reason='unavailable';
+ const result=()=>({state,stored,dirty,reason});
+ const read=()=>{
+  if(dirty)return result(); // stale persisted data must not replace awarded session progress
+  try{const raw=storage().getItem(CAREER_R7_KEY),parsed=careerR7Parse(raw);
+   state=parsed;baseKnown=true;baseRaw=raw;stored=true;reason='';
+  }catch{stored=false;reason='unavailable'} // keep last successfully read state
+  return result();
+ };
+ const retry=()=>{
+  if(!dirty)return read();
+  try{
+   const target=storage(),raw=target.getItem(CAREER_R7_KEY),next=JSON.stringify(state);
+   if(raw===next){ // a write that succeeded before an exception, or equivalent external record
+    baseKnown=true;baseRaw=next;dirty=false;stored=true;reason='';return result();
+   }
+   if((baseKnown&&raw!==baseRaw)||(!baseKnown&&raw!==null)){
+    // A different record (including one first seen after a blocked read) must never
+    // be silently replaced. Retain both versions; the player may download the session.
+    stored=false;reason='conflict';return result();
+   }
+   target.setItem(CAREER_R7_KEY,next);
+   baseKnown=true;baseRaw=next;dirty=false;stored=true;reason='';
+  }catch{stored=false;reason='unavailable'}
+  return result();
+ };
+ const save=next=>{state=next;dirty=true;stored=false;return retry()};
+ return Object.freeze({read,save,retry});
+}
+const careerR8Store=createCareerR8Store();
 export function mountCareerR7(host,container){
  const scope=document.createElement('div');scope.className='career-r7';container.append(scope);
  const style=document.createElement('style');style.textContent='.career-r7 .cr7-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.career-r7 .cr7-card{border:1px solid #45473d;background:#1b1e1b;padding:12px;border-radius:10px;min-width:0}.career-r7 .cr7-card h3{font:19px Georgia;margin:0 0 6px}.career-r7 .cr7-card p{font-size:12px;color:#bbb8a9;line-height:1.5}.career-r7 button{margin:5px 5px 0 0}.career-r7 .cr7-note{color:#e1c28c;margin:10px 0}.career-r7 .cr7-progress{height:7px;background:#373b32;border-radius:5px;overflow:hidden}.career-r7 .cr7-progress i{display:block;height:100%;background:#c8a472}.career-r7 .pass{color:#b7cda5}.career-r7 .fail{color:#e1a88f}.career-r7 input{width:100%}';scope.append(style);
- const saved=careerR7Read();let state=saved.state,stored=saved.stored,dead=false,busy=false;
- function save(next){state=next;careerR7Session=next;try{localStorage.setItem(CAREER_R7_KEY,JSON.stringify(state));stored=true}catch{stored=false}}
+ let saved=careerR8Store.read(),state=saved.state,dead=false,busy=false;
+ function sync(next){saved=next;state=next.state}
+ function save(next){sync(careerR8Store.save(next))}
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
  const info=el('div',undefined,'cr7-card'),nav=el('div'),body=el('div'),status=el('div','Bu oyun içi ilerleme; gerçek para, gerçek müzayede veya ustalık sertifikası değildir.','cr7-note');status.setAttribute('aria-live','polite');scope.append(info,nav,status,body);
  let tab='orders';
@@ -65,7 +100,11 @@ export function mountCareerR7(host,container){
  function panel(){
   if(dead)return;info.replaceChildren();const level=careerR7Level(state.xp);
   info.append(el('h3',careerR7Title(level)+' · Seviye '+level),el('p',state.xp+' deneyim · '+state.coins+' atölye puanı · '+state.records.length+' tamamlanan eser'));
-  const bar=el('div',undefined,'cr7-progress'),fill=el('i');fill.style.width=(level===100?100:state.xp%100)+'%';bar.append(fill);info.append(bar,el('p',stored?'İlerleme yerel tarayıcıda saklanır.':'Depo kullanılamıyor; ilerleme yalnız bu oturumda.'));
+  const bar=el('div',undefined,'cr7-progress'),fill=el('i');fill.style.width=(level===100?100:state.xp%100)+'%';bar.append(fill);info.append(bar,el('p',saved.stored?'İlerleme yerel tarayıcıda saklanır.':saved.reason==='conflict'?'Başka bir kayıt bulundu; eski kayıt korunuyor. Yeni ilerleme yalnız bu oturumda.':'Depo kullanılamıyor; ilerleme yalnız bu oturumda.'));
+  if(!saved.stored){
+   info.append(btn('Yerel kaydı yeniden dene',()=>{if(dead||busy)return;sync(careerR8Store.retry());status.textContent=saved.stored?'Yerel kariyer kaydı doğrulandı.':saved.reason==='conflict'?'Farklı tarayıcı kaydı korunuyor; bu oturumu yedekleyebilirsin.':'Yerel kayıt yine kullanılamıyor; oturum ilerlemesi korundu.';panel()},busy));
+   if(saved.dirty)info.append(btn('Oturum yedeğini indir',()=>{if(dead||busy)return;const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='Ebru-kariyer-oturum.json';scope.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)},busy));
+  }
   nav.replaceChildren(...[['orders','Siparişler'],['shop','Alet atölyesi'],['exhibit','Sergi ve müzayede']].map(([k,t])=>btn(t,()=>{tab=k;panel()},busy||tab===k)));
   body.replaceChildren();const grid=el('div',undefined,'cr7-grid');body.append(grid);
   if(tab==='orders')for(const order of CAREER_R7_ORDERS){const c=el('article',undefined,'cr7-card');c.append(el('h3',order.title),el('p',order.desc),el('p','+'+order.xp+' XP · +'+order.coins+' puan'));

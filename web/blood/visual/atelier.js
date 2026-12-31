@@ -34,9 +34,9 @@ function makeMap(kind, size=512){
    const wave=Math.sin(63*band+2.7*latticeNoise(u*6,pv*14,plank+3));
    const late=Math.pow(Math.max(0,Math.sin(87*band+3*phase)),9),pore=Math.pow(Math.max(0,Math.sin(219*band+7*latticeNoise(u*22,pv*8,13))),16);
    const elongated=latticeNoise(u*48,band*125,69)*5.4+Math.min(0,latticeNoise(u*70,band*190,81))*5;
-   const figure=latticeNoise(u*2.3,pv*8+phase,20)*22+latticeNoise(u*8,pv*7,31)*6;
+   const figure=latticeNoise(u*2.3,pv*8+phase,20)*13+latticeNoise(u*8,pv*7,31)*4;
    const core=Math.exp(-(dx*dx*420+dy*dy*28))*-10,seam=Math.min(pv,1-pv)<.0035?-12:0;
-   const a=[-5,5,-1,3][plank]+wave*3.5-late*8-pore*6+elongated+figure+core+seam+n*1.8;
+   const a=[-3,3,-1,2][plank]+wave*1.65-late*4.1-pore*2.7+elongated*.65+figure+core*.45+seam*.6+n*1.25;
    rgb=[85+a*1.23,58+a*.87,37+a*.64];
   } else if(kind==='liner'){
    // A neutral hand-finished metal liner, with broad clouded patina
@@ -79,22 +79,33 @@ function makeMap(kind, size=512){
 function makeBump(kind,size=256){const source=makeMap(kind,size);source.colorSpace=THREE.NoColorSpace;return source;}
 function derivedMap(source,kind,mode,size=256){
  const cn=canvasFor(size),g=cn.getContext('2d');g.drawImage(source.image,0,0,size,size);const a=g.getImageData(0,0,size,size);
- const constants={wood:[85,166,3],steel:[183,98,5],linen:[47,233,2],leather:[43,207,3]};
+ const constants={wood:[85,171,2.1],steel:[183,98,5],linen:[47,233,2],leather:[43,207,3]};
  const [base,rough,amp]=constants[kind]??[128,158,2];
  for(let j=0;j<a.data.length;j+=4){const d=a.data[j]-base,n=(j/4);const fine=latticeNoise((n%size)/4,Math.floor(n/size)/4,57)*4;const q=mode==='height'?128+d*amp+fine:rough-d*(kind==='steel'?2.3:1.4)+fine;const v=clamp(q,0,255);a.data[j]=a.data[j+1]=a.data[j+2]=v;}
  g.putImageData(a,0,0);const tex=new THREE.CanvasTexture(cn);tex.colorSpace=THREE.NoColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.copy(source.repeat);tex.anisotropy=4;return tex;
 }
-function glazedCeramicMap(){
- const cn=canvasFor(512,256),g=cn.getContext('2d'),rng=random(367),p=g.createImageData(cn.width,cn.height);
- for(let y=0;y<cn.height;y++)for(let x=0;x<cn.width;x++){const i=(y*cn.width+x)*4,u=x/cn.width,v=y/cn.height,shade=latticeNoise(u*14,v*18,41)*4+latticeNoise(u*58,v*31,96)*2+(rng()-.5)*2; p.data.set([227+shade,220+shade,201+shade,255],i);}
+function glazedCeramicMap(variant=0){
+ const cn=canvasFor(512,256),g=cn.getContext('2d'),rng=random(367+variant*59),p=g.createImageData(cn.width,cn.height);
+ const base=[[227,220,201],[202,211,201],[228,216,196],[224,220,211]][variant%4];
+ for(let y=0;y<cn.height;y++)for(let x=0;x<cn.width;x++){const i=(y*cn.width+x)*4,u=x/cn.width,v=y/cn.height,shade=latticeNoise(u*14,v*18,41)*4+latticeNoise(u*58,v*31,96)*2+(rng()-.5)*2; p.data.set([base[0]+shade,base[1]+shade,base[2]+shade,255],i);}
  g.putImageData(p,0,0);
- // Blue underglaze, wrapped around lathe's exterior UV instead of floating trim.
- g.strokeStyle='#456075';g.lineWidth=2.2;
- for(let row of [54,61,125,136]){g.beginPath();g.moveTo(0,row);g.lineTo(512,row);g.stroke();}
- for(let i=0;i<8;i++){
-  const x=32+i*64;g.save();g.translate(x,93);g.strokeStyle='#35566d';g.fillStyle='#527787';g.lineWidth=1.5;
-  for(let j=0;j<4;j++){g.save();g.rotate(j*Math.PI/2);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-9,-6,0,-14);g.quadraticCurveTo(9,-6,0,0);g.fill();g.stroke();g.restore();}
-  g.fillStyle='#c2936b';g.beginPath();g.arc(0,0,2.4,0,TAU);g.fill();g.restore();
+ // Original hand-painted underglaze designs inspired by traditional Ottoman craft,
+ // varied by vessel. Deliberately distinguish slipware, vine and floral bands.
+ const ink=['#456075','#386d6a','#9b6250','#35566d'][variant%4];
+ g.strokeStyle=ink;g.lineWidth=variant===3?1.7:2.2;
+ const bands=variant===1?[51,129]:variant===2?[51,59,131,138]:[54,61,125,136];
+ for(let row of bands){g.beginPath();g.moveTo(0,row);for(let x=8;x<=512;x+=8)g.lineTo(x,row+.65*latticeNoise(x/33,row,variant+32));g.stroke();}
+ if(variant!==1)for(let i=0;i<(variant===2?6:8);i++){
+  const count=variant===2?6:8,x=(i+.5)*512/count;g.save();g.translate(x,93+rng()*2-1);g.rotate((rng()-.5)*.16);g.strokeStyle=ink;g.fillStyle=['#527787','#487e71','#ac7658','#64829a'][variant%4];g.lineWidth=1.4;
+  if(variant===2){
+   g.beginPath();g.moveTo(0,17);g.quadraticCurveTo(-4,1,0,-8);g.stroke();
+   g.beginPath();g.moveTo(0,-7);g.bezierCurveTo(-13,-13,-8,-20,-3,-24);g.lineTo(0,-19);g.lineTo(3,-24);g.bezierCurveTo(8,-20,13,-13,0,-7);g.fill();g.stroke();
+   for(const side of [-1,1]){g.beginPath();g.moveTo(0,11);g.quadraticCurveTo(side*13,-2,side*15,4);g.quadraticCurveTo(side*7,12,0,11);g.fill();g.stroke();}
+  } else {
+   for(let j=0;j<(variant===3?3:4);j++){g.save();g.rotate(j*TAU/(variant===3?3:4));g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-9,-6,0,-14);g.quadraticCurveTo(9,-6,0,0);g.fill();g.stroke();g.restore();}
+   g.fillStyle='#c2936b';g.beginPath();g.arc(0,0,2.4,0,TAU);g.fill();
+  }
+  g.restore();
  }
  const tex=new THREE.CanvasTexture(cn);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
@@ -230,8 +241,21 @@ function waterShader({paint,mask,liner,materialTex,W,D,ground}){
       // Multi-scale pigment granulation is intentionally tiny.  Local
       // diffuse modulation plus dielectric reflection, not colour bleed.
       // Exact RGB contract at filmFinish=0.
-      float grain=(noise2(vUV*vec2(520.,348.))-.5)*.022+(noise2(vUV*vec2(191.,129.)+17.)-.5)*.012;
-      glaze=mix(pigment,mix(pigment*(1.+grain*filmFinish),min(reflection,vec3(2.25)),min(.028,F*.70)*filmFinish),1.-isTop*.65);
+      float grain=(noise2(vUV*vec2(520.,348.))-.5)*.047+(noise2(vUV*vec2(191.,129.)+17.)-.5)*.023;
+      // Film roughness broadens reflections, but the same dielectric water
+      // interface remains under the pigment. Use a bounded highlight rolloff
+      // rather than clipping individual channels or lightening every colour.
+      vec2 Q=vWorld.xz;
+      vec3 filmN=normalize(N+vec3(.0042*sin(Q.x*78.+cos(Q.y*43.)),0.,.0037*cos(Q.y*82.+sin(Q.x*56.))));
+      vec3 R=reflect(-view,filmN);
+      vec3 sheen=reflectedWindow(R);
+      // Compress HDR before a Fresnel-bounded blend; zero-finish is exact.
+      vec3 diffuse=pigment*(1.+grain*.92);
+      float fFilm=.0204+.9796*pow(1.-clamp(dot(filmN,view),0.,1.),5.);
+      float interfaceWeight=min(.075,fFilm*1.65)*(1.-isTop*.70);
+      vec3 tonedSheen=sheen/(vec3(1.)+sheen*.72);
+      glaze=mix(pigment,mix(diffuse,tonedSheen,interfaceWeight),filmFinish);
+
    }
    vec3 clearView=materialMode>.5?groundColor:raw;
    if(sampleColor.a<.99999){
@@ -290,7 +314,7 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  const key=new THREE.DirectionalLight('#f8eddb',2.18);key.position.set(-.44,.63,-.44);key.castShadow=true;Object.assign(key.shadow.camera,{left:-.59,right:.59,top:.55,bottom:-.55,near:.05,far:2.5});key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.00038;key.shadow.bias=-.00013;key.shadow.radius=4;scene.add(key);
  const fill=new THREE.DirectionalLight('#f7e8d0',.80);fill.position.set(.36,.58,.55);scene.add(fill);
  const bounce=new THREE.DirectionalLight('#cec7b6',.23);bounce.position.set(-.6,.22,.35);scene.add(bounce);
- const woodMap=makeMap('wood',768),linenMap=makeMap('linen',512),steelMap=makeMap('steel',512),liner=makeMap('liner',512),plaster=makeMap('plaster',384),shadow=shadowMap(),leather=makeMap('leather',256),glazeMap=glazedCeramicMap(),stoneFloor=makeMap('floor',512);
+ const woodMap=makeMap('wood',768),linenMap=makeMap('linen',512),steelMap=makeMap('steel',512),liner=makeMap('liner',512),plaster=makeMap('plaster',384),shadow=shadowMap(),leather=makeMap('leather',256),glazeMaps=Array.from({length:4},(_,i)=>glazedCeramicMap(i)),stoneFloor=makeMap('floor',512);
  const woodBump=derivedMap(woodMap,'wood','height'),woodRough=derivedMap(woodMap,'wood','roughness'),linenBump=derivedMap(linenMap,'linen','height'),steelBump=derivedMap(steelMap,'steel','height'),steelRough=derivedMap(steelMap,'steel','roughness'),leatherBump=derivedMap(leather,'leather','height');
  stoneFloor.repeat.set(6,6);
  woodMap.repeat.set(1,1);woodBump.repeat.copy(woodMap.repeat);woodRough.repeat.copy(woodMap.repeat);linenMap.repeat.set(5,4);linenBump.repeat.copy(linenMap.repeat);steelMap.repeat.set(2,1);steelBump.repeat.set(2,1);steelRough.repeat.set(2,1);
@@ -298,16 +322,16 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  function getLiner(id){if(!LINER_STYLES.includes(id))throw Error('Bilinmeyen tekne tabanı.');if(!linerMaps.has(id))linerMaps.set(id,makeMap(id,512));return linerMaps.get(id);}
  let linerId=LINER_STYLES.includes(linerStyle)?linerStyle:'metal';const currentLiner=getLiner(linerId);
  const mat={
-  wood:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:woodMap,bumpMap:woodBump,bumpScale:.00022,roughness:1,roughnessMap:woodRough,clearcoat:.12,clearcoatRoughness:.57,anisotropy:.13,envMapIntensity:.48}),
-  end:new THREE.MeshStandardMaterial({color:'#b9a18c',map:woodMap,bumpMap:woodBump,bumpScale:.0004,roughness:.64}),
-  darkWood:new THREE.MeshPhysicalMaterial({color:'#887762',map:woodMap,roughness:.94,roughnessMap:woodRough,bumpMap:woodBump,bumpScale:.00017,clearcoat:.16,clearcoatRoughness:.49}),
+  wood:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:woodMap,bumpMap:woodBump,bumpScale:.000105,roughness:1,roughnessMap:woodRough,clearcoat:.12,clearcoatRoughness:.57,anisotropy:.13,envMapIntensity:.48}),
+  end:new THREE.MeshStandardMaterial({color:'#b9a18c',map:woodMap,bumpMap:woodBump,bumpScale:.00017,roughness:.72}),
+  darkWood:new THREE.MeshPhysicalMaterial({color:'#887762',map:woodMap,roughness:.94,roughnessMap:woodRough,bumpMap:woodBump,bumpScale:.00010,clearcoat:.16,clearcoatRoughness:.49}),
   linen:new THREE.MeshStandardMaterial({color:'#f1e4cd',map:linenMap,bumpMap:linenBump,bumpScale:.00018,roughness:.97}),
   tray:new THREE.MeshPhysicalMaterial({color:'#a6a59b',map:steelMap,bumpMap:steelBump,bumpScale:.00017,roughness:1,roughnessMap:steelRough,metalness:.83,anisotropy:.36,envMapIntensity:1.0}),
   rim:new THREE.MeshPhysicalMaterial({color:'#ba925c',map:steelMap,bumpMap:steelBump,bumpScale:.00009,roughness:.76,roughnessMap:steelRough,metalness:.93,anisotropy:.30,envMapIntensity:1.1}),
   lip:material('#665c45',.40,.88),
   bronze:new THREE.MeshPhysicalMaterial({color:'#bd935c',metalness:.95,roughness:.31,clearcoat:.13}),
   steel:new THREE.MeshPhysicalMaterial({color:'#c8d2d3',metalness:.99,roughness:.23,anisotropy:.22}),
-  rubber:material('#242923',.85),rosewood:new THREE.MeshPhysicalMaterial({color:'#a18b78',map:woodMap,bumpMap:woodBump,bumpScale:.00015,roughness:.86,roughnessMap:woodRough,clearcoat:.34,clearcoatRoughness:.31}),pot:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:glazeMap,roughness:.25,clearcoat:.70,clearcoatRoughness:.24,ior:1.49}),
+  rubber:material('#242923',.85),rosewood:new THREE.MeshPhysicalMaterial({color:'#a18b78',map:woodMap,bumpMap:woodBump,bumpScale:.00015,roughness:.86,roughnessMap:woodRough,clearcoat:.34,clearcoatRoughness:.31}),pot:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:glazeMaps[0],roughness:.25,clearcoat:.70,clearcoatRoughness:.24,ior:1.49}),
   cobalt:new THREE.MeshPhysicalMaterial({color:'#2b5775',roughness:.31,clearcoat:.49,clearcoatRoughness:.31}),
   paper:new THREE.MeshStandardMaterial({color:'#d8c9ab',bumpMap:linenBump,bumpScale:.000045,roughness:.96}),floor:new THREE.MeshStandardMaterial({color:'#ffffff',map:currentLiner,roughness:.69}),
   wall:new THREE.MeshStandardMaterial({color:'#eee1ca',map:plaster,roughness:.94}),
@@ -334,22 +358,48 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  const background=makeMesh(set,new THREE.PlaneGeometry(2.5,.96),mat.wall,0,.214,-.368,false);background.receiveShadow=true;
  // Handmade glazed wall tiles: original floral linework and organic underglaze,
  // not a historical photograph. Individual tiles instanced in two rows.
- const tile=canvasFor(256),tg=tile.getContext('2d'),tr=random(410);
- const tileGradient=tg.createLinearGradient(0,0,256,256);tileGradient.addColorStop(0,'#d5cbb4');tileGradient.addColorStop(.50,'#e7e0ce');tileGradient.addColorStop(1,'#c9c1ac');tg.fillStyle=tileGradient;tg.fillRect(0,0,256,256);
- tg.strokeStyle='#244e65';tg.lineWidth=8;tg.strokeRect(9,9,238,238);tg.lineWidth=2.1;tg.strokeRect(18,18,220,220);
- for(let i=0;i<8;i++){
-  const a=i*TAU/8;tg.save();tg.translate(128,128);tg.rotate(a);
-  tg.beginPath();tg.moveTo(12,0);tg.bezierCurveTo(33,-18,57,-16,79,0);tg.bezierCurveTo(57,16,33,18,12,0);tg.fillStyle=i%2?'#225e75':'#436c63';tg.fill();tg.strokeStyle='#234a61';tg.lineWidth=2;tg.stroke();
-  tg.beginPath();tg.moveTo(25,0);tg.quadraticCurveTo(47,4,66,0);tg.strokeStyle='#d5ccb4';tg.lineWidth=1.5;tg.stroke();tg.restore();
+ const tr=random(410),tileMaps=[],tileMats=[];
+ // A restrained, alternating band of plain, floral and stylized tulip tiles
+ // with variable underglaze and individual grout. All original procedural art.
+ function createTile(kind){
+  const tile=canvasFor(256),tg=tile.getContext('2d'),rng=random(410+37*kind);
+  const tileGradient=tg.createLinearGradient(0,0,256,256);
+  tileGradient.addColorStop(0,'#ded6c5');tileGradient.addColorStop(.45,'#eee6d5');tileGradient.addColorStop(1,'#d4cbb8');
+  tg.fillStyle=tileGradient;tg.fillRect(0,0,256,256);
+  tg.strokeStyle='#36596a';tg.lineWidth=kind===0?4:7;tg.strokeRect(10,10,236,236);tg.lineWidth=1.6;tg.strokeRect(18,18,220,220);
+  if(kind===0){
+   for(const x of [31,225])for(const y of [31,225]){tg.strokeStyle='#728b83';tg.lineWidth=2.5;tg.beginPath();tg.arc(x,y,6,0,TAU);tg.stroke();}
+   // Softly curved corner sprigs, leaving the ivory center restful.
+   for(let i=0;i<4;i++){tg.save();tg.translate(128,128);tg.rotate(i*TAU/4);tg.strokeStyle='#748679';tg.lineWidth=2;tg.beginPath();tg.moveTo(79,-70);tg.quadraticCurveTo(67,-75,70,-91);tg.quadraticCurveTo(85,-86,89,-73);tg.stroke();tg.restore();}
+  }else if(kind===1){
+   for(let i=0;i<6;i++){const a=i*TAU/6;tg.save();tg.translate(128,128);tg.rotate(a);tg.beginPath();tg.moveTo(12,0);tg.bezierCurveTo(33,-18,57,-16,76,0);tg.bezierCurveTo(57,16,33,18,12,0);tg.fillStyle=i%2?'#367487':'#63847a';tg.fill();tg.strokeStyle='#32566a';tg.lineWidth=1.8;tg.stroke();tg.beginPath();tg.moveTo(25,0);tg.quadraticCurveTo(47,4,64,0);tg.strokeStyle='#d9d0bb';tg.lineWidth=1.5;tg.stroke();tg.restore();}
+   tg.fillStyle='#395f71';tg.beginPath();tg.arc(128,128,13,0,TAU);tg.fill();tg.fillStyle='#bc814b';tg.beginPath();tg.arc(128,128,5,0,TAU);tg.fill();
+  }else{
+   for(let i=0;i<4;i++){
+    tg.save();tg.translate(128,128);tg.rotate(i*TAU/4);
+    tg.strokeStyle='#547565';tg.lineWidth=3;tg.beginPath();tg.moveTo(0,0);tg.quadraticCurveTo(7,-24,0,-42);tg.stroke();
+    tg.beginPath();tg.moveTo(0,-13);tg.quadraticCurveTo(-33,-28,-29,-39);tg.quadraticCurveTo(-12,-37,0,-13);
+    tg.moveTo(0,-28);tg.quadraticCurveTo(25,-40,24,-50);tg.quadraticCurveTo(14,-52,0,-28);tg.fillStyle='#759487';tg.fill();tg.stroke();
+    tg.beginPath();tg.moveTo(0,-41);tg.bezierCurveTo(-26,-55,-21,-68,-9,-82);tg.lineTo(0,-74);tg.lineTo(9,-82);tg.bezierCurveTo(21,-68,26,-55,0,-41);tg.fillStyle='#b36c55';tg.fill();tg.strokeStyle='#9b6555';tg.lineWidth=2;tg.stroke();tg.restore();
+   }
+   tg.beginPath();tg.arc(128,128,8,0,TAU);tg.fillStyle='#47736e';tg.fill();
+  }
+  for(let i=0;i<165;i++){tg.fillStyle=rng()>.45?'rgba(83,69,47,.035)':'rgba(255,255,255,.085)';tg.beginPath();tg.arc(rng()*256,rng()*256,.3+rng()*1.3,0,TAU);tg.fill();}
+  const tex=new THREE.CanvasTexture(tile);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;tileMaps.push(tex);
+  const material=new THREE.MeshPhysicalMaterial({map:tex,color:'#e6dfce',roughness:.37+kind*.015,clearcoat:.56,clearcoatRoughness:.29});tileMats.push(material);
  }
- for(const x of [45,211])for(const y of [45,211]){tg.fillStyle='#a45c43';tg.beginPath();tg.arc(x,y,7,0,TAU);tg.fill();tg.strokeStyle='#244e65';tg.lineWidth=2;tg.stroke();}
- tg.fillStyle='#254e64';tg.beginPath();tg.arc(128,128,14,0,TAU);tg.fill();tg.fillStyle='#bc814b';tg.beginPath();tg.arc(128,128,6,0,TAU);tg.fill();
- for(let i=0;i<170;i++){tg.fillStyle=tr()>.45?'rgba(83,69,47,.035)':'rgba(255,255,255,.08)';tg.beginPath();tg.arc(tr()*256,tr()*256,.3+tr()*1.3,0,TAU);tg.fill();}
- const tileTex=new THREE.CanvasTexture(tile);tileTex.colorSpace=THREE.SRGBColorSpace;tileTex.anisotropy=4;
- const tileMat=new THREE.MeshPhysicalMaterial({map:tileTex,color:'#ddd6c4',roughness:.33,clearcoat:.62,clearcoatRoughness:.25});
- const grout=material('#625d52',.93);rounded(set,1.42,.128,.009,0,.023,-.359,grout,.001);
- const tiles=new THREE.InstancedMesh(new RoundedBoxGeometry(.050,.061,.006,2,.0008),tileMat,54),transform=new THREE.Object3D();let ti=0;
- for(let i=-13;i<=13;i++)for(let j=0;j<2;j++){transform.position.set(i*.052,-.010+j*.063,-.350+(tr()-.5)*.00085);transform.updateMatrix();tiles.setMatrixAt(ti,transform.matrix);tiles.setColorAt(ti,new THREE.Color().setScalar(.94+tr()*.06));ti++;}tiles.instanceMatrix.needsUpdate=true;tiles.instanceColor.needsUpdate=true;tiles.receiveShadow=true;set.add(tiles);
+ for(let kind=0;kind<3;kind++)createTile(kind);
+ const grout=material('#82796b',.93);rounded(set,1.42,.128,.009,0,.023,-.359,grout,.001);
+ const groups=[[],[],[]],transform=new THREE.Object3D();
+ for(let i=-13;i<=13;i++)for(let j=0;j<2;j++){
+  const kind=j===0?((i+15)%4===0?1:0):((i+15)%4===2?2:((i+15)%4===0?1:0));groups[kind].push({i,j});
+ }
+ const tileGeo=new RoundedBoxGeometry(.050,.061,.006,2,.0008);
+ groups.forEach((list,k)=>{
+  const tiles=new THREE.InstancedMesh(tileGeo,tileMats[k],list.length);
+  list.forEach(({i,j},ti)=>{transform.position.set(i*.052,-.010+j*.063,-.350+(tr()-.5)*.00085);transform.updateMatrix();tiles.setMatrixAt(ti,transform.matrix);tiles.setColorAt(ti,new THREE.Color().setScalar(.94+tr()*.06));});
+  tiles.instanceMatrix.needsUpdate=true;tiles.instanceColor.needsUpdate=true;tiles.receiveShadow=true;set.add(tiles);
+ });
  const topTrim=rounded(set,1.42,.011,.019,0,.093,-.347,mat.darkWood,.0015);topTrim.castShadow=false;
  const backTrim=rounded(set,1.42,.020,.017,0,-.049,-.349,mat.end,.0018);backTrim.castShadow=false;
  // Recessed timber window aligned with shader/IBL aperture. The working tray,
@@ -384,18 +434,28 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  const waterMat=waterShader({paint:paintTex,mask:maskTex,liner:currentLiner,materialTex,W,D,ground});const water=makeMesh(tray,surfaceGeometry(W,D,.0057),waterMat,0,WATER_Y,0,false);water.name='Raw Blood canvas over refracted clear liner';water.receiveShadow=false;
  const bowls=[],bowlMeshes=new THREE.Group();set.add(bowlMeshes);
  function bowl(x,z,color,rinse=false,index=0){
-  const root=new THREE.Group();root.position.set(x,-.003,z);bowlMeshes.add(root);ovalShadow(root,0,0,.061,.057,mat.shadow,.0004);
-  const r=rinse?.024:[.0215,.021,.022,.0216,.0208,.0222][index%6],h=rinse?.027:[.022,.024,.021,.023,.0224,.0214][index%6];const profile=[
-    [0,0],[r*.48,0],[r*.56,.0008],[r*.57,.002],[r*.60,.0032],[r*.78,.006],[r*.87,h*.46],[r*.95,h*.67],[r*.99,h*.84],[r,h*.92],[r*.996,h*.97],[r*.965,h],[r*.926,h],[r*.905,h*.96],[r*.87,h*.85],[r*.78,h*.50],[r*.58,.006],[r*.42,.0045],[0,.0045]
+  const root=new THREE.Group();root.position.set(x,-.003,z);bowlMeshes.add(root);
+  const r=rinse?.025:[.022,.021,.023,.0195,.021,.023][index%6],h=rinse?.031:[.0175,.024,.0158,.022,.021,.0165][index%6];
+  ovalShadow(root,0,0,r*2.68,r*2.48,mat.shadow,.0004);
+  // Actual three vessel profiles (shallow pigment saucer, rounded cup,
+  // flared hand-thrown cup); rotated bands avoid identical repeated objects.
+  const variant=rinse?3:[0,1,2,3,1,2][index%6],profileType=rinse?'cup':index%3===0?'saucer':index%3===1?'cup':'flare';
+  const wall=profileType==='saucer'?[.65,.83,.91]:profileType==='cup'?[.53,.76,.87]:[.48,.69,.85];
+  const profile=[
+    [0,0],[r*wall[0],0],[r*(wall[0]+.04),.001],[r*(wall[0]+.05),.0025],[r*(wall[0]+.12),h*.17],[r*wall[1],h*.33],[r*wall[2],h*.53],[r*.95,h*.72],[r*.99,h*.86],[r,h*.94],[r*.996,h*.97],[r*.965,h],[r*.926,h],[r*.905,h*.96],[r*.87,h*.85],[r*wall[1],h*.50],[r*(wall[0]+.02),h*.24],[r*wall[0],.0045],[0,.0045]
   ].map(([a,b])=>new THREE.Vector2(a,b));
-  const pottery=makeMesh(root,new THREE.LatheGeometry(profile,40),mat.pot,0,0,0);
+  const vesselMat=variant===0?mat.pot:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:glazeMaps[variant],roughness:.27+variant*.025,clearcoat:.65,clearcoatRoughness:.27,ior:1.49});
+  const pottery=makeMesh(root,new THREE.LatheGeometry(profile,40),vesselMat,0,0,0);pottery.rotation.y=index*.66;
   ring(root,r*.977,.00037,0,h-.0003,0,mat.cobalt);
-  const pigment=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).multiplyScalar(rinse?.85:.71),roughness:rinse?.16:.43,clearcoat:rinse?.60:.20,clearcoatRoughness:.32,metalness:0,ior:1.333,envMapIntensity:.46});
-  const fillH=h*(rinse?.69:[.65,.73,.71,.67,.76,.64][index%6]);const disk=makeMesh(root,new THREE.CircleGeometry(r*.82,48),pigment,0,fillH,0,false);disk.rotation.x=-Math.PI/2;disk.receiveShadow=false;
-  const wetRing=makeMesh(root,new THREE.TorusGeometry(r*.807,.00029,6,44),pigment,0,fillH+.00015,0,false);wetRing.rotation.x=-Math.PI/2;wetRing.receiveShadow=false;
+  const pigment=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).multiplyScalar(rinse?.85:.71),roughness:rinse?.16:.43,clearcoat:rinse?.60:.34,clearcoatRoughness:.34,metalness:0,ior:1.333,envMapIntensity:.55});
+  const fillH=h*(rinse?.79:[.72,.77,.67,.74,.76,.69][index%6]);
+  // Match the fill radius to the inner profile at liquid level, avoiding gaps or overflow.
+  const innerHalf=r*(wall[1]+(.87-wall[1])*(fillH/h-.5)/.35),fillR=Math.min(r*.86,innerHalf);
+  const disk=makeMesh(root,new THREE.CircleGeometry(fillR,48),pigment,0,fillH,0,false);disk.rotation.x=-Math.PI/2;disk.receiveShadow=false;
+  const wetRing=makeMesh(root,new THREE.TorusGeometry(fillR-.00025,.00024,6,44),pigment,0,fillH+.00011,0,false);wetRing.rotation.x=-Math.PI/2;wetRing.receiveShadow=false;
   if(!rinse)bowls.push(pigment);
  }
- DEFAULT_PALETTE.forEach((v,i)=>bowl(-.282+Math.sin(i*1.8)*.0025,-.138+i*.055,palette[i]??v,false,i));bowl(-.282,.204,0x839b93,true);
+ DEFAULT_PALETTE.forEach((v,i)=>bowl(-.282+[-.003,.005,-.004,.004,-.003,.002][i],-.143+i*.057,palette[i]??v,false,i));bowl(-.282,.204,0x839b93,true);
  // Glazed rinse cup and folded cotton absorbent paper, out of the tray footprint.
  const paperGroup=new THREE.Group();paperGroup.position.set(-.13,-.004,.219);set.add(paperGroup);ovalShadow(paperGroup,0,0,.175,.082,mat.shadow,.0002);
  for(let i=0;i<7;i++){const o=rounded(paperGroup,.145,.00095,.069,(i%3-1)*.0013,.0011+i*.00092,(i%2)*.0008,mat.paper,.00030);o.rotation.y=(i-3)*.009;}
@@ -533,9 +593,9 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  renderer.domElement.addEventListener('lostpointercapture',e=>{if(down!==e.pointerId)return;down=null;onSurfacePointer?.({type:'cancel',event:e})});
  // Accessible labels are emitted in metadata for a host's existing selection controls,
  // not visually duplicated over the painting. No generated live or unsupported state.
- function stats(){return {view,activeTool,clarity:clarityValue,filmFinish:filmFinishValue,availableTools:[...toolSet].filter(id=>toolGroups.has(id)),displayTools:TOOL_IDS.map(id=>({id,label:TOOL_LABEL[id],active:toolSet.has(id)})),sourceWidth:canvas.width,sourceHeight:canvas.height,aspect,trayWidth:W,trayDepth:D,liner:linerId,partialCount:lastMask.partialCount??0,fullCount:lastMask.fullCount??lastMask.paintedCount,materialCoverage:lastMask.coverage??null,materialSampleWidth:lastMask.sampleWidth??canvas.width,materialSampleHeight:lastMask.sampleHeight??canvas.height,bareCount:lastMask.bareCount,paintedCount:lastMask.paintedCount,maskMethod:lastMask.method,bristles:bristleCount,combTeeth,drawCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,handMeshes:0};}
+ function stats(){return {view,activeTool,clarity:clarityValue,filmFinish:filmFinishValue,availableTools:[...toolSet].filter(id=>toolGroups.has(id)),displayTools:TOOL_IDS.map(id=>({id,label:TOOL_LABEL[id],active:toolSet.has(id)})),sourceWidth:canvas.width,sourceHeight:canvas.height,aspect,trayWidth:W,trayDepth:D,liner:linerId,partialCount:lastMask.partialCount??0,fullCount:lastMask.fullCount??lastMask.paintedCount,materialCoverage:lastMask.coverage??null,materialSampleWidth:lastMask.sampleWidth??canvas.width,materialSampleHeight:lastMask.sampleHeight??canvas.height,bareCount:lastMask.bareCount,paintedCount:lastMask.paintedCount,maskMethod:lastMask.method,bristles:bristleCount,combTeeth,drawCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,handMeshes:0,ceramicVariants:glazeMaps.length,tileVariants:groups.filter(g=>g.length).length};}
  function dispose(){
-  if(disposed)return;disposed=true;observer.disconnect();const geometry=new Set(),mats=new Set(),textures=new Set([paintTex,maskTex,materialTex,...linerMaps.values()]);scene.traverse(o=>{if(o.geometry)geometry.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m));});for(const m of mats)for(const k of Object.keys(m))if(m[k]?.isTexture)textures.add(m[k]);for(const t of [woodMap,woodBump,woodRough,linenMap,linenBump,steelMap,steelBump,steelRough,liner,plaster,shadow,leather,leatherBump,glazeMap,stoneFloor,skyTex,tileTex])textures.add(t);geometry.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();
+  if(disposed)return;disposed=true;observer.disconnect();const geometry=new Set(),mats=new Set(),textures=new Set([paintTex,maskTex,materialTex,...linerMaps.values()]);scene.traverse(o=>{if(o.geometry)geometry.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m));});for(const m of mats)for(const k of Object.keys(m))if(m[k]?.isTexture)textures.add(m[k]);for(const t of [woodMap,woodBump,woodRough,linenMap,linenBump,steelMap,steelBump,steelRough,liner,plaster,shadow,leather,leatherBump,...glazeMaps,stoneFloor,skyTex,...tileMaps])textures.add(t);geometry.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();
  }
  update(materialSamples);resize();return {update,setView,setTool,setPalette,setClarity,setFilmFinish,setLiner,projectUV,stats,dispose,canvas:renderer.domElement,toolLabels:TOOL_LABEL};
 }

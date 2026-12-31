@@ -20,4 +20,4 @@ else:
 if Path('visual/LICENSE-THREE.txt').exists():
     src=src.replace('<!doctype html>','<!doctype html>\n<!-- three.js license:\n'+Path('visual/LICENSE-THREE.txt').read_text()+'\n-->')
 src=src.replace('<!doctype html>','<!doctype html>\n<!-- Blood runtime license:\n'+Path('LICENSE-BLOOD.txt').read_text()+'\n-->')
-Path('Ebru-Blood-R7.html').write_text(src)
+Path('Ebru-Blood-R8.html').write_text(src)

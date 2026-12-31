@@ -1,0 +1,13 @@
+{
+  "sha256": "b78a25da72e3f0ec1c886fd0ebd993007e3072c9321c5c60795f236316e69fcd",
+  "manualOperations": 70,
+  "safeNumericRetains3of4": true,
+  "geometryUndoRedoExact": true,
+  "confirmedPrintInvalidationOnly": true,
+  "structureResetConfirmed": true,
+  "cancelPreservesOriginal": true,
+  "colorResetConfirmed": true,
+  "undoRestoresLessonAndPixels": true,
+  "importDoesNotFabricateEvidence": true,
+  "pageErrors": []
+}

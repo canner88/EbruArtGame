@@ -15,7 +15,26 @@ function collectionR7Id(){const b=new Uint32Array(4);crypto.getRandomValues(b);r
 const collectionR7SafeId=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
 const collectionR7Thumb=v=>typeof v==='string'&&v.length<=90000&&/^data:image\/(?:jpeg|png);base64,[a-zA-Z0-9+/=]+$/.test(v);
 const collectionR7Empty=()=>({version:1,albums:[],items:[]});
-// A temporary collection lasts across modal close/reopen during this page session.
+// R8: keep the original version-1 collection data shape and put consent in
+// the same authoritative storage value. The legacy preference is read-only
+// and is consulted only for records which have no localOptIn field.
+// A single setItem atomically commits both data and the user's preference.
+function collectionR8Read(host,readLegacyPreference=true){
+ const raw=localStorage.getItem(COLLECTION_R7_KEY);
+ if(raw&&raw.length>COLLECTION_R7_LIMIT+80)throw Error('Depolama sınırı');
+ const data=raw===null?collectionR7Empty():JSON.parse(raw);
+ const hasConsent=Object.hasOwn(data,'localOptIn');
+ if(hasConsent&&typeof data.localOptIn!=='boolean')throw Error('Yerel kayıt tercihi geçersiz.');
+ const state=collectionR7ValidateState(data,host);
+ const optedIn=hasConsent?data.localOptIn:readLegacyPreference&&localStorage.getItem(COLLECTION_R7_PREF)==='1';
+ return {state,optedIn,raw};
+}
+function collectionR8Write(state,optedIn){
+ const data=JSON.stringify({...state,localOptIn:optedIn});
+ if(data.length>COLLECTION_R7_LIMIT+80)throw Error('Depolama sınırı');
+ localStorage.setItem(COLLECTION_R7_KEY,data);return data;
+}
+// A temporary/unsaved collection lasts across modal close/reopen during this page session.
 let COLLECTION_R7_SESSION=null;
 function collectionR7Canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function collectionR7CanvasCopy(src){
@@ -110,7 +129,7 @@ const COLLECTION_R7_CSS=`
 export function mountCollectionR7(host,container){
  for(const key of ['snapshot','preview','previewPaper','apply','validate'])if(typeof host?.[key]!=='function')throw Error('Koleksiyon ana uygulamaya bağlı değil: '+key);
  if(!container?.appendChild)throw Error('Koleksiyon alanı bulunamadı.');
- const D=collectionR7Node,S=(t)=>D('span',{},t);let state=COLLECTION_R7_SESSION?collectionR7Copy(COLLECTION_R7_SESSION.state):collectionR7Empty(),persistent=COLLECTION_R7_SESSION?.persistent===true,busy=false,destroyed=false,selected=state.items[0]?.id??'',confirmAction=null,previewEpoch=0,lastWriteFailed=false;
+ const D=collectionR7Node,S=(t)=>D('span',{},t);let state=COLLECTION_R7_SESSION?collectionR7Copy(COLLECTION_R7_SESSION.state):collectionR7Empty(),persistent=COLLECTION_R7_SESSION?.persistent===true,busy=false,destroyed=false,selected=state.items[0]?.id??'',confirmAction=null,previewEpoch=0,lastWriteFailed=COLLECTION_R7_SESSION?.lastWriteFailed===true,storedRaw=COLLECTION_R7_SESSION?.storedRaw??null;
  const root=D('section',{class:'ebru-r7-collection','aria-label':'Eser koleksiyonu',dataset:{collectionR7:'true'}});
  const style=D('style');style.textContent=COLLECTION_R7_CSS;root.append(style);container.append(root);
  const el=(tag,text='',className='',data='')=>D(tag,{...(className?{class:className}:{}),...(data?{dataset:{col:data}}:{})},text);
@@ -130,25 +149,37 @@ export function mountCollectionR7(host,container){
  function syncBusy(v){busy=v;root.querySelectorAll('[data-action=true]').forEach(e=>e.disabled=busy);}
  async function run(fn){if(busy||destroyed)return;clearConfirm();syncBusy(true);try{await fn();}catch(e){setStatus(collectionR7Text(e?.message,180)||'İşlem tamamlanamadı; eserler korundu.')}finally{if(!destroyed)syncBusy(false)}}
  function checkAlive(){if(destroyed)throw Error('Koleksiyon kapatıldı.')}
- function putData(next){
-  lastWriteFailed=false;const clean=collectionR7ValidateState(next,host);state=clean;
-  if(persistent){try{localStorage.setItem(COLLECTION_R7_KEY,JSON.stringify(clean));return true}catch{lastWriteFailed=true;persistent=false;badge.textContent='Geçici oturum · yazma başarısız';try{localStorage.setItem(COLLECTION_R7_PREF,'0')}catch{}return false}}
-  return false;
+ function writeCurrent(){
+  // A failed write does not revoke consent or replace the last durable record.
+  // Keep the newer session and provide a visible, explicit retry.
+  try{if(localStorage.getItem(COLLECTION_R7_KEY)!==storedRaw)throw Error('Yerel kayıt başka bir oturumda değişti.');
+   storedRaw=collectionR8Write(state,true);lastWriteFailed=false;return true;
+  }catch{lastWriteFailed=true;return false}
  }
- function commitMessage(saved,pending='Değişiklik oturumda saklandı. Yerel kayıt kapalı.'){if(saved)setStatus('Yerel koleksiyon güncellendi.');else if(lastWriteFailed)setStatus('Yerel yazma başarısız. İşlem geçici oturumda kaldı; önceki tarayıcı verisi korunuyor.');else setStatus(pending)}
+ function putData(next){
+  const clean=collectionR7ValidateState(next,host);state=clean;
+  if(persistent)return writeCurrent();
+  lastWriteFailed=false;return false;
+ }
+ function commitMessage(saved,pending='Değişiklik oturumda saklandı. Yerel kayıt kapalı.'){if(saved)setStatus('Yerel koleksiyon güncellendi.');else if(lastWriteFailed)setStatus('Yerel yazma başarısız. Değişiklik oturumda bekliyor; önceki tarayıcı verisi korunuyor. Yeniden deneyebilir veya yedeğini indirebilirsiniz.');else setStatus(pending)}
  const persistBtn=button('persist','Yerel kaydı aç',()=>run(async()=>{
-  if(persistent){try{localStorage.setItem(COLLECTION_R7_PREF,'0');persistent=false;setStatus('Yerel yazma durduruldu. Önceki yerel kayıtlar silinmedi.');render()}catch{setStatus('Tarayıcı tercihi yazamadı; önceki veri korunuyor.')}return;}
+  if(persistent){
+   // Turning off persistence must never write the pending session's data.
+   // Store the last durable collection together with the disabled preference.
+   try{const prior=collectionR8Read(host,false);storedRaw=collectionR8Write(prior.state,false);persistent=false;lastWriteFailed=false;setStatus('Yerel yazma durduruldu. Önceki yerel kayıtlar silinmedi.');render()}catch{setStatus('Tarayıcı tercihi yazamadı; yerel kayıt açık ve önceki veri korunuyor.')}return;
+  }
   // Merge pre-existing valid local records rather than overwrite. Any invalid,
   // oversized or conflicting store is retained intact; session remains usable.
-  let prior;try{const raw=localStorage.getItem(COLLECTION_R7_KEY);if(raw&&raw.length>COLLECTION_R7_LIMIT)throw Error('Depolama sınırı');prior=raw?collectionR7ValidateState(JSON.parse(raw),host):collectionR7Empty()}catch{setStatus('Yerel kayıt okunamadı. Önceki veri değiştirilmedi; geçici oturum kullanılıyor.');return;}
+  let prior;try{prior=collectionR8Read(host,false).state}catch{setStatus('Yerel kayıt okunamadı. Önceki veri değiştirilmedi; geçici oturum kullanılıyor.');return;}
   const albums=[...prior.albums],items=[...prior.items];const idx=new Map(albums.map(a=>[a.name.toLocaleLowerCase('tr'),a.id])),albumMap=new Map();
   for(const a of state.albums){const match=idx.get(a.name.toLocaleLowerCase('tr'));if(match)albumMap.set(a.id,match);else{albums.push(a);idx.set(a.name.toLocaleLowerCase('tr'),a.id);albumMap.set(a.id,a.id);}}
   const ids=new Set(items.map(v=>v.id));for(const v of state.items)if(!ids.has(v.id))items.push({...v,album:albumMap.get(v.album)??v.album});else{const ix=items.findIndex(x=>x.id===v.id);items[ix]={...v,album:albumMap.get(v.album)??v.album};}
   const merged=collectionR7ValidateState({version:1,albums,items},host);
-  try{localStorage.setItem(COLLECTION_R7_KEY,JSON.stringify(merged));localStorage.setItem(COLLECTION_R7_PREF,'1');state=merged;persistent=true;setStatus('İsteğe bağlı yerel kayıt açık. Eserler bu tarayıcıda kalır.');render()}catch{setStatus('Tarayıcı depolamaya izin vermedi veya kapasite dolu. Oturum kullanılabilir.')}
+  try{storedRaw=collectionR8Write(merged,true);state=merged;persistent=true;lastWriteFailed=false;setStatus('İsteğe bağlı yerel kayıt açık. Eserler bu tarayıcıda kalır.');render()}catch{setStatus('Tarayıcı depolamaya izin vermedi veya kapasite dolu. Önceki veri ve tercih korundu; geçici oturum kullanılabilir.')}
  }));
+ const retryBtn=button('persist-retry','Yerel yazmayı yeniden dene',()=>run(async()=>{if(!persistent||!lastWriteFailed)return;const saved=writeCurrent();render();commitMessage(saved)}));
  const backupBtn=button('backup','Koleksiyon yedeği',()=>{if(!state.items.length){setStatus('Henüz yedeklenecek eser yok.');return}const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});collectionR7Download(b,'ebru-koleksiyon-yedegi.json');setStatus('Koleksiyon JSON yedeği hazır.')});
- left.append(row(persistBtn,backupBtn),el('p','Yerel kayıt isteğe bağlıdır. Klasik ebru galerini değiştirmez.','col-muted'));
+ left.append(row(persistBtn,retryBtn,backupBtn),el('p','Yerel kayıt isteğe bağlıdır. Yeniden açıldığında önceki kayıtlarla birleşir. Klasik ebru galerini değiştirmez.','col-muted'));
  const saveSection=el('div','','col-section col-divider');saveSection.append(el('h3','Yeni eser kaydet'));
  const newName=input('new-title','Örn. Mercan hatibi',80),newTags=input('new-tags','lale, mercan, hatip',200),newNotes=textarea('new-notes','Eser notu (isteğe bağlı)',500),newAlbum=select('new-album'),newFrame=select('new-frame');
  for(const [id,f] of Object.entries(COLLECTION_R7_FRAMES))newFrame.append(collectionR7Option(id,f.label));
@@ -240,10 +271,11 @@ export function mountCollectionR7(host,container){
   exportSource.value='raw';paperOptions.hidden=true;paperType.value=String(Math.max(0,Math.min(4,Number(it.recipe.settings?.paper)||0)));absorb.checked=!!it.recipe.settings?.paperAbsorb;mirror.checked=!!it.recipe.settings?.paperMirror;
   renderPreview(it,it.frame);
  }
- function render(){COLLECTION_R7_SESSION={state:collectionR7Copy(state),persistent};badge.textContent=persistent?'Yerel kayıt açık':'Geçici oturum';persistBtn.textContent=persistent?'Yerel yazmayı durdur':'Yerel kaydı aç';fillAlbums(newAlbum);fillAlbums(manageAlbum);manageAlbum.options[0].textContent='Albüm seçin';fillAlbums(filter,true);renderGrid();renderDetail()}
- // Respect an earlier explicit opt-in, but never mutate on mount or read the
- // pre-R7 gallery. Corrupt or blocked storage gets a safe session-only fallback.
- try{if(COLLECTION_R7_SESSION===null&&localStorage.getItem(COLLECTION_R7_PREF)==='1'){const raw=localStorage.getItem(COLLECTION_R7_KEY);if(raw&&raw.length>COLLECTION_R7_LIMIT)throw Error('Depolama sınırı');state=raw?collectionR7ValidateState(JSON.parse(raw),host):collectionR7Empty();persistent=true;selected=state.items[0]?.id??'';setStatus('Yerel koleksiyon yüklendi.')}}catch{persistent=false;setStatus('Yerel kayıt okunamadı; önceki veri değiştirilmedi. Geçici oturum kullanılabilir.')}
+ function render(){COLLECTION_R7_SESSION={state:collectionR7Copy(state),persistent,lastWriteFailed,storedRaw};badge.textContent=persistent?(lastWriteFailed?'Yerel kayıt açık · yazma bekliyor':'Yerel kayıt açık'):'Geçici oturum';persistBtn.textContent=persistent?'Yerel yazmayı durdur':'Yerel kaydı aç';retryBtn.hidden=!persistent||!lastWriteFailed;fillAlbums(newAlbum);fillAlbums(manageAlbum);manageAlbum.options[0].textContent='Albüm seçin';fillAlbums(filter,true);renderGrid();renderDetail()}
+ // Read old explicit consent but never migrate/write on mount. The next
+ // user-initiated save or opt-in/out updates only the authoritative record.
+ // Corrupt or blocked storage gets a safe session-only fallback.
+ try{if(COLLECTION_R7_SESSION===null){const prior=collectionR8Read(host);storedRaw=prior.raw;if(prior.optedIn){state=prior.state;persistent=true;selected=state.items[0]?.id??'';setStatus('Yerel koleksiyon yüklendi.')}}else if(lastWriteFailed)setStatus('Yerel yazma başarısız. Değişiklik oturumda bekliyor; önceki tarayıcı verisi korunuyor. Yeniden deneyebilirsiniz.')}catch{persistent=false;setStatus('Yerel kayıt okunamadı; önceki veri değiştirilmedi. Geçici oturum kullanılabilir.')}
  render();
  return {refresh:()=>{if(!destroyed&&!busy)render()},destroy:()=>{destroyed=true;++previewEpoch;root.remove()}};
 }
