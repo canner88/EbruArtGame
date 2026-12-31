@@ -1,0 +1,1343 @@
+{
+  "scope": "Real Blood WASM. Old recipes and raw pixels byte-equal. 3 new styles using actual drop and localized needle/rake operations; no sprites, no exact botanical/chemical claim.",
+  "legacy": [
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 0,
+      "ops": 277,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 1,
+      "ops": 279,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 2,
+      "ops": 280,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 3,
+      "ops": 273,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 4,
+      "ops": 302,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 5,
+      "ops": 284,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 6,
+      "ops": 282,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 7,
+      "ops": 281,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 0,
+      "ops": 277,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 1,
+      "ops": 279,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 2,
+      "ops": 280,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 3,
+      "ops": 273,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 4,
+      "ops": 302,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 5,
+      "ops": 284,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 6,
+      "ops": 282,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 7,
+      "ops": 281,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 0,
+      "ops": 277,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 1,
+      "ops": 279,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 2,
+      "ops": 280,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 3,
+      "ops": 273,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 4,
+      "ops": 302,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 5,
+      "ops": 284,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 6,
+      "ops": 282,
+      "byteEqual": true
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 7,
+      "ops": 281,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 0,
+      "ops": 277,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 1,
+      "ops": 279,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 2,
+      "ops": 280,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 3,
+      "ops": 273,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 4,
+      "ops": 302,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 5,
+      "ops": 284,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 6,
+      "ops": 282,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 7,
+      "ops": 281,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 0,
+      "ops": 277,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 1,
+      "ops": 279,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 2,
+      "ops": 280,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 3,
+      "ops": 273,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 4,
+      "ops": 302,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 5,
+      "ops": 284,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 6,
+      "ops": 282,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 7,
+      "ops": 281,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 0,
+      "ops": 277,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 1,
+      "ops": 279,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 2,
+      "ops": 280,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 3,
+      "ops": 273,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 4,
+      "ops": 302,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 5,
+      "ops": 284,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 6,
+      "ops": 282,
+      "byteEqual": true
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 7,
+      "ops": 281,
+      "byteEqual": true
+    }
+  ],
+  "result": [
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 8,
+      "name": "Lale",
+      "width": 480,
+      "height": 320,
+      "ops": 348,
+      "kinds": {
+        "0": 109,
+        "4": 237,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 1044,
+      "opaque": 153600,
+      "unexpected": 0,
+      "pigmentCoverage": 0.82037109375,
+      "colors": 10,
+      "colorShares": {
+        "e8ddca": 0.19035807291666668,
+        "eee4cc": 0.17962890625,
+        "e1d8bf": 0.23075520833333332,
+        "d4ddd3": 0.23981770833333332,
+        "f2e3bf": 0.01294921875,
+        "153f50": 0.022265625,
+        "b94738": 0.06921875,
+        "cda05a": 0.024576822916666668,
+        "46644b": 0.028111979166666665,
+        "2b8884": 0.0023177083333333335
+      },
+      "edgeChanged": 11195,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 8,
+      "name": "Lale",
+      "width": 120,
+      "height": 240,
+      "ops": 132,
+      "kinds": {
+        "0": 51,
+        "4": 79,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 75,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8702777777777778,
+      "colors": 10,
+      "colorShares": {
+        "e8ddca": 0.1876736111111111,
+        "eee4cc": 0.1297222222222222,
+        "e1d8bf": 0.27993055555555557,
+        "d4ddd3": 0.17680555555555555,
+        "f2e3bf": 0.03225694444444444,
+        "153f50": 0.06097222222222222,
+        "b94738": 0.0714236111111111,
+        "cda05a": 0.027395833333333335,
+        "46644b": 0.031180555555555555,
+        "2b8884": 0.002638888888888889
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 8,
+      "name": "Lale",
+      "width": 240,
+      "height": 120,
+      "ops": 366,
+      "kinds": {
+        "0": 127,
+        "4": 237,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 172,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7828125,
+      "colors": 10,
+      "colorShares": {
+        "e8ddca": 0.21729166666666666,
+        "eee4cc": 0.2171875,
+        "e1d8bf": 0.2057986111111111,
+        "d4ddd3": 0.2321875,
+        "f2e3bf": 0.009930555555555555,
+        "153f50": 0.018333333333333333,
+        "b94738": 0.05583333333333333,
+        "cda05a": 0.01892361111111111,
+        "46644b": 0.02277777777777778,
+        "2b8884": 0.001736111111111111
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 480,
+      "height": 320,
+      "ops": 350,
+      "kinds": {
+        "0": 108,
+        "4": 240,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 880,
+      "opaque": 153600,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8195182291666667,
+      "colors": 9,
+      "colorShares": {
+        "e8ddca": 0.1921484375,
+        "eee4cc": 0.18048177083333333,
+        "e1d8bf": 0.2325,
+        "d4ddd3": 0.23979817708333334,
+        "f2e3bf": 0.013046875,
+        "b94738": 0.07643880208333333,
+        "cda05a": 0.035065104166666666,
+        "46644b": 0.028190104166666667,
+        "2b8884": 0.0023307291666666667
+      },
+      "edgeChanged": 10719,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 120,
+      "height": 240,
+      "ops": 132,
+      "kinds": {
+        "0": 50,
+        "4": 80,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 68,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8645486111111111,
+      "colors": 9,
+      "colorShares": {
+        "e8ddca": 0.1982986111111111,
+        "eee4cc": 0.13545138888888889,
+        "e1d8bf": 0.29597222222222225,
+        "d4ddd3": 0.18145833333333333,
+        "f2e3bf": 0.03350694444444444,
+        "b94738": 0.08229166666666667,
+        "cda05a": 0.03920138888888889,
+        "46644b": 0.031180555555555555,
+        "2b8884": 0.002638888888888889
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 240,
+      "height": 120,
+      "ops": 368,
+      "kinds": {
+        "0": 126,
+        "4": 240,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 135,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7808680555555556,
+      "colors": 9,
+      "colorShares": {
+        "e8ddca": 0.21878472222222223,
+        "eee4cc": 0.21913194444444445,
+        "e1d8bf": 0.20708333333333334,
+        "d4ddd3": 0.23173611111111111,
+        "f2e3bf": 0.010138888888888888,
+        "b94738": 0.06086805555555556,
+        "cda05a": 0.02798611111111111,
+        "46644b": 0.022430555555555554,
+        "2b8884": 0.0018402777777777777
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 480,
+      "height": 320,
+      "ops": 458,
+      "kinds": {
+        "0": 168,
+        "4": 288,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 1087,
+      "opaque": 153600,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8135677083333334,
+      "colors": 9,
+      "colorShares": {
+        "e8ddca": 0.19840494791666666,
+        "eee4cc": 0.18643229166666667,
+        "e1d8bf": 0.24100260416666666,
+        "d4ddd3": 0.2492578125,
+        "f2e3bf": 0.013522135416666666,
+        "495b82": 0.059720052083333336,
+        "829cbc": 0.018880208333333332,
+        "46644b": 0.030475260416666667,
+        "2b8884": 0.0023046875
+      },
+      "edgeChanged": 11464,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 120,
+      "height": 240,
+      "ops": 168,
+      "kinds": {
+        "0": 70,
+        "4": 96,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 71,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8568055555555556,
+      "colors": 9,
+      "colorShares": {
+        "e8ddca": 0.20354166666666668,
+        "eee4cc": 0.14319444444444446,
+        "e1d8bf": 0.3102083333333333,
+        "d4ddd3": 0.18524305555555556,
+        "f2e3bf": 0.034409722222222223,
+        "495b82": 0.0661111111111111,
+        "829cbc": 0.020902777777777777,
+        "46644b": 0.033854166666666664,
+        "2b8884": 0.002534722222222222
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 0,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 240,
+      "height": 120,
+      "ops": 476,
+      "kinds": {
+        "0": 186,
+        "4": 288,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 264,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7759722222222223,
+      "colors": 9,
+      "colorShares": {
+        "e8ddca": 0.22368055555555555,
+        "eee4cc": 0.22402777777777777,
+        "e1d8bf": 0.21194444444444444,
+        "d4ddd3": 0.24118055555555556,
+        "495b82": 0.04756944444444444,
+        "829cbc": 0.014930555555555556,
+        "f2e3bf": 0.010659722222222221,
+        "46644b": 0.024166666666666666,
+        "2b8884": 0.0018402777777777777
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 8,
+      "name": "Lale",
+      "width": 240,
+      "height": 160,
+      "ops": 348,
+      "kinds": {
+        "0": 109,
+        "4": 237,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 351,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.82015625,
+      "colors": 10,
+      "colorShares": {
+        "ebdfc7": 0.19046875,
+        "eee4cc": 0.17984375,
+        "dee5d6": 0.23033854166666667,
+        "dce6e1": 0.239609375,
+        "ece6ca": 0.013203125,
+        "b94c3f": 0.0690625,
+        "f2d6a0": 0.024947916666666667,
+        "173c46": 0.022109375,
+        "28584e": 0.027994791666666668,
+        "177c80": 0.002421875
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 240,
+      "height": 160,
+      "ops": 350,
+      "kinds": {
+        "0": 108,
+        "4": 240,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 209,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8197135416666667,
+      "colors": 9,
+      "colorShares": {
+        "ebdfc7": 0.19244791666666666,
+        "eee4cc": 0.18028645833333334,
+        "dee5d6": 0.23223958333333333,
+        "dce6e1": 0.24013020833333334,
+        "ece6ca": 0.013125,
+        "b94c3f": 0.07606770833333333,
+        "f2d6a0": 0.035390625,
+        "28584e": 0.027942708333333333,
+        "177c80": 0.0023697916666666667
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 1,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 240,
+      "height": 160,
+      "ops": 458,
+      "kinds": {
+        "0": 168,
+        "4": 288,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 230,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8134375,
+      "colors": 9,
+      "colorShares": {
+        "ebdfc7": 0.19859375,
+        "eee4cc": 0.1865625,
+        "dee5d6": 0.24072916666666666,
+        "dce6e1": 0.248984375,
+        "ece6ca": 0.013489583333333333,
+        "365d83": 0.059609375,
+        "8cb6c5": 0.0190625,
+        "28584e": 0.030755208333333332,
+        "177c80": 0.0022135416666666666
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 8,
+      "name": "Lale",
+      "width": 240,
+      "height": 160,
+      "ops": 348,
+      "kinds": {
+        "0": 109,
+        "4": 237,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 217,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.82015625,
+      "colors": 10,
+      "colorShares": {
+        "466858": 0.027994791666666668,
+        "ece0d4": 0.19046875,
+        "eee4cc": 0.17984375,
+        "e7dad4": 0.23033854166666667,
+        "dbe2dc": 0.239609375,
+        "f0dfbc": 0.013203125,
+        "8f5768": 0.0690625,
+        "d89d72": 0.024947916666666667,
+        "24344a": 0.022109375,
+        "86a7a6": 0.002421875
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 240,
+      "height": 160,
+      "ops": 350,
+      "kinds": {
+        "0": 108,
+        "4": 240,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 187,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8197135416666667,
+      "colors": 9,
+      "colorShares": {
+        "466858": 0.027942708333333333,
+        "ece0d4": 0.19244791666666666,
+        "eee4cc": 0.18028645833333334,
+        "e7dad4": 0.23223958333333333,
+        "dbe2dc": 0.24013020833333334,
+        "f0dfbc": 0.013125,
+        "8f5768": 0.07606770833333333,
+        "d89d72": 0.035390625,
+        "86a7a6": 0.0023697916666666667
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 1428,
+      "theme": 2,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 240,
+      "height": 160,
+      "ops": 458,
+      "kinds": {
+        "0": 168,
+        "4": 288,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 253,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8134375,
+      "colors": 9,
+      "colorShares": {
+        "466858": 0.030755208333333332,
+        "484372": 0.059609375,
+        "ece0d4": 0.19859375,
+        "eee4cc": 0.1865625,
+        "e7dad4": 0.24072916666666666,
+        "dbe2dc": 0.248984375,
+        "f0dfbc": 0.013489583333333333,
+        "b2a3bb": 0.0190625,
+        "86a7a6": 0.0022135416666666666
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 8,
+      "name": "Lale",
+      "width": 480,
+      "height": 320,
+      "ops": 348,
+      "kinds": {
+        "0": 109,
+        "4": 237,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 942,
+      "opaque": 153600,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7914127604166666,
+      "colors": 10,
+      "colorShares": {
+        "eee4cc": 0.20858723958333333,
+        "e1d8bf": 0.26600260416666666,
+        "e8ddca": 0.17064453125,
+        "d4ddd3": 0.1998046875,
+        "f2e3bf": 0.013723958333333333,
+        "153f50": 0.02125,
+        "b94738": 0.06697916666666667,
+        "cda05a": 0.023619791666666667,
+        "46644b": 0.027180989583333332,
+        "2b8884": 0.00220703125
+      },
+      "edgeChanged": 11442,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 8,
+      "name": "Lale",
+      "width": 120,
+      "height": 240,
+      "ops": 132,
+      "kinds": {
+        "0": 51,
+        "4": 79,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 71,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8831597222222223,
+      "colors": 10,
+      "colorShares": {
+        "eee4cc": 0.11684027777777778,
+        "e1d8bf": 0.27361111111111114,
+        "e8ddca": 0.13489583333333333,
+        "d4ddd3": 0.2626041666666667,
+        "f2e3bf": 0.030972222222222224,
+        "153f50": 0.056875,
+        "b94738": 0.06701388888888889,
+        "cda05a": 0.025486111111111112,
+        "46644b": 0.029340277777777778,
+        "2b8884": 0.002361111111111111
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 8,
+      "name": "Lale",
+      "width": 240,
+      "height": 120,
+      "ops": 366,
+      "kinds": {
+        "0": 127,
+        "4": 237,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 190,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7603819444444444,
+      "colors": 10,
+      "colorShares": {
+        "eee4cc": 0.23961805555555554,
+        "e1d8bf": 0.22802083333333334,
+        "e8ddca": 0.22694444444444445,
+        "d4ddd3": 0.18107638888888888,
+        "f2e3bf": 0.008993055555555556,
+        "153f50": 0.017013888888888887,
+        "b94738": 0.05510416666666667,
+        "cda05a": 0.01934027777777778,
+        "46644b": 0.022048611111111113,
+        "2b8884": 0.0018402777777777777
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 480,
+      "height": 320,
+      "ops": 350,
+      "kinds": {
+        "0": 108,
+        "4": 240,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 791,
+      "opaque": 153600,
+      "unexpected": 0,
+      "pigmentCoverage": 0.79068359375,
+      "colors": 9,
+      "colorShares": {
+        "eee4cc": 0.20931640625,
+        "e1d8bf": 0.26779296875,
+        "e8ddca": 0.17119791666666667,
+        "d4ddd3": 0.2007421875,
+        "f2e3bf": 0.013763020833333334,
+        "b94738": 0.07365234375,
+        "cda05a": 0.034055989583333335,
+        "46644b": 0.027265625,
+        "2b8884": 0.0022135416666666666
+      },
+      "edgeChanged": 11010,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 120,
+      "height": 240,
+      "ops": 132,
+      "kinds": {
+        "0": 50,
+        "4": 80,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 61,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8774652777777778,
+      "colors": 9,
+      "colorShares": {
+        "eee4cc": 0.12253472222222223,
+        "e1d8bf": 0.28541666666666665,
+        "e8ddca": 0.1436111111111111,
+        "d4ddd3": 0.27003472222222225,
+        "f2e3bf": 0.03305555555555555,
+        "b94738": 0.07732638888888889,
+        "cda05a": 0.036319444444444446,
+        "46644b": 0.029340277777777778,
+        "2b8884": 0.002361111111111111
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 240,
+      "height": 120,
+      "ops": 368,
+      "kinds": {
+        "0": 126,
+        "4": 240,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 131,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7594791666666667,
+      "colors": 9,
+      "colorShares": {
+        "eee4cc": 0.24052083333333332,
+        "e1d8bf": 0.22993055555555555,
+        "e8ddca": 0.22694444444444445,
+        "d4ddd3": 0.1817013888888889,
+        "f2e3bf": 0.008993055555555556,
+        "b94738": 0.06027777777777778,
+        "cda05a": 0.02753472222222222,
+        "46644b": 0.0221875,
+        "2b8884": 0.0019097222222222222
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 480,
+      "height": 320,
+      "ops": 458,
+      "kinds": {
+        "0": 168,
+        "4": 288,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 1161,
+      "opaque": 153600,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7832877604166667,
+      "colors": 9,
+      "colorShares": {
+        "eee4cc": 0.21671223958333333,
+        "e1d8bf": 0.27668619791666665,
+        "e8ddca": 0.17764322916666667,
+        "d4ddd3": 0.20714192708333334,
+        "f2e3bf": 0.014303385416666667,
+        "495b82": 0.05759765625,
+        "829cbc": 0.018287760416666667,
+        "46644b": 0.0294140625,
+        "2b8884": 0.0022135416666666666
+      },
+      "edgeChanged": 11758,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 120,
+      "height": 240,
+      "ops": 168,
+      "kinds": {
+        "0": 70,
+        "4": 96,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 130,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.8720138888888889,
+      "colors": 9,
+      "colorShares": {
+        "eee4cc": 0.1279861111111111,
+        "e1d8bf": 0.29496527777777776,
+        "e8ddca": 0.1453125,
+        "d4ddd3": 0.28225694444444444,
+        "f2e3bf": 0.034791666666666665,
+        "495b82": 0.06131944444444445,
+        "829cbc": 0.01934027777777778,
+        "46644b": 0.03159722222222222,
+        "2b8884": 0.0024305555555555556
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 0,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 240,
+      "height": 120,
+      "ops": 476,
+      "kinds": {
+        "0": 186,
+        "4": 288,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 288,
+      "opaque": 28800,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7522569444444445,
+      "colors": 9,
+      "colorShares": {
+        "eee4cc": 0.24774305555555556,
+        "e1d8bf": 0.23402777777777778,
+        "e8ddca": 0.23447916666666666,
+        "d4ddd3": 0.1871875,
+        "495b82": 0.04652777777777778,
+        "829cbc": 0.014861111111111111,
+        "f2e3bf": 0.009097222222222222,
+        "46644b": 0.02423611111111111,
+        "2b8884": 0.0018402777777777777
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 8,
+      "name": "Lale",
+      "width": 240,
+      "height": 160,
+      "ops": 348,
+      "kinds": {
+        "0": 109,
+        "4": 237,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 397,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7917708333333333,
+      "colors": 10,
+      "colorShares": {
+        "eee4cc": 0.20822916666666666,
+        "dee5d6": 0.26557291666666666,
+        "ebdfc7": 0.17049479166666667,
+        "dce6e1": 0.20072916666666665,
+        "ece6ca": 0.013776041666666667,
+        "173c46": 0.021276041666666665,
+        "b94c3f": 0.06674479166666666,
+        "f2d6a0": 0.023932291666666668,
+        "28584e": 0.02703125,
+        "177c80": 0.0022135416666666666
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 240,
+      "height": 160,
+      "ops": 350,
+      "kinds": {
+        "0": 108,
+        "4": 240,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 244,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.791875,
+      "colors": 9,
+      "colorShares": {
+        "eee4cc": 0.208125,
+        "dee5d6": 0.26817708333333334,
+        "ebdfc7": 0.17143229166666665,
+        "dce6e1": 0.20114583333333333,
+        "ece6ca": 0.013802083333333333,
+        "b94c3f": 0.073671875,
+        "f2d6a0": 0.034166666666666665,
+        "28584e": 0.027239583333333334,
+        "177c80": 0.0022395833333333334
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 1,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 240,
+      "height": 160,
+      "ops": 458,
+      "kinds": {
+        "0": 168,
+        "4": 288,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 360,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7836197916666667,
+      "colors": 9,
+      "colorShares": {
+        "eee4cc": 0.21638020833333332,
+        "dee5d6": 0.2769270833333333,
+        "ebdfc7": 0.17776041666666667,
+        "dce6e1": 0.20716145833333333,
+        "ece6ca": 0.014114583333333333,
+        "365d83": 0.05809895833333333,
+        "8cb6c5": 0.017994791666666666,
+        "28584e": 0.029322916666666667,
+        "177c80": 0.0022395833333333334
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 8,
+      "name": "Lale",
+      "width": 240,
+      "height": 160,
+      "ops": 348,
+      "kinds": {
+        "0": 109,
+        "4": 237,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 426,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7917708333333333,
+      "colors": 10,
+      "colorShares": {
+        "466858": 0.02703125,
+        "eee4cc": 0.20822916666666666,
+        "e7dad4": 0.26557291666666666,
+        "ece0d4": 0.17049479166666667,
+        "dbe2dc": 0.20072916666666665,
+        "f0dfbc": 0.013776041666666667,
+        "24344a": 0.021276041666666665,
+        "8f5768": 0.06674479166666666,
+        "d89d72": 0.023932291666666668,
+        "86a7a6": 0.0022135416666666666
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 9,
+      "name": "Karanfil",
+      "width": 240,
+      "height": 160,
+      "ops": 350,
+      "kinds": {
+        "0": 108,
+        "4": 240,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 360,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.791875,
+      "colors": 9,
+      "colorShares": {
+        "466858": 0.027239583333333334,
+        "eee4cc": 0.208125,
+        "e7dad4": 0.26817708333333334,
+        "ece0d4": 0.17143229166666665,
+        "dbe2dc": 0.20114583333333333,
+        "f0dfbc": 0.013802083333333333,
+        "8f5768": 0.073671875,
+        "d89d72": 0.034166666666666665,
+        "86a7a6": 0.0022395833333333334
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    },
+    {
+      "seed": 8031,
+      "theme": 2,
+      "style": 10,
+      "name": "Sumbul",
+      "width": 240,
+      "height": 160,
+      "ops": 458,
+      "kinds": {
+        "0": 168,
+        "4": 288,
+        "7": 1,
+        "8": 1
+      },
+      "rawRenderMs": 282,
+      "opaque": 38400,
+      "unexpected": 0,
+      "pigmentCoverage": 0.7836197916666667,
+      "colors": 9,
+      "colorShares": {
+        "466858": 0.029322916666666667,
+        "484372": 0.05809895833333333,
+        "eee4cc": 0.21638020833333332,
+        "e7dad4": 0.2769270833333333,
+        "ece0d4": 0.17776041666666667,
+        "dbe2dc": 0.20716145833333333,
+        "f0dfbc": 0.014114583333333333,
+        "b2a3bb": 0.017994791666666666,
+        "86a7a6": 0.0022395833333333334
+      },
+      "edgeChanged": 0,
+      "interiorChanged": 0
+    }
+  ]
+}

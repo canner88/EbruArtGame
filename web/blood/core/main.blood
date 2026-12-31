@@ -345,6 +345,7 @@ fn wave(mut out:[f32],mut n:u64,kind:f32,wavelength:f32,drag:f32,offset:f32) {
     add(mut out,mut n,kind,0.0,0.0,wavelength,0,drag,offset)
 }
 fn generate(mut out:[f32],style:u32,theme:u32,seed:u32,aspect:f32)->u64 {
+    if style>=8 {return floral_plan(mut out,style,theme,seed,aspect)}
     let state:u64=seed.to_u64()+1
     let n:u64=0
     field(mut out,mut n,theme,mut state,aspect,style==3)
@@ -480,7 +481,7 @@ pub fn ebru_material_seconds(base: f32, kitre: f32, od: f32, density: f32) -> f3
 
 @export("ebru_plan")
 pub fn ebru_plan(mut out: [f32], style: u32, theme: u32, seed: u32, aspect: f32) -> u32 {
-    if style > 7 || theme > 2 || aspect < 0.5 || aspect > 2.0 { return 0 }
+    if style > 10 || theme > 2 || aspect < 0.5 || aspect > 2.0 { return 0 }
     generate(mut out, style, theme, seed, aspect).to_u32()
 }
 
@@ -608,7 +609,7 @@ test "radial and needle map stay in tray on grid" {
 test "seed planner deterministic and bounded" {
     let a: Vec<f32> = Vec.filled(MAX_OPS * STRIDE, 0.0)
     let b: Vec<f32> = Vec.filled(MAX_OPS * STRIDE, 0.0)
-    for style in 0..8u64 {
+    for style in 0..11u64 {
         let n = generate(mut a.items.slice_mut(0, MAX_OPS * STRIDE), style.to_u32(), 0, 1428, 1.5)
         let m = generate(mut b.items.slice_mut(0, MAX_OPS * STRIDE), style.to_u32(), 0, 1428, 1.5)
         assert n == m && n <= MAX_OPS && n > 60
@@ -708,7 +709,7 @@ test "wave conjugation and wall bounded periodic drag" {
 }
 test "wide and portrait recipes preserve shaping reserve" {
     let a:Vec<f32>=Vec.filled(MAX_OPS*STRIDE,0.0)
-    for style in 0..8u64 {
+    for style in 0..11u64 {
         for ratio in 0..3u64 {
             let aspect=if ratio==0 {0.5} else if ratio==1 {1.5} else {2.0}
             let n=generate(mut a.items.slice_mut(0,MAX_OPS*STRIDE),style.to_u32(),0,1428,aspect)
@@ -716,7 +717,7 @@ test "wide and portrait recipes preserve shaping reserve" {
             if style>0 && style!=3 {
                 assert a[(n-1)*STRIDE] != 0.0
             }
-            if style>=5 {
+            if style>=5 && style<=7 {
                 assert a[(n-1)*STRIDE] >= 7.0
             }
             for i in 0..n {

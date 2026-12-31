@@ -130,3 +130,82 @@ test "coverage does not erase ground-coloured pigment" {
     assert a[0]==0
     assert a[5*10+5]==255
 }
+
+// Material-aware print samples: RGB averages only actual pigment; alpha is
+// geometric coverage.  This prevents the bath color leaking into paper edges.
+@export("ebru_print_rows")
+pub fn ebru_print_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32) -> u32 {
+    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS { return 0 }
+    let w=width.to_u64()
+    let h=rows.to_u64()
+    if pixels.len()!=w*h*4 { return 0 }
+    let before:u64=if start>0 {1} else {0}
+    let after:u64=if start+rows<height {1} else {0}
+    let bare:u32=0x1000000
+    let rawlen=w*(h+before+after)
+    let raw:Vec<u32>=Vec.filled(rawlen,bare)
+    let aspect=width.to_f32()/height.to_f32()
+    for y in 0..(h+before+after) {
+        for x in 0..w {
+            let p=Point{x:(x.to_f32()+0.5)/height.to_f32(),y:((start.to_u64()-before+y).to_f32()+0.5)/height.to_f32()}
+            raw[y*w+x]=sample(ops,p,bare,aspect)
+        }
+    }
+    for y in 0..h {
+        let gy=start.to_u64()+y
+        for x in 0..w {
+            let k=(y+before)*w+x
+            let c=raw[k]
+            let edge=(x>0 && raw[k-1]!=c)||(x+1<w && raw[k+1]!=c)||(gy>0 && raw[k-w]!=c)||(gy+1<height.to_u64() && raw[k+w]!=c)
+            let count:u32=if c==bare {0} else {1}
+            let rs:u32=if c==bare {0} else {(c>>16)&255}
+            let gs:u32=if c==bare {0} else {(c>>8)&255}
+            let bs:u32=if c==bare {0} else {c&255}
+            let samples:u32=1
+            if edge {
+                samples=5
+                for sy in 0..2u64 {
+                    for sx in 0..2u64 {
+                        let p=Point{x:(x.to_f32()+0.25+sx.to_f32()*0.5)/height.to_f32(),y:(gy.to_f32()+0.25+sy.to_f32()*0.5)/height.to_f32()}
+                        let q=sample(ops,p,bare,aspect)
+                        if q!=bare {count+=1;rs+=(q>>16)&255;gs+=(q>>8)&255;bs+=q&255}
+                    }
+                }
+            }
+            let j=(y*w+x)*4
+            if count==0 {pixels[j]=0;pixels[j+1]=0;pixels[j+2]=0;pixels[j+3]=0}
+            else {
+                pixels[j]=((rs+count/2)/count).to_u8()
+                pixels[j+1]=((gs+count/2)/count).to_u8()
+                pixels[j+2]=((bs+count/2)/count).to_u8()
+                pixels[j+3]=((count*255+samples/2)/samples).to_u8()
+            }
+        }
+    }
+    1
+}
+
+test "print edge coverage preserves pigment RGB and has no ground bleed" {
+    let ops:[f32;8]=[0.0,0.75,0.5,0.27,1193046.0,0.0,0.0,0.0]
+    let a:Vec<u8>=Vec.filled(30*20*4,0)
+    assert ebru_print_rows(ops,mut a.items.slice_mut(0,30*20*4),30,20,0,20)==1
+    let edges:u32=0
+    for i in 0..600u64 {
+        let j=i*4
+        if a[j+3]>0 {assert a[j]==18 && a[j+1]==52 && a[j+2]==86}
+        if a[j+3]>0 && a[j+3]<255 {edges+=1}
+    }
+    assert edges>0
+    assert a[3]==0
+    assert a[(10*30+15)*4+3]==255
+}
+test "print tiles remain byte exact at material boundary" {
+    let ops:[f32;8]=[0.0,0.75,0.5,0.27,15656140.0,0.0,0.0,0.0]
+    let full:Vec<u8>=Vec.filled(30*20*4,0)
+    let a:Vec<u8>=Vec.filled(30*10*4,0)
+    let b:Vec<u8>=Vec.filled(30*10*4,0)
+    assert ebru_print_rows(ops,mut full.items.slice_mut(0,30*20*4),30,20,0,20)==1
+    assert ebru_print_rows(ops,mut a.items.slice_mut(0,30*10*4),30,20,0,10)==1
+    assert ebru_print_rows(ops,mut b.items.slice_mut(0,30*10*4),30,20,10,10)==1
+    for i in 0..(30*10*4) { assert a[i]==full[i];assert b[i]==full[i+30*10*4] }
+}

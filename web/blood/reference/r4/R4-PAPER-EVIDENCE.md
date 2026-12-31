@@ -1,0 +1,6 @@
+# R4 kâğıda aktarım — gerçek Blood örnekleri ve optik baskı
+
+- Native `ebru_print_rows` uses the same inverse mapping as drawing, but bare substrate is a sentinel, not a color. 4 subpixel samples plus center are evaluated at detected material or RGB edges, pigment RGB averages only covered samples, alpha is the sample coverage. Retains intentionally ground-identical paint.
+- Actual 300×200 WASM single-pigment test: 200 fractionally covered edge pixels, every covered pixel RGB exactly [18,52,86], no bath-color bleed, split tile output byte-identical. Adaptive edge detection can miss subpixel filaments that do not alter adjacent centers.
+- Five independently parameterized optical paper types; consistent seeded fiber/grain; mirror setting; no simulation feedback. Actual file:// Chromium 1500×1000 PNG, five distinct types, mirror toggle and exact restoration, source/history unchanged, undo/redo, modal cancel during preview and export, no overflow or JS errors. No physical absorption/peeling calibration.
+- Reproduce: `node qa-paper.mjs`, `CHROMIUM_PATH=/path/to/chromium python qa-paper-browser.py`. Source `paper.mjs`, native material-aware render in `core/tile.blood`. All preview/export pixels are derived from Blood material samples, not a separately generated drawing.

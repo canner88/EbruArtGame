@@ -1,10 +1,11 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,os
+Path('r4evidence').mkdir(exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/tmp/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
  page=b.new_page(viewport={'width':1440,'height':1050});errs=[];page.on('pageerror',lambda err:errs.append(str(err)))
- page.goto(Path('Ebru-Blood-R3.html').resolve().as_uri())
+ page.goto(Path(os.getenv('EBRU_HTML','Ebru-Blood-R4.html')).resolve().as_uri())
  def wait(n):page.wait_for_function("(n)=>document.querySelector('#status').textContent.startsWith(n+' hareket · Blood')",arg=str(n),timeout=120000)
  wait(0)
  page.locator('#atelierOpen').click()
@@ -17,7 +18,7 @@ with sync_playwright() as p:
  page.locator('[data-atelier-tool=drop]').click()
  page.mouse.click(x,y);wait(1)
  page.locator('#atelierPerspective').click()
- page.screenshot(path='r3evidence/atelier-live-drop.png')
+ page.screenshot(path='r4evidence/atelier-live-drop.png')
  # Escape mid captured stroke must roll back partial operations and restore 2D.
  page.locator('#atelierTop').click()
  x,y=page.locator('#atelierStage').evaluate("(e)=>[+e.dataset.waterX,+e.dataset.waterY]")
@@ -32,10 +33,10 @@ with sync_playwright() as p:
  n=int(page.locator('#status').inner_text().split()[0]);assert n>=200
  before=page.locator('#paint').evaluate("(c)=>c.toDataURL()")
  page.locator('#atelierOpen').click();page.wait_for_function("document.querySelector('#atelierStatus').textContent.includes('3B etkileşim')",timeout=120000)
- page.screenshot(path='r3evidence/atelier-full-perspective.png')
- page.locator('#atelierTop').click();page.screenshot(path='r3evidence/atelier-full-top.png')
+ page.screenshot(path='r4evidence/atelier-full-perspective.png')
+ page.locator('#atelierTop').click();page.screenshot(path='r4evidence/atelier-full-top.png')
  page.locator('#clarity').evaluate("(e)=>{e.value=20;e.dispatchEvent(new Event('input'))}");page.locator('#filmFinish').evaluate("(e)=>{e.value=80;e.dispatchEvent(new Event('input'))}");page.locator('#atelierClose').click()
  assert page.locator('#paint').evaluate("(c)=>c.toDataURL()")==before
  assert not errs,errs
- Path('r3evidence/atelier-qa.json').write_text(json.dumps({'actual_webgl':True,'projected_surface_click':True,'manual_action_created':1,'full_pattern':n,'top_perspective':True,'raw_unchanged_after_preview_clarity_finish':True,'renderer_disposed':True,'escape_cancels_drag_and_resumes_2d':True,'errors':errs},indent=2))
+ Path('r4evidence/atelier-qa.json').write_text(json.dumps({'actual_webgl':True,'projected_surface_click':True,'manual_action_created':1,'full_pattern':n,'top_perspective':True,'raw_unchanged_after_preview_clarity_finish':True,'renderer_disposed':True,'escape_cancels_drag_and_resumes_2d':True,'errors':errs},indent=2))
  b.close()

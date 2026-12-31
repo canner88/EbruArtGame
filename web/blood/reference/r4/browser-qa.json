@@ -1,0 +1,17 @@
+{
+  "file_url": true,
+  "auto_bouquet_actions": 282,
+  "air_moved_pigment": true,
+  "air_undo_exact": true,
+  "redo_exact": true,
+  "recipe_edit": true,
+  "recipe_json_round_trip": true,
+  "bad_recipe_preserved": true,
+  "png_1500x1000": true,
+  "cancel_clear": true,
+  "pipette": true,
+  "ring_clears": true,
+  "broad_brush_samples": 6,
+  "mobile_no_overflow": true,
+  "errors": []
+}

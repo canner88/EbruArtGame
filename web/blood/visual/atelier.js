@@ -12,6 +12,14 @@ const DEFAULT_PALETTE=[0x153f50,0x2b8884,0xb94738,0xcda05a,0x46644b,0xf2e3bf];
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const random=(seed)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const c=(n)=>new THREE.Color(n);
+// Smooth seeded value noise at multiple spatial scales, not a photographic
+// asset or a repeating sine texture.  Integer lattice hash is deterministic.
+function latticeNoise(x,y,seed=0){
+ const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;
+ const h=(i,j)=>{let z=Math.imul(i+seed,374761393)+Math.imul(j,668265263)|0;z=Math.imul(z^(z>>>13),1274126177);return ((z^(z>>>16))>>>0)/4294967295;};
+ const t=u*u*(3-2*u),q=v*v*(3-2*v);
+ return THREE.MathUtils.lerp(THREE.MathUtils.lerp(h(a,b),h(a+1,b),t),THREE.MathUtils.lerp(h(a,b+1),h(a+1,b+1),t),q)-.5;
+}
 const canvasFor=(w,h=w)=>{const cn=document.createElement('canvas');cn.width=w;cn.height=h;return cn;};
 
 function makeMap(kind, size=512){
@@ -19,25 +27,32 @@ function makeMap(kind, size=512){
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const j=(y*size+x)*4,u=x/size,v=y/size,n=rng()-.5;let rgb;
   if(kind==='wood'){
-   const knot=Math.exp(-((u-.71)**2*78+(v-.42)**2*190));
-   const warp=y+3.6*Math.sin(x*.019)+1.3*Math.sin(x*.067+y*.023)+8*knot*Math.sin(v*7);
-   const grain=3.8*Math.sin(warp*.54+1.5*Math.sin(warp*.16))+1.55*Math.sin(warp*1.9+x*.008)+.85*Math.sin(warp*4.2)+3.2*Math.cos(warp*.15);
-   const pores=-3*Math.pow(.5+.5*Math.sin(warp*3.02+x*.016),8),board=[-4,5,-2,3,-6][Math.floor(y/103)%5];
-   const seam=y%103<1.3?-10:0;
-   const a=grain+pores+board+seam+n*3.7;rgb=[67+a,45+a*.84,32+a*.71];
+   // Fine open-pore walnut: several longitudinal scales, knots curl
+   // growth lines; each plank has separate muted heartwood coloration.
+   const plank=Math.min(4,Math.floor(v*5)),pv=v*5-plank;
+   const dx=u-(.19+.13*(plank%3)),dy=pv-.51,k=Math.exp(-(dx*dx*55+dy*dy*5));
+   const bend=dy+k*dy*.32*Math.cos(dx*10)+.15*latticeNoise(u*4,pv*2+plank*5,41)+.055*latticeNoise(u*11,pv*3,plank+7);
+   const growth=(Math.sin(44*bend+2.6*latticeNoise(u*6,pv*10,plank+3))),
+     pore=Math.pow(Math.max(0,Math.sin(116*bend+4*latticeNoise(u*15,pv*12,4))),11);
+   const fine=latticeNoise(u*18,bend*110,plank+3)*3.4,base=latticeNoise(u*2.3,pv*12+plank*3,20)*10+latticeNoise(u*9,pv*7,31)*3.5;
+   const seam=Math.min(pv,1-pv)<.004?-5:0,
+     a=[-4,4,-2,2,-5][plank]+growth*2.3-pore*5.5+fine+base+seam+n*1.8;
+   rgb=[76+a,50+a*.81,35+a*.62];
   } else if(kind==='liner'){
-   const grain=1.15*Math.sin(u*71+2.3*Math.sin(v*13))+1.0*Math.sin(u*137+Math.sin(v*17))+.6*Math.cos(v*91-u*42);
-   const oxide=2.8*Math.sin(u*6+v*6.5)*Math.cos(v*11-u*3.8)+1.4*Math.cos(u*28+v*31);
-   const a=grain+oxide+n*1.35;rgb=[164+a,158+a*.93,143+a*.79];
+   // A neutral hand-finished metal liner, with broad clouded patina
+   // and directional fine scratches, discernible through clear mucilage.
+   const cloud=latticeNoise(u*5,v*6,19)*9+latticeNoise(u*19,v*19,26)*3.4;
+   const abrasion=latticeNoise(u*5,v*112,35)*1.7;
+   const a=cloud+abrasion+n*.7;rgb=[151+a,149+a*.96,138+a*.87];
   } else if(kind==='linen'){
    const weave=7*(Math.sin(x*Math.PI*.5)*Math.cos(y*Math.PI*.5))+3*Math.sin(y*Math.PI*.6)+n*9;
-   const fade=2.5*Math.sin(u*13+v*6)+1.5*Math.cos(v*26);rgb=[46+weave+fade,58+weave+fade,52+weave*.92+fade];
+   const fade=5*latticeNoise(u*11,v*13,9)+2*latticeNoise(u*38,v*38,11);rgb=[47+weave+fade,58+weave+fade,48+weave*.92+fade];
   } else if(kind==='steel'){
    const warp=y+.9*Math.sin(x*.015+y*.037)+.6*Math.sin(x*.027);
    const brushed=3*Math.sin(warp*1.08+1.1*Math.sin(warp*.23))+2*Math.sin(warp*2.83+x*.008)+4*Math.sin(x*.019+y*.018);
    rgb=[183+brushed+n*3,186+brushed+n*3,182+brushed+n*3];
   } else {
-   const a=4.5*Math.sin(u*16+Math.sin(v*11))+3.2*Math.sin(v*24+u*7)+n*10;rgb=[145+a,133+a,115+a*.8];
+   const a=latticeNoise(u*4,v*4,7)*9+latticeNoise(u*27,v*22,96)*4.6+n*4;rgb=[163+a,151+a,133+a*.8];
   }
   pixels.data[j]=rgb[0];pixels.data[j+1]=rgb[1];pixels.data[j+2]=rgb[2];pixels.data[j+3]=255;
  }
@@ -112,45 +127,54 @@ function waterShader({paint,mask,liner}){
  uniform vec3 viewDir;
  uniform float isTop,clarity,filmFinish;
  varying vec2 vUV;varying vec3 vWorld;
+ float hash2(vec2 p){return fract(sin(dot(p,vec2(117.13,237.27)))*43758.5453);}
+ float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),f.x),mix(hash2(i+vec2(0.,1.)),hash2(i+vec2(1.,1.)),f.x),f.y);}
+ // Luminance-calibrated, fixed-world luminous panes. Soft borders are
+ // intentional: rough mucilage is not an ideal mirror.
+ vec3 reflectedWindow(vec3 R){
+   float travel=(.52-vWorld.y)/max(.045,R.y);
+   vec2 P=(vWorld+R*travel).xz;
+   vec2 q=abs(vec2(abs(P.x)-.105,P.y+.39));
+   vec2 pane=1.-smoothstep(vec2(.075,.100),vec2(.106,.138),q);
+   float paneMask=pane.x*pane.y*step(.045,R.y);
+   float mullion=1.-.32*(1.-smoothstep(.004,.012,abs(P.y+.39)));
+   float ambient=.5+.5*R.z;
+   return mix(vec3(.105,.113,.108),vec3(.27,.29,.27),ambient)+vec3(2.4,2.39,2.28)*paneMask*mullion;
+ }
  void main(){
-   // Texture source RGB stays exactly the authored film (linear sample -> display sRGB).
+   // R3's raw canvas is still the single pigment source; never sample
+   // other pixels for film optics, never write to either source canvas.
    vec3 pigment=texture2D(paintTex,vUV).rgb;
+   vec3 view=normalize(mix(cameraPosition-vWorld,viewDir,isTop));
+   float edge=min(min(vUV.x,1.-vUV.x),min(vUV.y,1.-vUV.y));
+   float nx=exp(-vUV.x*220.)-exp(-(1.-vUV.x)*220.);
+   float nz=exp(-vUV.y*220.)-exp(-(1.-vUV.y)*220.);
+   vec3 N=normalize(vec3(nx*.06,1.,-nz*.06));
+   float F=.0204+.9796*pow(1.-clamp(dot(N,view),0.,1.),5.);
+   vec3 reflection=reflectedWindow(reflect(-view,N));
    if(texture2D(paintMask,vUV).r>.5){
-      // Optional optical-only pigment finish. Does not alter the source
-      // Canvas or sample neighbouring pigments; no artificial white halo.
-      vec3 view=normalize(mix(cameraPosition-vWorld,viewDir,isTop));
-      vec3 light=normalize(vec3(-.28,.82,.37));
-      float sheen=pow(max(0.,dot(vec3(0.,1.,0.),normalize(view+light))),28.);
-      float grain=sin(vUV.x*711.0+2.1*sin(vUV.y*335.0))*sin(vUV.y*629.0+1.3*sin(vUV.x*271.0));
-      vec3 film=pigment*(1.+grain*.038*filmFinish)+vec3(.055,.049,.040)*sheen*filmFinish;
-      gl_FragColor=vec4(mix(pigment,film,1.-isTop*.65),1.);
+      // Multi-scale pigment granulation is intentionally tiny.  Local
+      // diffuse modulation plus dielectric reflection, not colour bleed.
+      // Exact RGB contract at filmFinish=0.
+      float grain=(noise2(vUV*vec2(520.,348.))-.5)*.022+(noise2(vUV*vec2(191.,129.)+17.)-.5)*.012;
+      vec3 glaze=mix(pigment*(1.+grain*filmFinish),reflection,min(.034,F*.78)*filmFinish);
+      gl_FragColor=vec4(mix(pigment,glaze,1.-isTop*.65),1.);
    }else{
-      vec3 view=normalize(mix(cameraPosition-vWorld,viewDir,isTop));
-      // Very shallow clear mucilage. A bounded still-water surface normal,
-      // not a new wave/transport simulation. Tiny deterministic static relief.
-      vec2 ripple=vec2(sin(vUV.x*23.+sin(vUV.y*12.)),cos(vUV.y*25.+sin(vUV.x*9.)))*.002;
-      vec3 N=normalize(vec3(ripple.x,1.,ripple.y));
+      vec2 ripple=vec2(sin(vUV.x*23.+sin(vUV.y*12.)),cos(vUV.y*25.+sin(vUV.x*9.)))*.0016;
+      N=normalize(N+vec3(ripple.x,0.,ripple.y));
       vec3 transmitted=refract(-view,N,1./1.333);
       float normalTravel=max(.45,-transmitted.y);
       vec2 floorUV=clamp(vUV+vec2(transmitted.x,-transmitted.z)*${(WATER_Y-FLOOR_Y).toFixed(5)}/normalTravel/vec2(${W.toFixed(5)},${D.toFixed(5)}),vec2(.0001),vec2(.9999));
-      float edge=min(min(vUV.x,1.-vUV.x),min(vUV.y,1.-vUV.y));
       float depEdge=min(min(floorUV.x,1.-floorUV.x),min(floorUV.y,1.-floorUV.y));
-      vec3 floorColor=texture2D(linerTex,floorUV).rgb*exp(-vec3(.025,.014,.008)/normalTravel);
-      floorColor*=1.-.26*exp(-depEdge*62.)-.038*exp(-depEdge*13.);
-      float F=.0204+.9796*pow(1.-clamp(dot(N,view),0.,1.),5.);
-      vec3 R=reflect(-view,N);
-      // Two real-world luminous studio-window rectangles (also used in our environment).
-      // Position is fixed in world coordinates, so the reflection moves with camera geometry.
-      float travel=(.52-vWorld.y)/max(.045,R.y);
-      vec2 p=(vWorld+R*travel).xz;
-      vec2 q=abs(vec2(abs(p.x)-.105,p.y+.39));
-      vec2 pane=1.-smoothstep(vec2(.078,.104),vec2(.105,.135),q);
-      float paneMask=pane.x*pane.y*step(.045,R.y);
-      vec3 reflected=vec3(.105,.12,.117)+vec3(2.45,2.45,2.36)*paneMask;
-      vec3 water=mix(floorColor,reflected,min(.31,F*1.04));
-      // Wet edge is a thin rounded meniscus, with a narrow glint above submerged line.
-      float glint=exp(-pow((edge-.0035)*350.,2.));
-      water=water*(1.-.12*exp(-edge*135.))+vec3(.017,.023,.024)*glint;
+      // Beer-Lambert weak absorption over 13.8 mm depth, plus localized
+      // wall occlusion in the liner; all optics are display only.
+      vec3 floorColor=texture2D(linerTex,floorUV).rgb*exp(-vec3(.032,.017,.009)/normalTravel);
+      floorColor*=1.-.23*exp(-depEdge*70.)-.045*exp(-depEdge*18.);
+      F=.0204+.9796*pow(1.-clamp(dot(N,view),0.,1.),5.);
+      vec3 water=mix(floorColor,reflectedWindow(reflect(-view,N)),min(.36,F*1.12));
+      // Thin physical meniscus along tray only, not pigment borders.
+      float glint=exp(-pow((edge-.0035)*340.,2.));
+      water=water*(1.-.10*exp(-edge*145.))+vec3(.012,.017,.018)*glint;
       gl_FragColor=vec4(mix(pigment,water,clarity),1.);
    }
    #include <colorspace_fragment>
@@ -168,33 +192,33 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
- renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.96;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
  renderer.domElement.style.cssText='display:block;width:100%;height:100%;touch-action:none';renderer.domElement.setAttribute('role','img');renderer.domElement.setAttribute('aria-label','El ve kol olmadan, geleneksel ebru teknesi ve aletlerin üç boyutlu görünümü');
  container.appendChild(renderer.domElement);
  const envScene=new RoomEnvironment();
  // Real light panels used by our physically anchored water reflection.
  const cardMat=new THREE.MeshBasicMaterial({color:new THREE.Color(2.55,2.47,2.34),toneMapped:false,side:THREE.DoubleSide});
  for(const xx of [-.105,.105]){const o=new THREE.Mesh(new THREE.PlaneGeometry(.19,.238),cardMat);o.rotation.x=-Math.PI/2;o.position.set(xx,.52,-.39);envScene.add(o);}
- const pmrem=new THREE.PMREMGenerator(renderer),environment=pmrem.fromScene(envScene,.025);scene.environment=environment.texture;scene.environmentIntensity=.59;envScene.dispose();pmrem.dispose();
- const hemi=new THREE.HemisphereLight('#f4e7d0','#58645e',.96);scene.add(hemi);
- const key=new THREE.DirectionalLight('#ffe0b8',2.46);key.position.set(-.70,.78,-.30);key.castShadow=true;Object.assign(key.shadow.camera,{left:-.6,right:.6,top:.58,bottom:-.58,near:.08,far:2.8});key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.00042;key.shadow.bias=-.00015;key.shadow.radius=4;scene.add(key);
- const fill=new THREE.DirectionalLight('#d0e0df',.49);fill.position.set(.6,.56,.42);scene.add(fill);
+ const pmrem=new THREE.PMREMGenerator(renderer),environment=pmrem.fromScene(envScene,.025);scene.environment=environment.texture;scene.environmentIntensity=.67;envScene.dispose();pmrem.dispose();
+ const hemi=new THREE.HemisphereLight('#f2e4ce','#64736b',.66);scene.add(hemi);
+ const key=new THREE.DirectionalLight('#fff0d9',2.25);key.position.set(-.70,.78,-.30);key.castShadow=true;Object.assign(key.shadow.camera,{left:-.6,right:.6,top:.58,bottom:-.58,near:.08,far:2.8});key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.00042;key.shadow.bias=-.00015;key.shadow.radius=5;scene.add(key);
+ const fill=new THREE.DirectionalLight('#d6e5e5',.66);fill.position.set(.6,.56,.42);scene.add(fill);
  const woodMap=makeMap('wood',512),woodBump=makeBump('wood',256),linenMap=makeMap('linen',512),linenBump=makeBump('linen',256),steelMap=makeMap('steel',512),steelBump=makeBump('steel',256),liner=makeMap('liner',512),plaster=makeMap('plaster',256),shadow=shadowMap();
- woodMap.repeat.set(1.4,2);woodBump.repeat.copy(woodMap.repeat);linenMap.repeat.set(5,4);linenBump.repeat.copy(linenMap.repeat);steelMap.repeat.set(2,1);steelBump.repeat.set(2,1);
+ woodMap.repeat.set(1,1);woodBump.repeat.copy(woodMap.repeat);linenMap.repeat.set(5,4);linenBump.repeat.copy(linenMap.repeat);steelMap.repeat.set(2,1);steelBump.repeat.set(2,1);
  const mat={
-  wood:new THREE.MeshStandardMaterial({color:'#ffffff',map:woodMap,bumpMap:woodBump,bumpScale:.00068,roughness:.58}),
-  end:new THREE.MeshStandardMaterial({color:'#baa690',map:woodMap,bumpMap:woodBump,bumpScale:.0004,roughness:.64}),
+  wood:new THREE.MeshStandardMaterial({color:'#ffffff',map:woodMap,bumpMap:woodBump,bumpScale:.00040,roughness:.49}),
+  end:new THREE.MeshStandardMaterial({color:'#b9a18c',map:woodMap,bumpMap:woodBump,bumpScale:.0004,roughness:.64}),
   darkWood:material('#3e2e24',.53),
   linen:new THREE.MeshStandardMaterial({color:'#f1e4cd',map:linenMap,bumpMap:linenBump,bumpScale:.00018,roughness:.97}),
-  tray:new THREE.MeshPhysicalMaterial({color:'#8c795d',map:steelMap,bumpMap:steelBump,bumpScale:.00023,roughness:.44,metalness:.94,anisotropy:.30,envMapIntensity:.85}),
-  rim:new THREE.MeshPhysicalMaterial({color:'#a8936f',map:steelMap,bumpMap:steelBump,bumpScale:.00012,roughness:.40,metalness:.95,anisotropy:.30,envMapIntensity:.79}),
+  tray:new THREE.MeshPhysicalMaterial({color:'#827568',map:steelMap,bumpMap:steelBump,bumpScale:.00023,roughness:.39,metalness:.91,anisotropy:.30,envMapIntensity:.85}),
+  rim:new THREE.MeshPhysicalMaterial({color:'#a08d72',map:steelMap,bumpMap:steelBump,bumpScale:.00012,roughness:.34,metalness:.94,anisotropy:.30,envMapIntensity:.79}),
   lip:material('#665c45',.40,.88),
   bronze:new THREE.MeshPhysicalMaterial({color:'#9c7447',metalness:.88,roughness:.35,clearcoat:.09}),
   steel:new THREE.MeshPhysicalMaterial({color:'#b6c1bb',metalness:.97,roughness:.24,anisotropy:.18}),
-  rubber:material('#242923',.85),rosewood:material('#4c362a',.53),pot:new THREE.MeshPhysicalMaterial({color:'#c4beab',roughness:.32,clearcoat:.53,clearcoatRoughness:.27,ior:1.49}),
-  cobalt:new THREE.MeshPhysicalMaterial({color:'#284d64',roughness:.35,clearcoat:.49,clearcoatRoughness:.31}),
+  rubber:material('#242923',.85),rosewood:material('#4c362a',.53),pot:new THREE.MeshPhysicalMaterial({color:'#d8d1bf',roughness:.30,clearcoat:.59,clearcoatRoughness:.27,ior:1.49}),
+  cobalt:new THREE.MeshPhysicalMaterial({color:'#2b5775',roughness:.31,clearcoat:.49,clearcoatRoughness:.31}),
   paper:new THREE.MeshStandardMaterial({color:'#d8c9ab',bumpMap:linenBump,bumpScale:.000045,roughness:.96}),floor:new THREE.MeshStandardMaterial({color:'#ffffff',map:liner,roughness:.69}),
-  wall:new THREE.MeshStandardMaterial({color:'#908574',map:plaster,roughness:.97}),
+  wall:new THREE.MeshStandardMaterial({color:'#b1a79a',map:plaster,roughness:.97}),
   glass:new THREE.MeshPhysicalMaterial({color:'#b9d4cf',roughness:.18,opacity:.52,transparent:true,depthWrite:false,metalness:0,ior:1.47,clearcoat:.76}),
   shadow:new THREE.MeshBasicMaterial({map:shadow,transparent:true,opacity:.8,depthWrite:false,toneMapped:false}), tag:material('#b99d6e',.7,.17)
  };
@@ -209,13 +233,13 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  // Pale plaster far back stays outside the working footprint.
  const roomGround=makeMesh(set,new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshStandardMaterial({color:'#464b44',roughness:.96}),0,-.266,0,false);roomGround.rotation.x=-Math.PI/2;
  const background=makeMesh(set,new THREE.PlaneGeometry(2.5,.96),mat.wall,0,.214,-.368,false);background.receiveShadow=true;
- const tile=canvasFor(128),tg=tile.getContext('2d');tg.fillStyle='#687b76';tg.fillRect(0,0,128,128);
+ const tile=canvasFor(128),tg=tile.getContext('2d');tg.fillStyle='#365568';tg.fillRect(0,0,128,128);
  // Original restrained eight-petal geometry, not a scanned decorative tile.
- tg.strokeStyle='#a7afa0';tg.lineWidth=1.6;tg.strokeRect(3,3,122,122);tg.strokeStyle='#9aa69b';
+ tg.strokeStyle='#c0c9bb';tg.lineWidth=1.6;tg.strokeRect(3,3,122,122);tg.strokeStyle='#c4c7af';
  for(let i=0;i<8;i++){const a=i*Math.PI/4;tg.save();tg.translate(64,64);tg.rotate(a);tg.beginPath();tg.ellipse(25,0,23.5,8,0,0,TAU);tg.stroke();tg.restore();}
- tg.fillStyle='#3f5f66';tg.beginPath();tg.arc(64,64,10,0,TAU);tg.fill();tg.fillStyle='#a9ad97';tg.beginPath();tg.arc(64,64,3.1,0,TAU);tg.fill();
+ tg.fillStyle='#243c50';tg.beginPath();tg.arc(64,64,10,0,TAU);tg.fill();tg.fillStyle='#cfb187';tg.beginPath();tg.arc(64,64,3.1,0,TAU);tg.fill();
  const tileTex=new THREE.CanvasTexture(tile);tileTex.colorSpace=THREE.SRGBColorSpace;tileTex.anisotropy=4;
- const tileMat=new THREE.MeshPhysicalMaterial({map:tileTex,color:'#d0c6ae',roughness:.58,clearcoat:.28,clearcoatRoughness:.37});
+ const tileMat=new THREE.MeshPhysicalMaterial({map:tileTex,color:'#ded9cb',roughness:.42,clearcoat:.39,clearcoatRoughness:.32});
  const grout=material('#5b5e53',.93);rounded(set,1.42,.104,.009,0,.019,-.359,grout,.001);
  for(let i=-13;i<=13;i++)for(let j=0;j<2;j++){
   const tt=rounded(set,.050,.050,.006,i*.052,-.005+j*.052,-.350,tileMat,.00055);tt.castShadow=false;
@@ -244,7 +268,7 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
   ].map(([a,b])=>new THREE.Vector2(a,b));
   const pottery=makeMesh(root,new THREE.LatheGeometry(profile,40),mat.pot,0,0,0);
   ring(root,r*.974,.00065,0,h-.001,0,mat.cobalt);ring(root,r*.88,.00055,0,h*.77,0,mat.cobalt);
-  const pigment=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).multiplyScalar(rinse?.85:.71),roughness:rinse?.17:.48,clearcoat:rinse?.62:.17,clearcoatRoughness:.29,metalness:0,ior:1.333,envMapIntensity:.48});
+  const pigment=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).multiplyScalar(rinse?.85:.71),roughness:rinse?.15:.31,clearcoat:rinse?.65:.32,clearcoatRoughness:.29,metalness:0,ior:1.333,envMapIntensity:.48});
   const disk=makeMesh(root,new THREE.CircleGeometry(r*.84,48),pigment,0,h*.76,0,false);disk.rotation.x=-Math.PI/2;disk.receiveShadow=false;
   // Small hand-made glaze variation: blue porcelain leaves around body, attached to exterior.
   for(let i=0;i<8;i++){let a=i*TAU/8;const leaf=makeMesh(root,new THREE.SphereGeometry(1,9,6),mat.cobalt,Math.cos(a)*r*.924,h*.62,Math.sin(a)*r*.924,false);leaf.scale.set(.0018,.0041,.0011);leaf.rotation.y=-a;}

@@ -1,0 +1,127 @@
+namespace core
+
+// Experimental, NOT a production surface solver. Unforced 2D incompressible
+// fixed-boundary vorticity equation: ω_t = J(ψ,ω)+ν Δω, Δψ = -ω.
+// J is the symmetric three-form Arakawa Jacobian (1966); SSP-RK3 time
+// stepping; SOR Poisson solve. ψ=ω=0 at rectangular walls: free-slip
+// approximation. No surface tension, depth, pressure, or pigment coupling.
+// Input is a sampled initial streamfunction, exactly zero on walls.
+// Output per cell: initial ω, final ω, final ψ, vx, vy, residual, initial ψ.
+// Reject invalid inputs (0), excessive numerical CFL or nonfinite step (2).
+@export("ebru_nonlinear_lab")
+pub fn ebru_nonlinear_lab(initial:[f32],mut out:[f32],wu:u32,hu:u32,a:f32,nu:f32,dt:f32,steps:u32,advect:u32)->u32 {
+    if wu<9 || hu<9 || wu>97 || hu>65 || steps>120 || advect>1 ||
+        !(a>=0.5 && a<=2.0 && nu>=0.0 && nu<=0.02 && dt>=0.001 && dt<=0.05) {return 0}
+    let w=wu.to_u64()
+    let h=hu.to_u64()
+    let n=w*h
+    if initial.len()!=n || out.len()!=7*n {return 0}
+    let dx=a/(wu-1).to_f32()
+    let dy=1.0/(hu-1).to_f32()
+    let ax=1.0/(dx*dx)
+    let ay=1.0/(dy*dy)
+    let fd=2.0*(ax+ay)
+    if nu*dt*fd>0.8 {return 2}
+    let psi:Vec<f32>=Vec.filled(n,0.0)
+    let omega:Vec<f32>=Vec.filled(n,0.0)
+    let first:Vec<f32>=Vec.filled(n,0.0)
+    let base:Vec<f32>=Vec.filled(n,0.0)
+    let rhs:Vec<f32>=Vec.filled(n,0.0)
+    for y in 0..h {
+        for x in 0..w {
+            let j=y*w+x
+            let q=initial[j]
+            if !(q>=-1.0 && q<=1.0) {return 0}
+            if (x==0 || x+1==w || y==0 || y+1==h) && q!=0.0 {return 0}
+            psi[j]=q
+        }
+    }
+    for y in 1..h-1 {
+        for x in 1..w-1 {
+            let j=y*w+x
+            omega[j]=-(ax*(psi[j-1]+psi[j+1]-2.0*psi[j])+ay*(psi[j-w]+psi[j+w]-2.0*psi[j]))
+            first[j]=omega[j]
+        }
+    }
+    for _ in 0..steps.to_u64() {
+        for j in 0..n {base[j]=omega[j]}
+        // Strong-stability-preserving third-order Runge-Kutta for the
+        // coupled semi-discrete vorticity equation.
+        for stage in 0..3u64 {
+            // Reconstruct ψ after each RK update. Warm-start from the last
+            // stage and verify residual before evaluating the derivative.
+            for _ in 0..280u64 {
+                for y in 1..h-1 {
+                    for x in 1..w-1 {
+                        let j=y*w+x
+                        let q=(omega[j]+ax*(psi[j-1]+psi[j+1])+ay*(psi[j-w]+psi[j+w]))/fd
+                        psi[j]+=1.88*(q-psi[j])
+                    }
+                }
+            }
+            let norm:f32=0.0
+            let err:f32=0.0
+            for y in 1..h-1 {
+                for x in 1..w-1 {
+                    let j=y*w+x
+                    let ex=ax*(psi[j-1]+psi[j+1]-2.0*psi[j])+ay*(psi[j-w]+psi[j+w]-2.0*psi[j])+omega[j]
+                    err+=ex*ex
+                    norm+=omega[j]*omega[j]
+                    let px=psi[j+1]-psi[j-1]
+                    let py=psi[j+w]-psi[j-w]
+                    let wx=omega[j+1]-omega[j-1]
+                    let wy=omega[j+w]-omega[j-w]
+                    let cfl=if advect==1 {dt*(std.f32.abs(py)/(2.0*dy*dx)+std.f32.abs(px)/(2.0*dx*dy))} else {0.0}
+                    if !(cfl+nu*dt*fd<0.9) {return 2}
+                    let lap=ax*(omega[j-1]+omega[j+1]-2.0*omega[j])+ay*(omega[j-w]+omega[j+w]-2.0*omega[j])
+                    // J(ψ,ω): average of flux and centered forms.
+                    let j1=px*wy-py*wx
+                    let j2=psi[j+1]*(omega[j+w+1]-omega[j-w+1])-psi[j-1]*(omega[j+w-1]-omega[j-w-1])-psi[j+w]*(omega[j+w+1]-omega[j+w-1])+psi[j-w]*(omega[j-w+1]-omega[j-w-1])
+                    let j3=omega[j+w]*(psi[j+w+1]-psi[j+w-1])-omega[j-w]*(psi[j-w+1]-psi[j-w-1])-omega[j+1]*(psi[j+w+1]-psi[j-w+1])+omega[j-1]*(psi[j+w-1]-psi[j-w-1])
+                    rhs[j]=nu*lap+if advect==1 {(j1+j2+j3)/(12.0*dx*dy)} else {0.0}
+                }
+            }
+            if !(err<=0.000001*norm+0.00000001) {return 2}
+            for j in 0..n {
+                let trial=omega[j]+dt*rhs[j]
+                omega[j]=if stage==0 {trial} else if stage==1 {0.75*base[j]+0.25*trial} else {(base[j]+2.0*trial)/3.0}
+                if !(omega[j]>=-1.0e6 && omega[j]<=1.0e6) {return 2}
+            }
+        }
+    }
+    // Final ψ solve. Bytes of out remain untouched until acceptance.
+    for _ in 0..400u64 {
+        for y in 1..h-1 {
+            for x in 1..w-1 {
+                let j=y*w+x
+                let q=(omega[j]+ax*(psi[j-1]+psi[j+1])+ay*(psi[j-w]+psi[j+w]))/fd
+                psi[j]+=1.88*(q-psi[j])
+            }
+        }
+    }
+    let norm:f32=0.0
+    let err:f32=0.0
+    for y in 1..h-1 {
+        for x in 1..w-1 {
+            let j=y*w+x
+            let ex=ax*(psi[j-1]+psi[j+1]-2.0*psi[j])+ay*(psi[j-w]+psi[j+w]-2.0*psi[j])+omega[j]
+            err+=ex*ex
+            norm+=omega[j]*omega[j]
+        }
+    }
+    if !(err<=0.000001*norm+0.00000001) {return 2}
+    for y in 0..h {
+        for x in 0..w {
+            let j=y*w+x
+            let k=j*7
+            out[k]=first[j]
+            out[k+1]=omega[j]
+            out[k+2]=psi[j]
+            out[k+3]=if y==0 {(psi[j+w]-psi[j])/dy} else if y+1==h {(psi[j]-psi[j-w])/dy} else {(psi[j+w]-psi[j-w])/(2.0*dy)}
+            out[k+4]=if x==0 {-(psi[j+1]-psi[j])/dx} else if x+1==w {-(psi[j]-psi[j-1])/dx} else {-(psi[j+1]-psi[j-1])/(2.0*dx)}
+            out[k+5]=if x>0 && x+1<w && y>0 && y+1<h {ax*(psi[j-1]+psi[j+1]-2.0*psi[j])+ay*(psi[j-w]+psi[j+w]-2.0*psi[j])+omega[j]} else {0.0}
+            out[k+6]=initial[j]
+        }
+    }
+    1
+}

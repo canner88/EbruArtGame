@@ -37,6 +37,15 @@ export async function openCore(bytes) {
       return new Uint8ClampedArray(e.memory.buffer,p,pSize).slice();
     }finally{e.blood_free(p,pSize);e.blood_free(a,aSize)}
   }
+  function printRows(actions,width,height,start,rows){
+    if(!(actions instanceof Float32Array)||actions.length%STRIDE||actions.length/STRIDE>LIMIT||!actions.every(Number.isFinite)||![width,height,start,rows].every(Number.isInteger)||width<1||height<1||width>2048||height>2048||start<0||rows<1||start+rows>height)throw new Error('Invalid print rows');
+    const aSize=Math.max(4,actions.byteLength),pSize=width*rows*4,a=reserve(aSize),p=reserve(pSize);
+    try{
+      new Float32Array(e.memory.buffer,a,actions.length).set(actions);
+      if(e.ebru_print_rows(a,actions.length,p,pSize,width,height,start,rows)!==1)throw new Error('Blood print rejected');
+      return new Uint8ClampedArray(e.memory.buffer,p,pSize).slice()
+    }finally{e.blood_free(p,pSize);e.blood_free(a,aSize)}
+  }
   function coverageRows(actions,width,height,start,rows){
     if(!(actions instanceof Float32Array)||actions.length%STRIDE||actions.length/STRIDE>LIMIT||!actions.every(Number.isFinite)||width<1||height<1||width>2048||height>2048||start<0||rows<1||start+rows>height)throw new Error('Invalid coverage');
     const aSize=Math.max(4,actions.byteLength),pSize=width*rows,a=reserve(aSize),p=reserve(pSize);
@@ -52,5 +61,5 @@ export async function openCore(bytes) {
       return new Float32Array(e.memory.buffer,p,n*STRIDE).slice();
     }finally{e.blood_free(p,size)}
   }
-  return {plan,render,renderRows,coverageRows,spray,sprayRadius:(r,t)=>e.ebru_spray_radius(r,t),dropRadius:(r,t)=>e.ebru_drop_radius(r,t),materialRadius:(r,k,o,d)=>e.ebru_material_radius(r,k,o,d),materialSeconds:(t,k,o,d)=>e.ebru_material_seconds(t,k,o,d)};
+  return {plan,render,renderRows,printRows,coverageRows,spray,sprayRadius:(r,t)=>e.ebru_spray_radius(r,t),dropRadius:(r,t)=>e.ebru_drop_radius(r,t),materialRadius:(r,k,o,d)=>e.ebru_material_radius(r,k,o,d),materialSeconds:(t,k,o,d)=>e.ebru_material_seconds(t,k,o,d)};
 }

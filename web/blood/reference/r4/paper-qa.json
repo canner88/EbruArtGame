@@ -1,0 +1,14 @@
+{
+  "variants": 5,
+  "mirror": true,
+  "raw_unchanged": true,
+  "undo_redo": true,
+  "preview_cancel": true,
+  "export_cancel": true,
+  "export_size": [
+    1500,
+    1000
+  ],
+  "mobile_no_overflow": true,
+  "errors": []
+}

@@ -1,0 +1,40 @@
+{
+  "r4": {
+    "webgl": true,
+    "pageErrors": [],
+    "rawUnchanged": true
+  },
+  "r3": {
+    "webgl": true,
+    "pageErrors": [],
+    "rawUnchanged": true
+  },
+  "clear-perspective": {
+    "size": [
+      1310,
+      667
+    ],
+    "changedPixels": 873715
+  },
+  "clear-top": {
+    "size": [
+      1310,
+      667
+    ],
+    "changedPixels": 873708
+  },
+  "tarak-perspective": {
+    "size": [
+      1310,
+      667
+    ],
+    "changedPixels": 849257
+  },
+  "tarak-top": {
+    "size": [
+      1310,
+      667
+    ],
+    "changedPixels": 858393
+  }
+}

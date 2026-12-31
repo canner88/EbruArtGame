@@ -1,0 +1,59 @@
+{
+  "legacy": 16,
+  "floral": [
+    {
+      "seed": 1428,
+      "style": 8,
+      "operations": 348,
+      "palette": 10,
+      "edgePixels": 5180,
+      "offPalette": 0,
+      "rawHash": "e96e108f0e77425014feee9b2e4721b29e6d49eede5563128f1c7b1e4fbef1ae"
+    },
+    {
+      "seed": 1428,
+      "style": 9,
+      "operations": 350,
+      "palette": 9,
+      "edgePixels": 4961,
+      "offPalette": 0,
+      "rawHash": "36e196c341b9188bd0fd71c0fc4d9a3f0c1cf74c2ea81311d17870e31789ba4a"
+    },
+    {
+      "seed": 1428,
+      "style": 10,
+      "operations": 458,
+      "palette": 9,
+      "edgePixels": 5291,
+      "offPalette": 0,
+      "rawHash": "24ea76f6e4250362a8b90935d69108ac7f40a61a6ce3c9caf99ca436cec11c40"
+    },
+    {
+      "seed": 8031,
+      "style": 8,
+      "operations": 348,
+      "palette": 10,
+      "edgePixels": 5190,
+      "offPalette": 0,
+      "rawHash": "fcaf7235c9d997af7344dde8c9b81240ab0a2618bc0744ab6ca1a67917cddcce"
+    },
+    {
+      "seed": 8031,
+      "style": 9,
+      "operations": 350,
+      "palette": 9,
+      "edgePixels": 5039,
+      "offPalette": 0,
+      "rawHash": "f79e387d57d9c67cecdec888f7f8199b50217d3c2ff158d0728a9e4d529c8472"
+    },
+    {
+      "seed": 8031,
+      "style": 10,
+      "operations": 458,
+      "palette": 9,
+      "edgePixels": 5379,
+      "offPalette": 0,
+      "rawHash": "5bdb24c8a619e43a22322b2699bca6fbe6f45679a762bd2816b4f80db1a25fb0"
+    }
+  ]
+}
