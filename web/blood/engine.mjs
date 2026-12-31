@@ -1,6 +1,6 @@
 // Only JS in this module is transport/memory handling; Blood owns all plans
 // and every pigment pixel. No JS simulation fallback.
-export const STRIDE = 8, LIMIT = 192;
+export const STRIDE = 8, LIMIT = 320;
 export async function openCore(bytes) {
   const {instance} = await WebAssembly.instantiate(bytes, {});
   const e = instance.exports;
@@ -15,16 +15,24 @@ export async function openCore(bytes) {
       return new Float32Array(e.memory.buffer,p,n*STRIDE).slice();
     }finally{e.blood_free(p,size)}
   }
-  function render(actions,width,height,ground=0xeee4cc){
+  function render(actions,width,height,ground=0xeee4cc,antialias=false){
     if(!(actions instanceof Float32Array)||actions.length%STRIDE||actions.length/STRIDE>LIMIT||!actions.every(Number.isFinite)||width<1||height<1||width>2048||height>2048)throw new Error('Invalid render parameters');
     const aSize=Math.max(4,actions.byteLength), pSize=width*height*4;
     const a=reserve(aSize), p=reserve(pSize);
     try {
       new Float32Array(e.memory.buffer,a,actions.length).set(actions);
-      const ok=e.ebru_render(a,actions.length,p,pSize,width,height,ground);
+      const renderFn=antialias?e.ebru_render_aa:e.ebru_render;
+      const ok=renderFn(a,actions.length,p,pSize,width,height,ground);
       if(ok!==1)throw new Error('Blood render rejected');
       return new Uint8ClampedArray(e.memory.buffer,p,pSize).slice();
     }finally{e.blood_free(p,pSize);e.blood_free(a,aSize)}
   }
-  return {plan,render,dropRadius:(r,t)=>e.ebru_drop_radius(r,t)};
+  function spray(x,y,r,color,seed,aspect=1.5) {
+    const size=10*STRIDE*4,p=reserve(size);
+    try{const n=e.ebru_spray(p,10*STRIDE,x,y,r,color>>>0,seed>>>0,aspect);
+      if(n!==10)throw new Error('Invalid Blood spray');
+      return new Float32Array(e.memory.buffer,p,n*STRIDE).slice();
+    }finally{e.blood_free(p,size)}
+  }
+  return {plan,render,spray,sprayRadius:(r,t)=>e.ebru_spray_radius(r,t),dropRadius:(r,t)=>e.ebru_drop_radius(r,t),materialRadius:(r,k,o,d)=>e.ebru_material_radius(r,k,o,d),materialSeconds:(t,k,o,d)=>e.ebru_material_seconds(t,k,o,d)};
 }

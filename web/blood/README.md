@@ -1,11 +1,10 @@
-# Ebru Atlası / Blood — bağımsız yeniden yazım R1
+# Ebru Atlası / Blood — bağımsız yeniden yazım R2
 
-Deney dalı: `experiment/blood-rewrite`. Eski `web/` WebGL, Unity ve Unreal kodları korunur. Yeni motor bağımsız `web/blood/` altında; önceki fizik kodu kullanılmaz. Bu **oyunun tam sürümü değildir**.
+Deney dalı `experiment/blood-rewrite`. R1 sabit commit `8c17d25e479f00a4955c235068d6349e1bc82209` ve bağımsız HTML'de korunur. Eski WebGL, Unity ve Unreal kodları değiştirilmez. Bu henüz 2B araştırma atölyesidir, tam oyun değil.
 
-## Derleme ve çalıştırma
+## Kullanım
 
-- Blood **0.0.28** (resmî [Blood](https://github.com/anomalyco/blood/releases/tag/v0.0.28) dağıtımı), Clang 16+, wasm-ld, Python 3, Node 22+. Linux x64 üzerinde Clang 19 doğrulandı. Windows Blood derleyicisi deneysel; HTML çalıştırmak için kurulum gerekmez.
-- Bu klasörde aşağıdaki komutları çalıştırın:
+Blood **0.0.28** ([resmî sürüm](https://github.com/anomalyco/blood/releases/tag/v0.0.28)), Clang 16+, wasm-ld, Python 3, Node 22+. Linux x64 ve Clang 19 doğrulandı. HTML'yi Edge/Chrome'da açmak için derleyici veya internet gerekmez.
 
 ```sh
 cd core
@@ -17,32 +16,37 @@ blood build --release --emit cdylib --target wasm32 -o ../ebru-core.wasm
 cd ..
 python3 pack.py
 node qa.mjs
-# İsteğe bağlı gerçek tarayıcı testi: Python playwright, Chromium ve Pillow gerekir.
+# İsteğe bağlı gerçek Chromium testi: Python playwright, Pillow.
 CHROMIUM_PATH=/path/to/chromium python3 qa-browser.py
+# Video karşılaştırma numerikleri için NumPy.
+python3 reference/drop-timing-r2.py
 ```
 
-`Ebru-Blood-R1.html` oluşur. Chrome/Edge'de dosyadan açın. Ağ bağlantısı, npm sunucusu, ücretli API veya kullanıcı verisi gerektirmez. 4 desen, 3 renk ailesi, seed, 3 araç, geri al / temizle ve 1500×1000 PNG. 192 işlem sınırı.
+`Ebru-Blood-R2.html` çevrimdışı tek dosya olarak oluşur. 5 desen, 3 renk ailesi, seed, 4 alet, 3 göreli malzeme ayarı, 320 işlem sınırı, geri al/temizle ve 1500×1000 PNG. Damla/serpme tıkla; biz/tarak sürükle. Worker ile ana arayüz yüksek çözünürlüklü piksel hesabını beklerken kilitlenmez; gerçek zamanlı FPS iddiası yoktur.
 
-## Neden yeni yöntem?
+## R2 fizik
 
-R9'un gerçek GPU değerlendirmesinde pigment alanı görünür olsa da beyazımsı kenarlar ve seyrek lekeler kaldı. R1, renk yoğunluğunu sayısal ızgarada tekrar tekrar karıştırmak yerine **ters konum haritasını** hesaplar. Bir damla yarıçapı R yer açtığında dışarıdaki önceki nokta, merkezden uzaklığın r_old² = r_new² − R² olmasıyla bulunur. Sonsuz yüzey varsayımında çevresel halka alanı korunur; sonlu kabın duvar, kitre, yüzey gerilimi ve düşey su hareketi henüz modellenmez. Tarak için alan-koruyan periyodik shear, biz için yerel radyal dönme. Analitik yüzey yöntemi, tam Navier–Stokes çözümü değildir. Yalnız renk sınırlarını net tutmayı amaçlar.
+- `core/main.blood` — her damla, tarak, biz/drag, serpme ve renk pikseli gerçek Blood WASM. JS yalnız dosya arayüzü, zamanlama, işaretçi, WASM taşıma ve Canvas.
+- Sonlu tepsi: merkezden duvar boyunca uzaklığı L olan ışında R yarıçaplı yeni damla için r_old² = L²(r_new² − R²)/(L² − R²). Damlaya denk gelmeyen duvar noktası yerinde kalır; eski film sıkıştırılmış alanı doldurur. Bu, fiziksel film kütlesi korunuyor demek değildir. Duvarla kesişen yeni pigment duvara temas edebilir.
+- Tarak: otomatik desen için sınırlanmış Möbius ters kayma; manuel sürükleme için yedi diş bandı çevresinde yerel iz. Sınır dışına kaçış yok ancak sıkıştırma yaklaşık; katı diş/pigment çarpışması değil. Biz: kompakt, iç bölgede diverjanssız hız alanı, 3 RK2 geri adım ve güvenli duvar yarıçapı. Sonlu adım alan hatası ve gerçek diş fiziği ayrıca test gerektirir.
+- Yayılma: önceki görsel ölçülerin video perspektifi, kimyası ve gerçek denge yarıçapı bilinmiyor. 3.1 sn olağan damla ve .58 sn serpme oyun zamanlaması; malzemeye bağlı göreli yarıçap/süre. [Ayrıntılı karşılaştırma](reference/R2-DROP-TIMING-EVIDENCE.md). Gerçek laboratuvar damlasının 30+ sn yayıldığı [birincil tez grafiğinden](https://sun-yue.com/assets/pdf/thesis/sun_phd_ch4.pdf) görüldü; bu bir oyun kolaylığıdır, fiziksel sabit değil.
+- Aynı kısmi gözlenen son genişliğe normalizasyonda Garip Ay iç örnek hatası %18.52→%6.24; Great Big Story %28.59→%1.72; serpme %25.97→%3.17. Kimya/ölçek/son denge kontrollü bağımsız video olmadığı için tam kalibrasyon değil. Ters klipler arası tutma deneyinde R2 her zaman üstün çıkmadı, ayrıntılar referans dosyasında.
+- Kitre, öd, pigment yoğunluğu ayrı ayarlar ve formüller; gerçek birim veya kimyasal deney doğrulaması yok.
+- Desen: daha küçük temeller, 64 ince serpme, yeni Şal esintisi ve Hatip esintisine dört yönlü yerel çekiş. Bunlar tarihsel desenlerin nihai rekonstrüksiyonu değildir.
 
-### Gerçekleşen R1 kanıtları
+## Doğrulama
 
-- Blood 0.0.28: 5 test, check/lint ve wasm32 derlemesi. JavaScript yalnız ABI tamponları, UI ve canvas sunumu sağlar.
-- 720×480 gerçek WASM piksel çıktısında sabit 1428 seed ile dört desen; 108–123 işlem, %99.96–99.99 pigment kapsama ve tam opak görüntü. Paletin dışına ara renk karışması yok (yedi kesin renk; zemin dahil). Bu, estetik puanı veya fiziksel doğruluk değildir.
-- Aynı seed deterministik, farklı seed farklı; manuel damla, boş yüzey.
-- Gerçek Chromium file:// tarayıcı testi: otomatik taraklı tamamlanma, damla ve tarak, geri al, temizle, 1500×1000 PNG, mobil taşma kontrolü. Erlik QA: animasyon sırasında dışa aktarım kapalı; yalnız birincil işaretçi çizim yapar.
-- Ölçümler bulut CPU/WASM üstündedir. 720×480 çevrimler ~0.24–0.56 s; yüksek çözünürlük veya gerçek zamanlı GPU performansı henüz kabul edilmedi.
+Gerçek 12 Blood testi, check, lint ve wasm32 build; aynı seed 1428, beş desen, 184/186/187/188/197 işlem. 720×480 renk kapsaması %97.58–98.39, sadece palet+zemin renkleri, 100% opak piksel. R1'deki %99.9 kapsama burada bilinçli olarak duvar alanı korumasından ödün vermiyor; daha düşük kapsama estetik kayıp veya kazanç tek başına değildir. 720×480 hesapları bulut CPU/WASM'da yaklaşık 0.6–1.94 sn (ham piksel, farklı koşu ölçüleri); R1'den yavaş. Worker ana iş parçacığını ayırır, algoritmayı hızlandırmış sayılmaz.
 
-## Kalite kapılı uygulama planı
+Ayrı optik geçiş, yalnız kategorik piksel kenarlarında dört alt örnek alır; ham pigment alanı değişmez. WASM 240×160 kontrolünde iç bölge değişimi sıfır.
 
-1. **R1 temel:** bağımsız Blood core, görünür desen, 3 araç, resim dışa aktarımı. Tamam.
-2. **R2 fizik:** duvar yakınında konservatif sınır koşulu, ayrı kitre/öd/viskozite/yoğunluk değişkeni, damla yayılma eğrisini kare-kare gerçek videolardan ölç; zemin ve pigmenti ayrı katman yap. Kapsama, damla alanı ve temas eğrilerini R9 ile aynı seed ve aynı ölçüm yöntemiyle karşılaştır. Varyasyon başına en az 3 gerçek video örneği. Çizim kararlılığı ve kütle/görsel kalite testi.
-3. **R3 kompozisyon:** Battal, Gelgit, Taraklı, Şal, Hatip ve çiçekli ebrular için gerçek alet hareketlerinden oluşturulmuş ayrı planlayıcı. Sınırlı tarihsel uyumlu palet, ölçülebilir boşluk dengesi, simetri yalnız gereken motiflerde. Hatip R1 yalnız esintidir; gerçek çiçek şekli henüz yok.
-4. **R4 etkileşim:** çizgi boyunca biz sürükleme, gerçek tarak dişleri, at kılı püskürtme, pipet, boru, halka. El/kol yok. Tekne 3:2, A4, 16:9, 4:3, 1:1; ortografik 90° kamera. Her aletin tüm davranışı bağımsız test.
-5. **R5 estetik ve hız:** Blood WASM worker/tile çözümü, adaptif kalite, GPU opsiyonu (kıyasla; gerekmedikçe kurma), 3B Three.js light atölye, derinlik/şeffaf kitre, gerçekçi ahşap/bakır, yedi alet estetiği. FPS ve p95 giriş gecikmesi, RTX 4060 ve iş bilgisayarı ayrı. Fotoğraf/video ile görsel kabul.
-6. **R6 eğitim ve üretim:** Osmanlı oda, gerçek araç envanteri, kağıda aktarım, kayıt/import/export, eğitim rehberi ve kariyer. Hat, tezhip ve cilt ayrı. Kullanıcı kabulü + Erlik bağımsız raporundan önce mevcut R9'u değiştirme.
-7. **Unreal PC:** aynı işlemler ve seed için sözleşme ve karşılaştırmalı piksel/fizik testleri, sonra native FFI seçeneğini araştır. Bloodshot ([MIT](https://github.com/anomalyco/bloodshot)) yalnız referans render/asset ve fizik deneyleri için bağımsız incelenebilir; 0.1.0 erken ve Blood 0.0.23 ile uyumlu, bu sürümde kurulmadı veya kullanılmadı. Web light / Unreal tam sürüm ayrımı korunur. 
+Gerçek file:// Chromium: otomatik 187 hareket tamamlandı; durdur/temizle; manuel damla; biz 15 ve tarak 10 yerel örnekli sürükleme; 103 örnekli hızlı tek olayda yol; 10 gerçek serpme; tek seferde tüm çizgiyi geri alma; 1500×1000 PNG; animasyonda ihracat kilidi; sağ tık yok; mobil taşma yok; JS hata yok. R1 ve R2'yi farklı cihaz/çözünürlükte ölçmeden üretim kabulü yok.
 
-Her aşama ayrı kabul kapısına sahiptir. Gerçek video ve RTX performansı ölçülmeden üretim onayı yoktur. Sonraki aşama, güzel görüntüyü yalnız sayısal skorla karıştırmadan değerlendirmeli. 
+## Kalan aşamalar
+
+1. R3: fizik testleri ve bağımsız, sabit kamera/ölçekli, son yarıçapı görülen video ölçümleri; kontrollü denge, daha iyi desen kompozisyonu (çiçek ve Hatip), gerçek tarak dişlerinin geometrik ve fiziksel temas doğrulaması.
+2. R4: Blood için yüksek çözünürlüklü kenar örnekleme optimizasyonu ve performans (WASM SIMD / tile / önbellek). Şeffaf su, pigment optiği ve 3B aletler (el/kol yok). Beş tekne oranı, 90° üst kamera, gerçek materyal referansları.
+3. R5: Modern minimal Three.js web stüdyo; kaliteli Osmanlı atölyesi, kağıda aktarım, kayıt, atölye/öğretim ve kariyer. Hat, tezhip, cilt ayrı.
+4. Unreal PC: ortak işlemler ve seed sözleşmesi, native Blood veya uygun FFI; RTX 4060 testleri; Bloodshot referans render ayrı değerlendirilir.
+
+Her aşama Erlik bağımsız kalite kontrolü, gerekli düzeltmeler ve tekrar testten sonra devam eder. Eski R9 ve R1 geri dönüş noktalarıdır.
