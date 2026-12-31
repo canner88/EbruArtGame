@@ -1,0 +1,227 @@
+namespace core
+
+// Each operation occupies eight f32 values:
+// kind, x, y, radius/spacing, packed RGB, strength, phase, reserved.
+// Units: tray height = 1; width = aspect. Forward insertions displace
+// the existing film radially; the inverse map avoids dye resampling.
+const STRIDE: u64 = 8
+const MAX_OPS: u64 = 192
+const TAU: f32 = 6.28318530718
+const GROUND: u32 = 0xeee4cc
+
+@derive(Copy)
+struct Point { x: f32, y: f32 }
+
+fn inverse_drop(p: Point, c: Point, radius: f32) -> Point {
+    let dx = p.x - c.x
+    let dy = p.y - c.y
+    let d2 = dx * dx + dy * dy
+    let r2 = radius * radius
+    if d2 <= r2 { return c }
+    let f = std.f32.sqrt(1.0 - r2 / d2)
+    Point { x: c.x + dx * f, y: c.y + dy * f }
+}
+
+fn comb_offset(coord: f32, spacing: f32, strength: f32, phase: f32) -> f32 {
+    let s = std.f32.cos(TAU * coord / std.num.max(0.012, spacing) + phase)
+    let q = (1.0 + s) * 0.5
+    strength * (q * q - 0.375)
+}
+
+fn inverse_vortex(p: Point, c: Point, radius: f32, strength: f32) -> Point {
+    let dx = p.x - c.x
+    let dy = p.y - c.y
+    let q = (dx * dx + dy * dy) / std.num.max(0.0001, radius * radius)
+    if q >= 1.0 { return p }
+    let angle = -strength * (1.0 - q) * (1.0 - q)
+    let sn = std.f32.sin(angle)
+    let cs = std.f32.cos(angle)
+    Point { x: c.x + cs * dx - sn * dy, y: c.y + sn * dx + cs * dy }
+}
+
+fn sample(ops: [f32], start: Point, ground: u32) -> u32 {
+    let p = start
+    let n = ops.len() / STRIDE
+    for k in 0..n {
+        let i = (n - k - 1) * STRIDE
+        let kind = ops[i].to_u32()
+        let cx = ops[i + 1]
+        let cy = ops[i + 2]
+        let r = ops[i + 3]
+        let strength = ops[i + 5]
+        if kind == 0 {
+            let dx = p.x - cx
+            let dy = p.y - cy
+            if dx * dx + dy * dy <= r * r { return ops[i + 4].to_u32() }
+            p = inverse_drop(p, Point { x: cx, y: cy }, r)
+        } else if kind == 1 {
+            p.x -= comb_offset(p.y, r, strength, ops[i + 6])
+        } else if kind == 2 {
+            p.y -= comb_offset(p.x, r, strength, ops[i + 6])
+        } else if kind == 3 {
+            p = inverse_vortex(p, Point { x: cx, y: cy }, r, strength)
+        }
+    }
+    ground
+}
+
+fn palette(p: u32, role: u64) -> u32 {
+    let colors: [u32; 6] = if p == 1 {
+        [0x173c46, 0x177c80, 0x9fc4b2, 0xf2d6a0, 0xb94c3f, 0xece6ca]
+    } else if p == 2 {
+        [0x24344a, 0x484372, 0x8f5768, 0xd89d72, 0x86a7a6, 0xf0dfbc]
+    } else {
+        [0x153f50, 0x2b8884, 0xb94738, 0xcda05a, 0x46644b, 0xf2e3bf]
+    }
+    colors[role % 6]
+}
+
+fn random(mut state: u64) -> f32 {
+    state = (state * 48271 + 1) % 2147483647
+    state.to_f32() / 2147483647.0
+}
+
+fn add(mut out: [f32], mut n: u64, kind: f32, x: f32, y: f32, r: f32, color: u32, strength: f32, phase: f32) {
+    if n >= MAX_OPS || (n + 1) * STRIDE > out.len() { return }
+    let i = n * STRIDE
+    out[i] = kind
+    out[i + 1] = x
+    out[i + 2] = y
+    out[i + 3] = r
+    out[i + 4] = color.to_f32()
+    out[i + 5] = strength
+    out[i + 6] = phase
+    out[i + 7] = 0.0
+    n += 1
+}
+
+// Structured jittered rows place large pigment islands before smaller
+// high-contrast accents. Hatip has repeated nested rings over a quiet ground.
+fn generate(mut out: [f32], style: u32, theme: u32, seed: u32, aspect: f32) -> u64 {
+    let state: u64 = seed.to_u64() + 1
+    let n: u64 = 0
+    let columns: u64 = 6
+    let rows: u64 = 4
+    for layer in 0..3u64 {
+        for row in 0..rows {
+            for col in 0..columns {
+                let jitter_x = (random(mut state) - 0.5) * 0.76
+                let jitter_y = (random(mut state) - 0.5) * 0.72
+                let x = (col.to_f32() + 0.5 + jitter_x) * aspect / columns.to_f32()
+                let y = (row.to_f32() + 0.5 + jitter_y) / rows.to_f32()
+                let base: f32 = if layer == 0 { 0.208 } else if layer == 1 { 0.095 } else { 0.047 }
+                let scale = 0.78 + random(mut state) * 0.42
+                let role = (row + 2 * col + layer * 2 + (random(mut state) * 3.0).to_u64()) % 6
+                if style != 3 || layer < 2 {
+                    add(mut out, mut n, 0.0, x, y, base * scale, palette(theme, role), 0.0, 0.0)
+                }
+            }
+        }
+    }
+    // Fine horsehair spray breaks up the large flat islands without
+    // mixing colors. It is intentionally sparse for the Hatip ground.
+    if style != 3 {
+        for i in 0..48u64 {
+            let x = (random(mut state) * 0.98 + 0.01) * aspect
+            let y = random(mut state) * 0.98 + 0.01
+            let r = 0.010 + random(mut state) * 0.026
+            let role = (i + (random(mut state) * 5.0).to_u64()) % 6
+            add(mut out, mut n, 0.0, x, y, r, palette(theme, role), 0.0, 0.0)
+        }
+    }
+    if style == 1 {
+        add(mut out, mut n, 1.0, 0.0, 0.0, 0.135, 0, 0.18, 0.0)
+        add(mut out, mut n, 2.0, 0.0, 0.0, 0.26, 0, 0.075, 1.5)
+    } else if style == 2 {
+        add(mut out, mut n, 2.0, 0.0, 0.0, 0.14, 0, 0.26, 0.0)
+        add(mut out, mut n, 1.0, 0.0, 0.0, 0.12, 0, 0.20, 1.2)
+        add(mut out, mut n, 2.0, 0.0, 0.0, 0.21, 0, -0.12, 0.5)
+    } else if style == 3 {
+        for row in 0..3u64 {
+            for col in 0..4u64 {
+                let x = (col.to_f32() + 0.5) * aspect / 4.0
+                let y = (row.to_f32() + 0.5) / 3.0
+                add(mut out, mut n, 0.0, x, y, 0.110, palette(theme, 0), 0.0, 0.0)
+                add(mut out, mut n, 0.0, x, y, 0.080, palette(theme, 3), 0.0, 0.0)
+                add(mut out, mut n, 0.0, x, y, 0.052, palette(theme, 2), 0.0, 0.0)
+                add(mut out, mut n, 0.0, x, y, 0.023, palette(theme, 5), 0.0, 0.0)
+                add(mut out, mut n, 3.0, x + 0.055, y - 0.025, 0.18, 0, 1.35, 0.0)
+            }
+        }
+    }
+    n
+}
+
+// A monotonic area-based expansion curve, with a finite start and end.
+@export("ebru_drop_radius")
+pub fn ebru_drop_radius(radius: f32, progress: f32) -> f32 {
+    let t = std.num.clamp(progress, 0.0, 1.0)
+    let eased = t * (2.0 - t)
+    radius * std.f32.sqrt(eased)
+}
+
+@export("ebru_plan")
+pub fn ebru_plan(mut out: [f32], style: u32, theme: u32, seed: u32, aspect: f32) -> u32 {
+    if style > 3 || theme > 2 || aspect < 0.5 || aspect > 2.0 { return 0 }
+    generate(mut out, style, theme, seed, aspect).to_u32()
+}
+
+@export("ebru_render")
+pub fn ebru_render(ops: [f32], mut pixels: [u8], width: u32, height: u32, ground: u32) -> u32 {
+    if width == 0 || height == 0 || width > 2048 || height > 2048 || ops.len() % STRIDE != 0 || ops.len() / STRIDE > MAX_OPS { return 0 }
+    let w = width.to_u64()
+    let h = height.to_u64()
+    if pixels.len() != w * h * 4 { return 0 }
+    for y in 0..h {
+        for x in 0..w {
+            let p = Point { x: (x.to_f32() + 0.5) / height.to_f32(), y: (y.to_f32() + 0.5) / height.to_f32() }
+            let c = sample(ops, p, ground)
+            let j = (y * w + x) * 4
+            pixels[j] = ((c >> 16) & 255).to_u8()
+            pixels[j + 1] = ((c >> 8) & 255).to_u8()
+            pixels[j + 2] = (c & 255).to_u8()
+            pixels[j + 3] = 255
+        }
+    }
+    1
+}
+
+pub fn main() {}
+
+test "radial map conserves annulus" {
+    let p = inverse_drop(Point { x: 0.5, y: 0.0 }, Point { x: 0.0, y: 0.0 }, 0.3)
+    assert p.x > 0.3999 && p.x < 0.4001
+    assert p.y == 0.0
+}
+
+test "latest pigment replaces interior, old pigment remains displaced" {
+    let ops: [f32; 16] = [0.0, 0.5, 0.5, 0.3, 1193046.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.2, 11259375.0, 0.0, 0.0, 0.0]
+    assert sample(ops, Point { x: 0.5, y: 0.5 }, GROUND) == 0xabcdef
+    assert sample(ops, Point { x: 0.83, y: 0.5 }, GROUND) == 0x123456
+    assert sample(ops, Point { x: 0.95, y: 0.5 }, GROUND) == GROUND
+}
+
+test "seed planner deterministic and bounded" {
+    let a: Vec<f32> = Vec.filled(MAX_OPS * STRIDE, 0.0)
+    let b: Vec<f32> = Vec.filled(MAX_OPS * STRIDE, 0.0)
+    for style in 0..4u64 {
+        let n = generate(mut a.items.slice_mut(0, MAX_OPS * STRIDE), style.to_u32(), 0, 1428, 1.5)
+        let m = generate(mut b.items.slice_mut(0, MAX_OPS * STRIDE), style.to_u32(), 0, 1428, 1.5)
+        assert n == m && n <= MAX_OPS && n > 60
+        for j in 0..(n * STRIDE) { assert a[j] == b[j] }
+    }
+}
+
+test "vortex preserves radius" {
+    let p = inverse_vortex(Point { x: 0.6, y: 0.5 }, Point { x: 0.5, y: 0.5 }, 0.3, 2.0)
+    let dx = p.x - 0.5
+    let dy = p.y - 0.5
+    assert dx * dx + dy * dy > 0.00999 && dx * dx + dy * dy < 0.01001
+}
+
+
+test "drop curve is monotone with exact endpoints" {
+    assert ebru_drop_radius(0.2, 0.0) == 0.0
+    assert ebru_drop_radius(0.2, 1.0) == 0.2
+    assert ebru_drop_radius(0.2, 0.25) < ebru_drop_radius(0.2, 0.75)
+}

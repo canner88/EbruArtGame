@@ -1,0 +1,87 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ebru Atlası — Blood Atölyesi</title>
+<style>
+:root{color-scheme:dark;--paper:#eee2cc;--gold:#c5a475;--border:#3a3b37;--surface:#242622;--muted:#a9a99d}*{box-sizing:border-box}body{margin:0;background:#171a18;color:var(--paper);font-family:system-ui,sans-serif;font-size:14px}header{display:flex;align-items:center;justify-content:space-between;padding:18px 30px;border-bottom:1px solid var(--border)}h1{font:26px Georgia,serif;margin:0;letter-spacing:.6px}small,.muted{color:var(--muted)}.badge{font-size:11px;color:#b2cba9;border:1px solid #53634d;border-radius:40px;padding:6px 12px}.shell{max-width:1500px;margin:0 auto;padding:28px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px}.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;align-self:start}h2{font:22px Georgia,serif;margin:2px 0 18px}.section{border-top:1px solid var(--border);padding:16px 0 4px}.label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#c7bda9;margin-bottom:9px}select,input,button{font:inherit;border:1px solid #494b43;background:#1b1e1b;color:var(--paper);border-radius:7px;padding:10px;accent-color:var(--gold)}select,input[type=number]{width:100%}button{cursor:pointer;transition:background .15s}button:hover,button:focus-visible{background:#43453a;outline:2px solid var(--gold);outline-offset:1px}button:disabled{opacity:.5;cursor:not-allowed}button.active{border-color:var(--gold);background:#393729}.primary{background:#d6b783;color:#20241d;font-weight:700;width:100%;border-color:#d6b783}.primary:hover{background:#e7c894}.row{display:flex;gap:8px}.row>*{flex:1}.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatches button{height:30px;width:30px;border-radius:50%;padding:0}.swatches button.active{outline:2px solid #c5a475;outline-offset:3px}.range{width:100%;padding:0}.work{display:flex;min-width:0;flex-direction:column;gap:16px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tray{padding:16px;background:linear-gradient(115deg,#7a4929,#3f2417 42%,#99673a 100%);box-shadow:0 14px 36px #0007,inset 0 0 0 1px #b08858,inset 0 0 0 8px #482b1d;border-radius:9px}.tray-inner{border:3px solid #36281e;box-shadow:inset 0 0 10px #0005;background:#eee4cc;position:relative}canvas{display:block;width:100%;aspect-ratio:3/2;touch-action:none;cursor:crosshair}.status{font-size:12px;color:#b6bfaa;min-height:21px}.foot{color:#a39c90;font-size:12px;line-height:1.6}.toolbtn{font-size:12px;padding:10px 4px}.num{display:flex;gap:8px;align-items:center}.num output{min-width:36px;text-align:right}.title{display:flex;gap:13px;align-items:center} .mark{height:36px;width:36px;border:1px solid #ad8a56;display:grid;place-items:center;border-radius:50%;font:24px Georgia}.hint{font-size:12px;line-height:1.5;margin-bottom:0;color:var(--muted)}@media(max-width:780px){header{padding:14px 16px}h1{font-size:21px}.shell{display:flex;flex-direction:column;padding:14px;gap:16px}.panel{width:100%;order:2}.work{order:1}.tray{padding:9px}.badge{display:none}}
+</style></head><body><header><div class="title"><div class="mark">✦</div><div><h1>Ebru Atlası</h1><small>Blood / deneysel atölye</small></div></div><div id="engine" class="badge">Motor yükleniyor</div></header>
+<div class="shell"><aside class="panel"><h2>Atölye</h2><div class="section"><label class="label" for="style">Otomatik desen</label><select id="style"><option value="0">Battal</option><option value="1">Gelgit</option><option value="2">Taraklı</option><option value="3">Hatip esintisi</option></select><p class="hint">Aynı tohum, aynı desen.</p><div class="num"><input type="number" min="0" max="4294967295" id="seed" value="1428" aria-label="Desen tohumu"><button id="random" title="Yeni varyasyon">↻</button></div><p></p><button id="auto" class="primary">Desen oluştur</button><p class="hint" id="autohint">Blood, damlaların sırasını ve büyüklüğünü belirler.</p></div>
+<div class="section"><label for="theme" class="label">Renk koleksiyonu</label><select id="theme"><option value="0">Osmanlı — mercan ve zümrüt</option><option value="1">Mavi çini</option><option value="2">Akşam — mürdüm ve bakır</option></select><p></p><div class="swatches" id="swatches"></div></div>
+<div class="section"><span class="label">Aletler</span><div class="row"><button class="toolbtn active" data-tool="drop">Biz · damla</button><button class="toolbtn" data-tool="comb">Tarak</button><button class="toolbtn" data-tool="swirl">Biz · çekiş</button></div><p class="hint">El modeli yok. Seçili aletle tekneye tıkla.</p><p></p><label class="label" for="radius">Alet boyutu / aralık</label><div class="num"><input type="range" class="range" id="radius" min="2" max="20" value="8"><output id="size">8</output></div><label class="label" for="force">Çekiş şiddeti</label><div class="num"><input type="range" class="range" id="force" min="1" max="10" value="5"><output id="power">5</output></div></div></aside>
+<main class="work"><div class="toolbar"><div><small>TEKNE / 3:2</small><div style="font-family:Georgia;font-size:20px;margin-top:4px">Pigment yüzeyi</div></div><div class="row"><button id="undo">Geri al</button><button id="clear">Temizle</button><button id="save">PNG aktar</button></div></div><div class="tray"><div class="tray-inner"><canvas id="paint" width="1200" height="800" aria-label="Ebru çizim yüzeyi"></canvas></div></div><div class="status" id="status" aria-live="polite"></div><div class="foot">Yeni, bağımsız Blood 0.0.28 / WebAssembly çekirdeği. Damlalar mevcut filmi yer değiştirerek açılır; tarak ve biz, renkleri yumuşatmadan yeniden konumlandırır. Bu ilk 2B fizik laboratuvarıdır: gerçek video kalibrasyonu, 3B aletler ve Unreal bağlantısı henüz yoktur.</div></main></div>
+<script type="module">
+// ENGINE_INLINE
+// WASM_INLINE
+const $=id=>document.getElementById(id),canvas=$('paint'),ctx=canvas.getContext('2d',{alpha:false});
+const palettes=[[0x153f50,0x2b8884,0xb94738,0xcda05a,0x46644b,0xf2e3bf],[0x173c46,0x177c80,0x9fc4b2,0xf2d6a0,0xb94c3f,0xece6ca],[0x24344a,0x484372,0x8f5768,0xd89d72,0x86a7a6,0xf0dfbc]];
+const core=await openCore(Uint8Array.from(atob(wasmBase64),c=>c.charCodeAt(0)));
+let actions=new Float32Array(0), history=[], tool='drop', colorIndex=0, token=0, running=false, manualBusy=false;
+$('engine').textContent='● Blood WASM hazır';
+const status=t=>$('status').textContent=t;
+function syncSwatches(){
+ $('swatches').replaceChildren();
+ palettes[+$('theme').value].forEach((color,i)=>{const b=document.createElement('button');b.style.background='#'+color.toString(16).padStart(6,'0');b.title='Pigment '+(i+1);b.setAttribute('aria-label',b.title);b.classList.toggle('active',i===colorIndex);b.onclick=()=>{colorIndex=i;syncSwatches()};$('swatches').append(b)});
+}
+function display(a,preview=false){
+ const w=preview?360:1200,h=w*2/3;
+ const pix=core.render(a,w,h);
+ const temp=document.createElement('canvas');temp.width=w;temp.height=h;temp.getContext('2d').putImageData(new ImageData(pix,w,h),0,0);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(temp,0,0,canvas.width,canvas.height);
+}
+function settle(){display(actions);status(actions.length/STRIDE+' hareket · Blood ile hesaplandı');$('undo').disabled=!history.length||running;}
+function stop(){token++;running=false;manualBusy=false;$('auto').textContent='Desen oluştur';}
+function checkpoint(){history.push(actions.slice());if(history.length>24)history.shift();}
+function append(a){if(actions.length/STRIDE>=LIMIT){status('Hareket sınırına ulaşıldı. PNG aktar veya temizle.');return}checkpoint();let next=new Float32Array(actions.length+STRIDE);next.set(actions);next.set(a,actions.length);actions=next;settle()}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function auto(){
+ if(manualBusy){stop();settle()}
+ if(running){stop();settle();return}
+ checkpoint();const mine=++token;running=true;$('auto').textContent='Durdur';$('undo').disabled=true;
+ const plan=core.plan(+$('style').value,+$('theme').value,+$('seed').value,1.5), total=plan.length/STRIDE;
+ const step=Math.max(2,Math.ceil(total/26));
+ actions=new Float32Array(0);display(actions,true);
+ for(let end=step;end<=total+step;end+=step){
+   if(mine!==token)return;
+   const count=Math.min(end,total);
+   const partly=plan.slice(0,count*STRIDE);
+   // The newest deposit grows by area; all intermediate pixels still
+   // evaluated by Blood, not a blend of two images.
+   if(partly[(count-1)*STRIDE]===0){
+     const grow=partly.slice();grow[(count-1)*STRIDE+3]=core.dropRadius(grow[(count-1)*STRIDE+3],0.18);display(grow,true);
+     await pause(30);if(mine!==token)return;
+   }
+   actions=partly;display(actions,true);status(count+'/'+total+' hareket · desen oluşuyor');
+   if(count===total)break;
+   await pause(25);
+ }
+ if(mine===token){stop();settle()}
+}
+$('auto').onclick=()=>auto().catch(e=>{stop();status('Motor hatası: '+e.message)});
+$('random').onclick=()=>{$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0]};
+$('theme').onchange=syncSwatches;
+$('radius').oninput=()=>$('size').value=$('radius').value;
+$('force').oninput=()=>$('power').value=$('force').value;
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b))});
+async function drop(x,y,r,c){
+ if(actions.length/STRIDE>=LIMIT){status('Hareket sınırına ulaşıldı.');return}
+ checkpoint();const initial=actions.slice();const mine=++token;manualBusy=true;$('undo').disabled=true;
+ for(let frame=1;frame<=10;frame++){
+   if(mine!==token)return;
+   const next=new Float32Array(initial.length+STRIDE);next.set(initial);
+   next.set([0,x,y,core.dropRadius(r,frame/10),c,0,0,0],initial.length);
+   display(next,true);status('Pigment açılıyor…');
+   if(frame===10){actions=next;break}
+   await pause(95);
+ }
+ if(mine===token){manualBusy=false;settle()}
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(running||manualBusy)return;
+ const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)/box.width*1.5,y=(e.clientY-box.top)/box.height,r=+$('radius').value/100,f=+$('force').value;
+ const c=palettes[+$('theme').value][colorIndex];
+ if(tool==='drop')drop(x,y,r,c).catch(e=>{stop();status(e.message)});
+ else if(tool==='comb')append([2,0,0,r,0,f*.035,x*4,0]);
+ else append([3,x,y,r*2.5,0,f*.36,0,0]);
+});
+$('undo').onclick=()=>{if(!running&&!manualBusy&&history.length){actions=history.pop();settle()}};
+$('clear').onclick=()=>{stop();checkpoint();actions=new Float32Array(0);settle()};
+$('save').onclick=()=>{const pix=core.render(actions,1500,1000);const out=document.createElement('canvas');out.width=1500;out.height=1000;out.getContext('2d').putImageData(new ImageData(pix,1500,1000),0,0);out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Ebru-Blood-'+$('seed').value+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
+syncSwatches();settle();
+</script></body></html>
