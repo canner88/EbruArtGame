@@ -1,0 +1,108 @@
+{
+  "actualIntegratedFileSHA256": "20ed1f86519fcedfdd48f762e0d6b1ec52c3f7ab567c965fa58648e9e0153b2a",
+  "sourceCanvasUnchangedAfterApply": true,
+  "settings": {
+    "kitre": "62",
+    "od": "66",
+    "density": "72",
+    "customColor": "#c05e42",
+    "paperType": "4"
+  },
+  "nativeDrop": [
+    0,
+    0.675000011920929,
+    0.4599986970424652,
+    0.07964614778757095,
+    12607042,
+    0,
+    0,
+    0
+  ],
+  "expectedRadius": 0.07964614861166584,
+  "measuredSeconds": 3.5655224079999925,
+  "expectedModelSeconds": 3.3528201503759396,
+  "paperPreviewEqualsMain": true,
+  "paperStages": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "closeDuringPreviewRecovered": true,
+  "mobile": [
+    [
+      390,
+      0,
+      [
+        390,
+        390,
+        334,
+        334,
+        354,
+        354
+      ]
+    ],
+    [
+      390,
+      1,
+      [
+        390,
+        390,
+        334,
+        334,
+        354,
+        354
+      ]
+    ],
+    [
+      390,
+      2,
+      [
+        390,
+        390,
+        334,
+        334,
+        354,
+        354
+      ]
+    ],
+    [
+      320,
+      0,
+      [
+        320,
+        320,
+        264,
+        264,
+        284,
+        284
+      ]
+    ],
+    [
+      320,
+      1,
+      [
+        320,
+        320,
+        264,
+        264,
+        284,
+        284
+      ]
+    ],
+    [
+      320,
+      2,
+      [
+        320,
+        320,
+        264,
+        264,
+        284,
+        284
+      ]
+    ]
+  ],
+  "errors": []
+}

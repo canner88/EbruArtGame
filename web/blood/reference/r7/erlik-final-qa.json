@@ -1,0 +1,15 @@
+{
+  "htmlSHA": "20ed1f86519fcedfdd48f762e0d6b1ec52c3f7ab567c965fa58648e9e0153b2a",
+  "manualActions": 43,
+  "sameRaw": "b3f8e8794daca3b9bb920b2e1356d29b2f6479a015a592f34f2d434555d7e3c1",
+  "paperIntegration": true,
+  "paperPreviewExact": true,
+  "cancelBeforePaperNoCredit": true,
+  "nativeTimelineRejection": true,
+  "rapidCloseCrossModal": true,
+  "responsive": [
+    390,
+    320
+  ],
+  "errors": []
+}

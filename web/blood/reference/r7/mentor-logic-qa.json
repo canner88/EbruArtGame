@@ -1,0 +1,1000 @@
+{
+  "actualBloodCases": 99,
+  "manualChecks": 12,
+  "allPartitionsExact": true,
+  "maxSteps": 8,
+  "minSteps": 2,
+  "actualPrefixPixelsDifferFromFinal": true,
+  "results": [
+    {
+      "mode": 0,
+      "style": 0,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 277,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 0,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 148,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 0,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 277,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 1,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 279,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 1,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 150,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 1,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 279,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 2,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 280,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 2,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 151,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 2,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 280,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 3,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 273,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 3,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 164,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 3,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 312,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 4,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 302,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 4,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 173,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 4,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 302,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 5,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 284,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 5,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 155,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 5,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 284,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 6,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 282,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 6,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 153,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 6,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 282,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 7,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 281,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 7,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 152,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 7,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 281,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 0,
+      "style": 8,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 348,
+      "steps": 8,
+      "pigments": 9
+    },
+    {
+      "mode": 0,
+      "style": 8,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 132,
+      "steps": 8,
+      "pigments": 9
+    },
+    {
+      "mode": 0,
+      "style": 8,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 360,
+      "steps": 8,
+      "pigments": 9
+    },
+    {
+      "mode": 0,
+      "style": 9,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 350,
+      "steps": 8,
+      "pigments": 8
+    },
+    {
+      "mode": 0,
+      "style": 9,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 132,
+      "steps": 8,
+      "pigments": 8
+    },
+    {
+      "mode": 0,
+      "style": 9,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 362,
+      "steps": 8,
+      "pigments": 8
+    },
+    {
+      "mode": 0,
+      "style": 10,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 458,
+      "steps": 8,
+      "pigments": 8
+    },
+    {
+      "mode": 0,
+      "style": 10,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 168,
+      "steps": 8,
+      "pigments": 8
+    },
+    {
+      "mode": 0,
+      "style": 10,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 470,
+      "steps": 8,
+      "pigments": 8
+    },
+    {
+      "mode": 1,
+      "style": 0,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 277,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 0,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 148,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 0,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 277,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 1,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 279,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 1,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 150,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 1,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 279,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 2,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 280,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 2,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 151,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 2,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 280,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 3,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 309,
+      "steps": 8,
+      "pigments": 35
+    },
+    {
+      "mode": 1,
+      "style": 3,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 124,
+      "steps": 8,
+      "pigments": 25
+    },
+    {
+      "mode": 1,
+      "style": 3,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 388,
+      "steps": 8,
+      "pigments": 30
+    },
+    {
+      "mode": 1,
+      "style": 4,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 283,
+      "steps": 4,
+      "pigments": 7
+    },
+    {
+      "mode": 1,
+      "style": 4,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 106,
+      "steps": 4,
+      "pigments": 7
+    },
+    {
+      "mode": 1,
+      "style": 4,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 307,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 5,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 284,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 5,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 155,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 5,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 284,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 6,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 282,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 6,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 153,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 6,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 282,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 7,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 281,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 7,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 152,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 7,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 281,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 1,
+      "style": 8,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 380,
+      "steps": 8,
+      "pigments": 37
+    },
+    {
+      "mode": 1,
+      "style": 8,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 140,
+      "steps": 8,
+      "pigments": 25
+    },
+    {
+      "mode": 1,
+      "style": 8,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 390,
+      "steps": 8,
+      "pigments": 30
+    },
+    {
+      "mode": 1,
+      "style": 9,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 389,
+      "steps": 8,
+      "pigments": 37
+    },
+    {
+      "mode": 1,
+      "style": 9,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 143,
+      "steps": 8,
+      "pigments": 25
+    },
+    {
+      "mode": 1,
+      "style": 9,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 399,
+      "steps": 8,
+      "pigments": 34
+    },
+    {
+      "mode": 1,
+      "style": 10,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 467,
+      "steps": 8,
+      "pigments": 34
+    },
+    {
+      "mode": 1,
+      "style": 10,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 169,
+      "steps": 8,
+      "pigments": 24
+    },
+    {
+      "mode": 1,
+      "style": 10,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 477,
+      "steps": 8,
+      "pigments": 29
+    },
+    {
+      "mode": 2,
+      "style": 0,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 277,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 0,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 148,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 0,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 277,
+      "steps": 2,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 1,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 279,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 1,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 150,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 1,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 279,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 2,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 280,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 2,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 151,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 2,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 280,
+      "steps": 3,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 3,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 321,
+      "steps": 8,
+      "pigments": 40
+    },
+    {
+      "mode": 2,
+      "style": 3,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 187,
+      "steps": 8,
+      "pigments": 25
+    },
+    {
+      "mode": 2,
+      "style": 3,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 303,
+      "steps": 8,
+      "pigments": 39
+    },
+    {
+      "mode": 2,
+      "style": 4,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 166,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 4,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 80,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 4,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 199,
+      "steps": 4,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 5,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 284,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 5,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 155,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 5,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 284,
+      "steps": 8,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 6,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 282,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 6,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 153,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 6,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 282,
+      "steps": 6,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 7,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 281,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 7,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 152,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 7,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 281,
+      "steps": 5,
+      "pigments": 6
+    },
+    {
+      "mode": 2,
+      "style": 8,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 275,
+      "steps": 8,
+      "pigments": 51
+    },
+    {
+      "mode": 2,
+      "style": 8,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 140,
+      "steps": 8,
+      "pigments": 27
+    },
+    {
+      "mode": 2,
+      "style": 8,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 210,
+      "steps": 8,
+      "pigments": 45
+    },
+    {
+      "mode": 2,
+      "style": 9,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 365,
+      "steps": 8,
+      "pigments": 42
+    },
+    {
+      "mode": 2,
+      "style": 9,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 227,
+      "steps": 8,
+      "pigments": 29
+    },
+    {
+      "mode": 2,
+      "style": 9,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 302,
+      "steps": 8,
+      "pigments": 41
+    },
+    {
+      "mode": 2,
+      "style": 10,
+      "seed": 1428,
+      "theme": 0,
+      "aspect": 1.5,
+      "operations": 219,
+      "steps": 8,
+      "pigments": 42
+    },
+    {
+      "mode": 2,
+      "style": 10,
+      "seed": 8031,
+      "theme": 1,
+      "aspect": 0.5625,
+      "operations": 397,
+      "steps": 8,
+      "pigments": 30
+    },
+    {
+      "mode": 2,
+      "style": 10,
+      "seed": 2017,
+      "theme": 2,
+      "aspect": 1.7777777777777777,
+      "operations": 467,
+      "steps": 8,
+      "pigments": 48
+    }
+  ]
+}

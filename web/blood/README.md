@@ -1,6 +1,6 @@
-# Ebru Atlası / Blood — R6 güvenli ve hızlı sanat atölyesi
+# Ebru Atlası / Blood — R7 öğrenme ve kariyer atölyesi
 
-R6 ayrı deney dalı `experiment/blood-r6`; R5 `49e5d3e` ve eski `experiment/blood-rewrite` dalı korunur. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3 `631f0f5`, R4 `16f79c3` korunur. R4, gerçek bağımsız Blood WASM ve Three.js Web Light atölyesini çiçekli kompozisyon, optik malzemeler, kâğıt baskısı ile genişletir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
+R7 ayrı deney dalı `experiment/blood-r7`. R6 ayrı deney dalı `experiment/blood-r6`; R5 `49e5d3e` ve eski `experiment/blood-rewrite` dalı korunur. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3 `631f0f5`, R4 `16f79c3` korunur. R4, gerçek bağımsız Blood WASM ve Three.js Web Light atölyesini çiçekli kompozisyon, optik malzemeler, kâğıt baskısı ile genişletir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
 
 ## Derleme / kullanım
 
@@ -19,7 +19,19 @@ npm run build:visual
 python3 pack.py
 ```
 
-`Ebru-Blood-R6.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 11 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
+`Ebru-Blood-R7.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 11 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
+
+## R7 yenilikleri (aday)
+
+R6 fizik çekirdeği ve 3B görseller byte-for-byte aynı; 35 Blood testi, shader ve hesaplama altyapısı korunur. Yeni modüller gerçek doğrulanmış çizim ve native örnekleme üzerinden çalışır, boş şablon değildir.
+
+- **Akıllı usta:** 11 desen, üç planlayıcı, gerçek Blood işlem gruplarından ders sırası, pigment ve alet önerileri; kural tabanlı çevrimdışı yardım, LLM/uzman değerlendirmesi iddiası yok. Adım önizlemesi ve onaylı aktarım; ana eser iptal/geri almada aynen korunur.
+- **Zaman çizelgesi:** gerçek her işlem öncesi/sonrası, oynat/duraklat, hız, geriye/ileriye sarma, yarıçap/renk/kuvvet düzenle, sırala, sil ve kırp. Taslak ayrıdır; yalnızca açık Uygula tam çözünürlük Blood onayıyla ana çalışmayı değiştirir.
+- **Malzeme hazırlığı:** kitreli su, iki pigment karışımı, öd ve yoğunluk, 5 kâğıt seçeneği. Sonraki gerçek Blood işlemlerine ayar gönderir, önceki resme dokunmaz. Kâğıt hazırlama/temas/soyma/kurutma görsel eğitim aşamaları mevcut gerçek baskı piksellerini gösterir; gerçek kimya ve kuruma simülasyonu değildir.
+- **Kariyer:** çırak, kalfa, usta; mekanik ölçütlerden beş sipariş ve 100 seviyeye kadar XP, yalnız oyun içi puanlar, dört özel araç/malzeme ayarı, sergi kaydı, seviye 10 kurgusal deterministik teklif/müzayede. Aynı eser tekrar ödül vermez; otomatik veya ithal eser tek başına manuel beceri kanıtı değildir. Gerçek para, sertifika ya da finansal satış yok.
+- **Eser koleksiyonu:** 24 eser/12 albüm sınırı; isme/etikete göre düzen, isteğe bağlı yerel kayıt, çerçeveli PNG ve özgün reçete, ayrıca hat/tezhip/cilt için PNG+reçete+manifest ZIP dışa aktarımı. Bu üç ayrı sanat editörü henüz bağlanmış değildir. Olduğu gibi R5 yerel galeri ayrı ve korunur.
+
+Gerçek Chromium ile modül, işlem, depolama, güvenli geri alma, mobil ve dışa aktarma testleri; ayrıntı `reference/r7/`. Bu geliştirme, gerçek ebru fiziği/fotogerçekçilik/Windows RTX/Unreal son kabulü değildir.
 
 ## R6 yenilikleri (aday)
 

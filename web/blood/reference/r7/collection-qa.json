@@ -1,0 +1,97 @@
+{
+  "session_survives_modal_close": true,
+  "zip_manifests": [
+    {
+      "format": "Ebru-Atlas-Art-Asset",
+      "version": 1,
+      "artScope": "Osmanlı ebru",
+      "module": "hat",
+      "usage": "Manuel içe aktarılabilir ebru görsel zemini; diğer modülde düzenleme bu paket tarafından yapılmaz.",
+      "title": "Mercan lale 01",
+      "tags": [
+        "lale",
+        "mercan",
+        "ustalik"
+      ],
+      "width": 600,
+      "height": 400,
+      "source": "raw",
+      "paper": null,
+      "framed": false,
+      "image": "eser.png",
+      "recipe": "recete.json"
+    },
+    {
+      "format": "Ebru-Atlas-Art-Asset",
+      "version": 1,
+      "artScope": "Osmanlı ebru",
+      "module": "tezhip",
+      "usage": "Manuel içe aktarılabilir ebru görsel zemini; diğer modülde düzenleme bu paket tarafından yapılmaz.",
+      "title": "Mercan lale 01",
+      "tags": [
+        "lale",
+        "mercan",
+        "ustalik"
+      ],
+      "width": 600,
+      "height": 400,
+      "source": "raw",
+      "paper": null,
+      "framed": false,
+      "image": "eser.png",
+      "recipe": "recete.json"
+    },
+    {
+      "format": "Ebru-Atlas-Art-Asset",
+      "version": 1,
+      "artScope": "Osmanlı ebru",
+      "module": "cilt",
+      "usage": "Manuel içe aktarılabilir ebru görsel zemini; diğer modülde düzenleme bu paket tarafından yapılmaz.",
+      "title": "Mercan lale 01",
+      "tags": [
+        "lale",
+        "mercan",
+        "ustalik"
+      ],
+      "width": 900,
+      "height": 600,
+      "source": "paper",
+      "paper": {
+        "id": 2,
+        "name": "El yapımı lifli kâğıt",
+        "absorb": true,
+        "mirror": true
+      },
+      "framed": false,
+      "image": "eser.png",
+      "recipe": "recete.json"
+    }
+  ],
+  "native_wasm_host": true,
+  "metadata_persistent_reload": true,
+  "thumbnail_dimensions": [
+    256,
+    171
+  ],
+  "frame_inner_pixel_exact": true,
+  "unframed_dimensions": [
+    600,
+    400
+  ],
+  "framed_dimensions": [
+    730,
+    530
+  ],
+  "recipe_json_exact": true,
+  "cancel_apply_delete": true,
+  "transactional_host_apply_and_undo": true,
+  "album_delete_keeps_works": true,
+  "old_gallery_untouched": true,
+  "raw_sha256": "8c0b34682075452ed08c5f390d72e5c6b5b0ebe7574522ea837b655976acd2c2",
+  "errors": [],
+  "blocked_storage_session_fallback": true,
+  "mobile_width": [
+    334,
+    334
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "actual_native_prefixes": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "native_prefix_pixels_exact": true,
+  "max_concurrent_previews": 1,
+  "playback_pause_speed": true,
+  "isolated_field_edit_reorder_remove_trim": true,
+  "invalid_and_native_failure_prior_draft_retained": true,
+  "cancel_original_exact": true,
+  "failed_apply_original_exact": true,
+  "explicit_apply_native_exact": true,
+  "responsive": [
+    1366,
+    390,
+    320
+  ],
+  "errors": []
+}

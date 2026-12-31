@@ -1,0 +1,14 @@
+{
+  "real_main_snapshot_preserved_during_scrub_edit_cancel": true,
+  "native_failed_apply_rollback_exact": true,
+  "native_apply_recipe_exact": true,
+  "preview_direct_native_pixels_exact": true,
+  "main_direct_native_pixels_exact": true,
+  "preview_pixels": [
+    600,
+    400
+  ],
+  "undo_redo_main_exact": true,
+  "cancel_pending_seek_safe": true,
+  "errors": []
+}

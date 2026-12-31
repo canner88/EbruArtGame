@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {openCore} from '../../engine.mjs';
+import {mentorR7Analyse,mentorR7Steps,mentorR7Recommend} from '../../mentor-r7.mjs';
+const source=process.env.EBRU_WASM||'ebru-core.wasm',core=await openCore(readFileSync(source));
+const planFns=[core.plan,core.planSmart,core.planArt];
+const output=process.argv[2]||'evidence';mkdirSync(output,{recursive:true});
+const results=[];
+for(let mode=0;mode<3;mode++)for(let style=0;style<11;style++)for(const [seed,theme,aspect] of [[1428,0,1.5],[8031,1,.5625],[2017,2,16/9]]){
+ const a=planFns[mode](style,theme,seed,aspect),stats=mentorR7Analyse(a),steps=mentorR7Steps(a,style);
+ assert(stats.total===a.length/8&&stats.total>0&&stats.total<=512);
+ assert(steps.length>0&&steps.length<=8);
+ let end=0,sum=0,dropSum=0;
+ for(const step of steps){
+  assert(step.start===end&&step.end>step.start&&step.count===step.end-step.start);
+  end=step.end;sum+=step.count;dropSum+=step.categories.pigment;
+  assert(step.summary.length>0&&step.firstTool.length>0&&step.instruction.length>10);
+  assert.equal(Object.values(step.categories).reduce((n,v)=>n+v,0),step.count);
+  assert(step.pigments.every(p=>Number.isInteger(p.color)&&a.some((v,i)=>i%8===4&&a[i-4]===0&&v===p.color)));
+  const prefix=a.slice(0,step.end*8),r=mentorR7Recommend({aspect,actions:prefix},a,style,aspect);
+  assert(r.exact);assert.equal(r.stats.total,step.end);
+  if(step.end===stats.total)assert(r.title.includes('tamamlandı'));else assert(r.match.includes('birebir'));
+ }
+ assert.equal(end,stats.total);assert.equal(sum,stats.total);assert.equal(dropSum,stats.categories.pigment);
+ const empty=mentorR7Recommend({aspect,actions:[]},a,style,aspect);
+ assert(empty.exact&&typeof empty.title==='string'&&empty.stats.total===0);
+ results.push({mode,style,seed,theme,aspect,operations:stats.total,steps:steps.length,pigments:stats.colors.length});
+}
+const manualDrop=[0,.4,.4,.08,0xB94738,0,0,0],needle=[4,.4,.4,.08,0,.02,-.01,0],comb=[5,.55,.55,.05,0,.1,0,0];
+const a=core.planArt(3,0,1428,1.5);
+const manual=mentorR7Recommend({aspect:1.5,actions:manualDrop},a,3,1.5);
+assert(!manual.exact&&manual.title.includes('Biz')&&manual.stats.counts[0]===1);
+const shaped=mentorR7Recommend({aspect:1.5,actions:[...manualDrop,...needle,...comb]},a,3,1.5);
+assert.equal(shaped.stats.lastKind,5);assert.equal(shaped.stats.categories.needle,1);assert.equal(shaped.stats.categories.comb,1);
+assert(!mentorR7Recommend({aspect:.5625,actions:a.slice(0,8)},a,3,1.5).exact);
+const noPaint=mentorR7Recommend({aspect:1.5,actions:needle},a,3,1.5);
+assert(noPaint.title.includes('pigment damlası')&&noPaint.stats.categories.pigment===0);
+const nearCap=mentorR7Recommend({aspect:1.5,actions:Array.from({length:500},()=>manualDrop).flat()},a,3,1.5);
+assert.equal(nearCap.stats.remaining,12);assert.equal(nearCap.title,'Çalışmanı koru');
+assert.throws(()=>mentorR7Analyse([5]));
+assert.throws(()=>mentorR7Analyse([15,0,0,.1,0,0,0,0]));
+assert.throws(()=>mentorR7Analyse([0,0,0,.1,0xffffff+1,0,0,0]));
+assert.throws(()=>mentorR7Analyse([0,0,0,NaN,0x112233,0,0,0]));
+assert.throws(()=>mentorR7Analyse(new DataView(new ArrayBuffer(32))));
+assert.deepEqual(mentorR7Steps([],0),[]);
+const target=core.planArt(8,0,1428,1.5),stage=mentorR7Steps(target,8)[2];
+const pix=core.render(target.slice(0,stage.end*8),150,100,0xeee4cc,true);
+const full=core.render(target,150,100,0xeee4cc,true);
+assert.notDeepEqual(pix,full);assert(pix.every((v,i)=>i%4!==3||v===255));
+const summary={actualBloodCases:results.length,manualChecks:12,allPartitionsExact:true,maxSteps:Math.max(...results.map(r=>r.steps)),minSteps:Math.min(...results.map(r=>r.steps)),actualPrefixPixelsDifferFromFinal:true,results};
+writeFileSync(output+'/mentor-logic-qa.json',JSON.stringify(summary,null,2));console.log(JSON.stringify({...summary,results:undefined}));

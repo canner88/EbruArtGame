@@ -1,0 +1,12 @@
+# R7 — gerçek çizim zaman çizelgesi
+
+Zaman çizelgesi `mountTimelineR7(host, container)` ile açılan, kendi yerel taslak durumuna sahip Türkçe bir editördür. Asıl reçete ilk açılışta kopyalanır. Kaydırıcı, baş/son, bir ileri/geri ve oynat/duraklat komutları gerçek Blood işlem önekinin yerel AA görüntüsünü ister. Önizleme için R7 atölye ana bağlantısının 600 piksel uzun kenar örnek boyutu kullanılır; tam çözünürlüklü 1200/1500 çizim ve baskı ayrı kalır. Oynatılan sıra zaman ölçümüne eşdeğer fiziksel video değildir; her sonraki kare önceki gerçek hesaplamadan sonra seçilen tempo aralığında hazırlanır. İstenen ve gerçekten gösterilen adım ayrı belirtilir. Kaydırırken en fazla bir önizleme isteği etkin, en yeni bekleyen istek geçerlidir; gecikmiş kare yanlış adım olarak sunulmaz.
+
+İşlem listesinde damla pigmenti, yarıçap/ara mesafe, uygun işlem türleri için güç/X hız değiştirilebilir. Ayrıca işlem yer değiştirebilir, silinebilir veya mevcut önizleme adımından sonrası taslaktan kaldırılabilir. Bir düzenlemenin geçerli sayılması için ana bağlantının binary32 reçete doğrulamasından geçmesi ve adayın **tüm son karesi** gerçek Blood motorunda başarılı hesaplanması gerekir. Geçersiz veya çözücü tarafından reddedilen bir aday önceki doğrulanmış taslağı, ana eseri ve geçmişi değiştirmez. Değişmeyen f32 alanları görsel okunaklılık için kısaltılmış sayı gösteriminden yeniden yuvarlanmaz.
+
+Açıkça “Tüm taslağı uygula” ile aday R6 işlemsel reçete uygulama yolundan geçirilir. Yalnızca olumlu native sonuçta geçerli olur; hata halinde ana raster/reçete/ayar/geçmiş korunur ve düzenleyicideki taslak tekrar denenebilir. Vazgeç/Escape/kapat işlemi taslağı kaldırır, asıl esere uygulamaz. Uygulama sürerken modal kapatma korumalıdır. Kapatıldığında zamanlayıcı ve bekleyen önizleme geçersizleşir; ana bağlantı kalan worker isteğini iptal edebilir.
+
+## Testler
+- `build-timeline-harness.py` fizik motorunun mevcut WASM sürümü ve saf taşıma koduyla gerçek tarayıcı sınama sayfası hazırlar.
+- `qa-timeline-r7.py` gerçek 0–4 önek piksel eşitliği, oyun temposu/duraklatma, hızlı kaydırma, sırayı/değeri değiştirme, kırpma/silme, gerçek Blood reddi, başarısız ve başarılı açık uygulama, iptal, 320/390 px taşma ve bir etkin önizleme sınırını sınar.
+- `qa-timeline-r7-integration.py` gerçek paketlenmiş R7 HTML'yi ayrı native referansa karşı sınar; asıl eser koruma, gerçek worker payload hatasıyla işlemsel geri alma, açık uygulama, geçmiş, bekleyen önizleme iptali ve aynı çözünürlükte piksel eşitliği. Test reçeteleri sentetik örneklerdir.

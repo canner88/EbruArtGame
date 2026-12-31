@@ -1,0 +1,13 @@
+{
+  "actual_manual_sprays": 7,
+  "actual_operations": 70,
+  "empty_work_rejected": true,
+  "earned_level": 3,
+  "duplicate_no_reward": true,
+  "auction_locked_level10": true,
+  "actual_purchase_and_tool_settings": true,
+  "storage_survives_reload": true,
+  "raw_preserved": true,
+  "auction_level10_test_fixture_sale_once": true,
+  "errors": []
+}

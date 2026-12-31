@@ -1,0 +1,28 @@
+{
+  "actualNewStepChangesPreviewNotMain": true,
+  "progress": {
+    "actions": 102,
+    "target": 275,
+    "width": 600,
+    "height": 400,
+    "sha256": "a2b9de19e17606942c1e2ba4e679a93b0620b484529b334b284fe3b42baf694e"
+  },
+  "twoStepCancelRetainsMain": true,
+  "explicitAppliedPrefix": true,
+  "undoRestoresExactArtworkAndRecipe": true,
+  "escapePreventsUnexpectedOverwrite": true,
+  "reopenAfterCancel": true,
+  "mobile390NoHorizontalOverflow": {
+    "w": 334,
+    "scroll": 334,
+    "dlg": 354,
+    "dlgScroll": 354
+  },
+  "mobile320NoHorizontalOverflow": {
+    "w": 264,
+    "scroll": 264,
+    "dlg": 284,
+    "dlgScroll": 284
+  },
+  "pageErrors": []
+}
