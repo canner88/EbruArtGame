@@ -1,0 +1,53 @@
+{
+  "note": "Real WASM render area of isolated droplet compared against approximate image-relative surfactant span; spatial holdout only, not chemistry or physical time",
+  "fit": 1.3308102116726703,
+  "heldout": 1.227270022509445,
+  "legacy": {
+    "values": [
+      {
+        "od": 0,
+        "modeledRadius": 0.15199999511241913,
+        "rawArea": 46448,
+        "actualWasmRadius": 0.15199124971454314
+      },
+      {
+        "od": 0.5,
+        "modeledRadius": 0.20000000298023224,
+        "rawArea": 80452,
+        "actualWasmRadius": 0.2000338524602552
+      },
+      {
+        "od": 1,
+        "modeledRadius": 0.24800001084804535,
+        "rawArea": 123640,
+        "actualWasmRadius": 0.2479788118713594
+      }
+    ],
+    "radiusRatio": 1.6315334753618502
+  },
+  "observation": {
+    "values": [
+      {
+        "od": 0,
+        "modeledRadius": 0.173356831073761,
+        "rawArea": 60456,
+        "actualWasmRadius": 0.17340227110287895
+      },
+      {
+        "od": 0.5,
+        "modeledRadius": 0.20000000298023224,
+        "rawArea": 80452,
+        "actualWasmRadius": 0.2000338524602552
+      },
+      {
+        "od": 1,
+        "modeledRadius": 0.23073795437812805,
+        "rawArea": 107068,
+        "actualWasmRadius": 0.23076233341201838
+      }
+    ],
+    "radiusRatio": 1.3307918745487937
+  },
+  "oldHoldoutRelativeError": 0.3294005764320655,
+  "newHoldoutRelativeError": 0.08435132459902638
+}

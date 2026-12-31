@@ -21,6 +21,8 @@ with sync_playwright() as p:
  r4=b.new_page(viewport={'width':1440,'height':1050});r4.goto(old.as_uri());wait(r4,0);open_recipe(r4,'r5evidence/legacy-r4.json');assert image(r4)==before; r4.close();print('R4 raw equality pass',flush=True)
  page.locator('#clear').click();wait(page,0)
  # exact setting restore on gallery load and undo settings
+ if page.locator('#traySettings').count():page.locator('#traySettings summary').click()
+ if page.locator('#materialSettings').count():page.locator('#materialSettings summary').click()
  page.locator('#theme').select_option('2');page.locator('#materialPreset').select_option('strong');page.locator('#customColor').fill('#87162c');page.locator('#customUse').click();page.locator('#linerStyle').select_option('copper');page.locator('#trayFormat').select_option('9:16');page.locator('#trayApply').click();wait(page,0)
  # actual 3D projection in portrait orientation, center should be x=.28125, y=.5
  page.locator('#atelierOpen').click();page.wait_for_function("document.querySelector('#atelierStatus').textContent.includes('Blood yüzeyi · 3B etkileşim')",timeout=120000)

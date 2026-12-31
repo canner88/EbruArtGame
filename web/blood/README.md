@@ -1,6 +1,6 @@
-# Ebru Atlası / Blood — R5 canlı akış ve ustalık atölyesi
+# Ebru Atlası / Blood — R6 güvenli ve hızlı sanat atölyesi
 
-Deney dalı `experiment/blood-rewrite`. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3 `631f0f5`, R4 `16f79c3` korunur. R4, gerçek bağımsız Blood WASM ve Three.js Web Light atölyesini çiçekli kompozisyon, optik malzemeler, kâğıt baskısı ile genişletir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
+R6 ayrı deney dalı `experiment/blood-r6`; R5 `49e5d3e` ve eski `experiment/blood-rewrite` dalı korunur. R1 `8c17d25`, R2 `021ac2e`, eski R9 kaynakları ve ana dal korunur. R3 `631f0f5`, R4 `16f79c3` korunur. R4, gerçek bağımsız Blood WASM ve Three.js Web Light atölyesini çiçekli kompozisyon, optik malzemeler, kâğıt baskısı ile genişletir. Henüz yüksek kalite nihai oyun/CFD/Unreal sürümü değildir.
 
 ## Derleme / kullanım
 
@@ -19,7 +19,23 @@ npm run build:visual
 python3 pack.py
 ```
 
-`Ebru-Blood-R5.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 11 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
+`Ebru-Blood-R6.html` Chrome/Edge'de dosyadan açılır; çalıştırmak için npm, sunucu, API veya internet gerekmez. WebGL2 uygun değilse 2B Blood atölyesi çalışır. 11 desen, 3 palet; 7 fiziksel alet modeli ve 8 işlem (biz damla/çekiş aynı model); 512 işlem, 48 canlı akış darbesi. Tüm yedi 3B model işlevsel seçim sunar. Pipet küçük kontrollü damla, yassı fırça geniş sürekli yerel çekiş, halka renksiz alan açma olarak yaklaşık analitik modellenir; bunlar gerçek kimya ve kılların/halka geometrisinin çarpışması değildir. El/kol yok.
+
+## R6 yenilikleri (aday)
+
+- **Veri güvenliği:** kabul sınırları native f32 ile eşleşir. Reçete, piksel, oran, ayarlar ve geri al/yinele birlikte doğrulanır; geçersiz veya native tarafından reddedilen işlemde önceki RGBA ve geçmiş geri yüklenir. Başarılı tam çözüm olmadan ihracat etkinleşmez. R5'teki yanlış tolerans ve kayıt–görüntü ayrışmasının gerçek tarayıcı regresyonu.
+- **Yüksek akış performansı:** her WASM örneğinde en fazla 24 tam f32 anahtarlı ters koordinat haritasının özel LRU önbelleği; pigment hesaplaması hâlâ Blood. R5 ile aynı 12 darbeli reçete ve kâğıt çıktısı birebir, 9:16 gerçek Chromium worker tekrar ithalatı 4620→250ms (94.6%), tek darbe süresi düzenleme 5132→295ms. İlk soğuk yükleme 3973→2333ms; tek işçi ham ilk hazırlığı daha hızlı değil. Bu bulut ölçümleri RTX performans garantisi değildir.
+- **Fizik referansı:** gerçek araştırma videosunun yayımlanmış karesinde 18 mavi alanın göreli yarıçapı ölçüldü; gözlem modunda yayıcı (oyun öd kontrolü) etkisi 1.331 oranı ile sınırlanır. Aynı kareden ayrı alt sıra karşılaştırmasında hata 32.94%→8.44%; mutlak fizik, malzeme dozu veya bağımsız video eşlemesi değildir. Önceki 32 saniye gözlem eğrisi korunur.
+- **Sanatsal planlayıcı:** üçüncü `ebru_plan_art` seçeneği, R5 akıllı ve klasik modları aynen koruyarak gerçek damla/biz/tarak reçeteleriyle farklı kompozisyon aileleri üretir. R6 yüzey ve araç görselleri, 3B etkileşim, daha kompakt Türkçe menü; el yok. Eski reçeteler ve galeri korunur.
+- **Kabul sınırı:** ölçekli bağımsız deney videosu, kimyasal parametre ölçümü, gerçek kağıt aktarımı, Windows RTX ve Unreal/fotogerçekçilik nihai kabulü açık.
+
+```sh
+node qa-r6-cache.mjs /path/to/R5/ebru-core.wasm ebru-core.wasm
+node qa-observed-material-r6.mjs
+CHROMIUM_PATH=/path/to/chromium EBRU_R5_HTML=/path/to/Ebru-Blood-R5.html EBRU_HTML=Ebru-Blood-R6.html python3 qa-transaction-r6.py
+```
+
+Ayrıntılı kaynaklar ve testler: `reference/r6/`. R5 tarihsel belgeler aşağıda.
 
 ## R5 yenilikleri (aday)
 

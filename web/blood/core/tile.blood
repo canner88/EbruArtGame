@@ -1,17 +1,37 @@
 namespace core
 
+priv fn r6_dims(ops:[f32],out_len:u64,width:u32,height:u32,start:u32,rows:u32,coverage:bool)->bool {
+    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS {return false}
+    out_len==width.to_u64()*rows.to_u64()*(if coverage {1} else {4})
+}
+
+// Cached coordinates are derived only by ebru_r5_grid; keys bind each
+// chronological slot to the exact input F32 event and tray aspect.
+// Dirty input, stale/malformed maps and unsafe Jacobians reject before writes.
+// Private JS cache owns the map; this ABI has no global state.
+@export("ebru_r6_render_prepared")
+pub fn ebru_r6_render_prepared(ops:[f32],slots:[u32],keys:[f32],grids:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32,mode:u32)->u32 {
+    if mode>3 || !r6_dims(ops,pixels.len(),width,height,start,rows,mode==3) {return 0}
+    if !r6_maps_valid(ops,slots,keys,grids,width.to_f32()/height.to_f32()) {return 0}
+    if mode==0 {return r6_render_rows(ops,mut pixels,width,height,start,rows,ground,slots,grids)}
+    if mode==1 {return r6_render_rows_aa(ops,mut pixels,width,height,start,rows,ground,slots,grids)}
+    if mode==2 {return r6_print_rows(ops,mut pixels,width,height,start,rows,slots,grids)}
+    r6_coverage_rows(ops,mut pixels,width,height,start,rows,slots,grids)
+}
+
 // A tile remains part of the same physical 3:2 surface. Pixel coordinates
 // are absolute so CPU chunks can be scheduled independently with no seam.
 @export("ebru_render_rows")
-pub fn ebru_render_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32) -> u32 {
-    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS { return 0 }
-    let w=width.to_u64()
-    let h=rows.to_u64()
-    if pixels.len()!=w*h*4 { return 0 }
+pub fn ebru_render_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32)->u32 {
+    if !r6_dims(ops,pixels.len(),width,height,start,rows,false) {return 0}
     let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
     if !prepared.valid {return 0}
-    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
-    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
+    r6_render_rows(ops,mut pixels,width,height,start,rows,ground,prepared.slots.items.slice(0,prepared.slots.len()),prepared.grids.items.slice(0,prepared.grids.len()))
+}
+
+priv fn r6_render_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32,r5_slots:[u32],r5_grids:[f32])->u32 {
+    let w=width.to_u64()
+    let h=rows.to_u64()
     for y in 0..h {
         for x in 0..w {
             let p=Point { x:(x.to_f32()+0.5)/height.to_f32(),y:((start.to_u64()+y).to_f32()+0.5)/height.to_f32() }
@@ -39,20 +59,21 @@ test "render rows equal exact full surface" {
 }
 
 @export("ebru_render_rows_aa")
-pub fn ebru_render_rows_aa(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32) -> u32 {
-    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS { return 0 }
-    let w=width.to_u64()
-    let h=rows.to_u64()
-    if pixels.len()!=w*h*4 { return 0 }
+pub fn ebru_render_rows_aa(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32)->u32 {
+    if !r6_dims(ops,pixels.len(),width,height,start,rows,false) {return 0}
     let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
     if !prepared.valid {return 0}
-    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
-    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
+    r6_render_rows_aa(ops,mut pixels,width,height,start,rows,ground,prepared.slots.items.slice(0,prepared.slots.len()),prepared.grids.items.slice(0,prepared.grids.len()))
+}
+
+priv fn r6_render_rows_aa(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,ground:u32,r5_slots:[u32],r5_grids:[f32])->u32 {
+    let w=width.to_u64()
+    let h=rows.to_u64()
     let before:u32=if start>0 {1} else {0}
     let after:u32=if start+rows<height {1} else {0}
     let rawlen=w*(rows+before+after).to_u64()*4
     let raw:Vec<u8>=Vec.filled(rawlen,0)
-    if ebru_render_rows(ops,mut raw.items.slice_mut(0,rawlen),width,height,start-before,rows+before+after,ground)!=1 {return 0}
+    if r6_render_rows(ops,mut raw.items.slice_mut(0,rawlen),width,height,start-before,rows+before+after,ground,r5_slots,r5_grids)!=1 {return 0}
     for y in 0..h {
         let gy=start.to_u64()+y
         for x in 0..w {
@@ -116,15 +137,16 @@ test "AA tile boundary uses global neighbours and exact samples" {
 // Ground-colored pigment is still pigment. A sentinel outside 24-bit RGB
 // provides a separate binary material mask without guessing from the color.
 @export("ebru_coverage_rows")
-pub fn ebru_coverage_rows(ops:[f32],mut mask:[u8],width:u32,height:u32,start:u32,rows:u32) -> u32 {
-    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS { return 0 }
-    let w=width.to_u64()
-    let h=rows.to_u64()
-    if mask.len()!=w*h {return 0}
+pub fn ebru_coverage_rows(ops:[f32],mut mask:[u8],width:u32,height:u32,start:u32,rows:u32)->u32 {
+    if !r6_dims(ops,mask.len(),width,height,start,rows,true) {return 0}
     let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
     if !prepared.valid {return 0}
-    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
-    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
+    r6_coverage_rows(ops,mut mask,width,height,start,rows,prepared.slots.items.slice(0,prepared.slots.len()),prepared.grids.items.slice(0,prepared.grids.len()))
+}
+
+priv fn r6_coverage_rows(ops:[f32],mut mask:[u8],width:u32,height:u32,start:u32,rows:u32,r5_slots:[u32],r5_grids:[f32])->u32 {
+    let w=width.to_u64()
+    let h=rows.to_u64()
     for y in 0..h {
         for x in 0..w {
             let p=Point { x:(x.to_f32()+0.5)/height.to_f32(),y:((start.to_u64()+y).to_f32()+0.5)/height.to_f32() }
@@ -146,15 +168,16 @@ test "coverage does not erase ground-coloured pigment" {
 // Material-aware print samples: RGB averages only actual pigment; alpha is
 // geometric coverage.  This prevents the bath color leaking into paper edges.
 @export("ebru_print_rows")
-pub fn ebru_print_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32) -> u32 {
-    if width==0 || height==0 || width>2048 || height>2048 || rows==0 || start>=height || rows>height-start || ops.len()%STRIDE!=0 || ops.len()/STRIDE>MAX_OPS { return 0 }
-    let w=width.to_u64()
-    let h=rows.to_u64()
-    if pixels.len()!=w*h*4 { return 0 }
+pub fn ebru_print_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32)->u32 {
+    if !r6_dims(ops,pixels.len(),width,height,start,rows,false) {return 0}
     let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
     if !prepared.valid {return 0}
-    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
-    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
+    r6_print_rows(ops,mut pixels,width,height,start,rows,prepared.slots.items.slice(0,prepared.slots.len()),prepared.grids.items.slice(0,prepared.grids.len()))
+}
+
+priv fn r6_print_rows(ops:[f32],mut pixels:[u8],width:u32,height:u32,start:u32,rows:u32,r5_slots:[u32],r5_grids:[f32])->u32 {
+    let w=width.to_u64()
+    let h=rows.to_u64()
     let before:u64=if start>0 {1} else {0}
     let after:u64=if start+rows<height {1} else {0}
     let bare:u32=0x1000000

@@ -1,0 +1,29 @@
+{
+  "R5": {
+    "coldMs": 3972.600000000093,
+    "warmMs": [
+      4620.300000000047,
+      4393.199999999953,
+      4877.799999999814
+    ],
+    "warmMedianMs": 4620.300000000047,
+    "elapsedEditMs": 5131.5,
+    "canvasHash": "038e2c6001e40ce4935bc96f8edf82a1a51fb4136c8512c4d4bd11a1a9b59d6d",
+    "paperHash": "d3de85e1fbb74bb82e2994a639441a8a5022b5d2980d9bffd60426e57a3ef3e0",
+    "errors": []
+  },
+  "R6": {
+    "coldMs": 2332.600000000093,
+    "warmMs": [
+      249.5999999998603,
+      229.69999999995343,
+      333.19999999995343
+    ],
+    "warmMedianMs": 249.5999999998603,
+    "elapsedEditMs": 295.10000000009313,
+    "canvasHash": "038e2c6001e40ce4935bc96f8edf82a1a51fb4136c8512c4d4bd11a1a9b59d6d",
+    "paperHash": "d3de85e1fbb74bb82e2994a639441a8a5022b5d2980d9bffd60426e57a3ef3e0",
+    "errors": []
+  },
+  "warmImprovementPercent": 94.59775339263992
+}

@@ -14,7 +14,7 @@ with sync_playwright() as p:
  def drop(x,y):page.locator('#paint').click(position={'x':x,'y':y})
  def drag(tool):
   page.locator('[data-tool='+tool+']').click()
-  box=page.locator('#paint').bounding_box()
+  page.locator('#paint').scroll_into_view_if_needed();box=page.locator('#paint').bounding_box()
   page.mouse.move(box['x']+box['width']*.4,box['y']+box['height']*.4);page.mouse.down();page.mouse.move(box['x']+box['width']*.6,box['y']+box['height']*.55,steps=10);page.mouse.up();w()
  w(0);assert dims()==[1200,800];assert not page.evaluate("localStorage.getItem('EbruAtlas.Blood.R5.gallery.v1')")
  page.locator('#academy summary').click()
@@ -33,14 +33,16 @@ with sync_playwright() as p:
  d.value.save_as('r5evidence/gallery.json')
  recipe=json.loads(Path('r5evidence/gallery.json').read_text());assert recipe['version']==2 and recipe['aspect']==1.5
  page.locator('#galleryClose').click()
+ if page.locator('#traySettings').count():page.locator('#traySettings summary').click()
  page.locator('#trayFormat').select_option('16:9');page.locator('#trayApply').click();w(0);assert dims()==[1200,675]
  page.locator('#undo').click();w();assert dims()==[1200,800] and image()==original
  page.locator('#redo').click();w(0);assert dims()==[1200,675]
  page.locator('#trayRotate').click();w(0);assert dims()==[675,1200]
  page.locator('[data-tool=pipette]').click();page.locator('#toolProfile').select_option('4');assert page.locator('#radius').input_value()=='19';assert page.locator('#force').is_disabled();assert page.locator('#force').input_value()=='7'
+ if page.locator('#materialSettings').count():page.locator('#materialSettings summary').click()
  page.locator('#materialPreset').select_option('dense');assert page.locator('#kitre').input_value()=='85'
  page.locator('#customColor').fill('#d41581');page.locator('#customUse').click()
- box=page.locator('#paint').bounding_box();drop(box['width']*.45,box['height']*.45);w(1)
+ page.locator('#paint').scroll_into_view_if_needed();box=page.locator('#paint').bounding_box();drop(box['width']*.45,box['height']*.45);w(1)
  with page.expect_download(timeout=120000) as d:page.locator('#save').click()
  d.value.save_as('r5evidence/portrait.png');assert Image.open('r5evidence/portrait.png').size==(837,1488)
  portrait=image()

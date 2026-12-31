@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const EBRU_ASPECT=1.5;
@@ -27,23 +26,24 @@ function makeMap(kind, size=512){
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const j=(y*size+x)*4,u=x/size,v=y/size,n=rng()-.5;let rgb;
   if(kind==='wood'){
-   // Fine open-pore walnut: several longitudinal scales, knots curl
-   // growth lines; each plank has separate muted heartwood coloration.
-   const plank=Math.min(4,Math.floor(v*5)),pv=v*5-plank;
-   const dx=u-(.19+.13*(plank%3)),dy=pv-.51,k=Math.exp(-(dx*dx*55+dy*dy*5));
-   const bend=dy+k*dy*.32*Math.cos(dx*10)+.15*latticeNoise(u*4,pv*2+plank*5,41)+.055*latticeNoise(u*11,pv*3,plank+7);
-   const growth=(Math.sin(44*bend+2.6*latticeNoise(u*6,pv*10,plank+3))),
-     pore=Math.pow(Math.max(0,Math.sin(116*bend+4*latticeNoise(u*15,pv*12,4))),11);
-   const fine=latticeNoise(u*18,bend*110,plank+3)*3.4,base=latticeNoise(u*2.3,pv*12+plank*3,20)*10+latticeNoise(u*9,pv*7,31)*3.5;
-   const seam=Math.min(pv,1-pv)<.004?-5:0,
-     a=[-4,4,-2,2,-5][plank]+growth*2.3-pore*5.5+fine+base+seam+n*1.8;
-   rgb=[82+a*1.19,61+a*.92,44+a*.68];
+   // Quarter-sawn walnut with elongated vessels, latewood bands, curved
+   // cathedral figure around a knot and individually tinted joined boards.
+   const plank=Math.min(3,Math.floor(v*4)),pv=v*4-plank,phase=plank*2.71;
+   const dx=u-(.19+.16*(plank%3)),dy=pv-.47,kn=Math.exp(-(dx*dx*72+dy*dy*4));
+   const band=pv+.13*Math.sin(u*4.4+phase)+.11*latticeNoise(u*3.6,pv*2.8+phase,41)+.09*kn*Math.tanh(dy*8)+.018*latticeNoise(u*17,pv*8,plank+7);
+   const wave=Math.sin(63*band+2.7*latticeNoise(u*6,pv*14,plank+3));
+   const late=Math.pow(Math.max(0,Math.sin(87*band+3*phase)),9),pore=Math.pow(Math.max(0,Math.sin(219*band+7*latticeNoise(u*22,pv*8,13))),16);
+   const elongated=latticeNoise(u*48,band*125,69)*5.4+Math.min(0,latticeNoise(u*70,band*190,81))*5;
+   const figure=latticeNoise(u*2.3,pv*8+phase,20)*22+latticeNoise(u*8,pv*7,31)*6;
+   const core=Math.exp(-(dx*dx*420+dy*dy*28))*-10,seam=Math.min(pv,1-pv)<.0035?-12:0;
+   const a=[-5,5,-1,3][plank]+wave*3.5-late*8-pore*6+elongated+figure+core+seam+n*1.8;
+   rgb=[85+a*1.23,58+a*.87,37+a*.64];
   } else if(kind==='liner'){
    // A neutral hand-finished metal liner, with broad clouded patina
    // and directional fine scratches, discernible through clear mucilage.
-   const cloud=latticeNoise(u*5,v*6,19)*9+latticeNoise(u*19,v*19,26)*3.4;
-   const abrasion=latticeNoise(u*5,v*112,35)*1.7;
-   const a=cloud+abrasion+n*.7;rgb=[151+a,149+a*.96,138+a*.87];
+   const cloud=latticeNoise(u*5,v*6,19)*13+latticeNoise(u*19,v*19,26)*4.8;
+   const abrasion=latticeNoise(u*6,v*155,35)*3.8,patina=latticeNoise(u*3,v*3,62)*7;
+   const a=cloud+abrasion+patina+n*.9;rgb=[147+a,147+a*.96,137+a*.87];
   } else if(kind==='copper'){
    const warp=latticeNoise(u*8,v*8,87)*13+latticeNoise(u*35,v*31,10)*5;
    const d=Math.sin((u+v*.028)*600)*.9;const a=warp+d+n*1.2;rgb=[162+a,108+a*.71,75+a*.58];
@@ -77,6 +77,13 @@ function makeMap(kind, size=512){
  const tx=new THREE.CanvasTexture(cn);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;return tx;
 }
 function makeBump(kind,size=256){const source=makeMap(kind,size);source.colorSpace=THREE.NoColorSpace;return source;}
+function derivedMap(source,kind,mode,size=256){
+ const cn=canvasFor(size),g=cn.getContext('2d');g.drawImage(source.image,0,0,size,size);const a=g.getImageData(0,0,size,size);
+ const constants={wood:[85,166,3],steel:[183,98,5],linen:[47,233,2],leather:[43,207,3]};
+ const [base,rough,amp]=constants[kind]??[128,158,2];
+ for(let j=0;j<a.data.length;j+=4){const d=a.data[j]-base,n=(j/4);const fine=latticeNoise((n%size)/4,Math.floor(n/size)/4,57)*4;const q=mode==='height'?128+d*amp+fine:rough-d*(kind==='steel'?2.3:1.4)+fine;const v=clamp(q,0,255);a.data[j]=a.data[j+1]=a.data[j+2]=v;}
+ g.putImageData(a,0,0);const tex=new THREE.CanvasTexture(cn);tex.colorSpace=THREE.NoColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.copy(source.repeat);tex.anisotropy=4;return tex;
+}
 function glazedCeramicMap(){
  const cn=canvasFor(512,256),g=cn.getContext('2d'),rng=random(367),p=g.createImageData(cn.width,cn.height);
  for(let y=0;y<cn.height;y++)for(let x=0;x<cn.width;x++){const i=(y*cn.width+x)*4,u=x/cn.width,v=y/cn.height,shade=latticeNoise(u*14,v*18,41)*4+latticeNoise(u*58,v*31,96)*2+(rng()-.5)*2; p.data.set([227+shade,220+shade,201+shade,255],i);}
@@ -92,7 +99,7 @@ function glazedCeramicMap(){
  const tex=new THREE.CanvasTexture(cn);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
 function shadowMap(){
- const cn=canvasFor(96),g=cn.getContext('2d'),r=g.createRadialGradient(48,48,5,48,48,48);r.addColorStop(0,'rgba(0,0,0,.42)');r.addColorStop(.32,'rgba(0,0,0,.33)');r.addColorStop(.69,'rgba(0,0,0,.09)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,96,96);return new THREE.CanvasTexture(cn);
+ const cn=canvasFor(96),g=cn.getContext('2d'),r=g.createRadialGradient(48,48,5,48,48,48);r.addColorStop(0,'rgba(0,0,0,.56)');r.addColorStop(.32,'rgba(0,0,0,.39)');r.addColorStop(.69,'rgba(0,0,0,.09)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,96,96);return new THREE.CanvasTexture(cn);
 }
 function shapeRound(w,d,r){
  let x=-w/2,y=-d/2;const s=new THREE.Shape();
@@ -118,6 +125,13 @@ function rod(parent,a,b,r0,r1,mat,facets=12){
  o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o;
 }
 function ring(parent,r,thick,x,y,z,mat){const o=makeMesh(parent,new THREE.TorusGeometry(r,thick,8,42),mat,x,y,z);o.rotation.x=-Math.PI/2;return o;}
+function clothSheet(parent,w,d,x,y,z,mat,phase=0){
+ const g=new THREE.PlaneGeometry(w,d,18,12);g.rotateX(-Math.PI/2);const a=g.getAttribute('position');
+ for(let i=0;i<a.count;i++){const u=a.getX(i)/w+.5,v=a.getZ(i)/d+.5;
+  const crease=Math.exp(-Math.pow((u-.44)*20,2))*.0018,edge=Math.pow(Math.abs(u-.5)*2,6)*Math.sin(v*14+phase)*.0011;
+  a.setY(i,.0006*Math.sin(u*16+v*8+phase)+.00045*Math.cos(v*18-phase)+crease+edge);}
+ g.computeVertexNormals();return makeMesh(parent,g,mat,x,y,z);
+}
 function ovalShadow(parent,x,z,w,d,mat,y=.0005){const o=makeMesh(parent,new THREE.PlaneGeometry(w,d),mat,x,y,z,false);o.rotation.x=-Math.PI/2;o.receiveShadow=false;}
 function buildBristles(group,{x0,x1,y=.008,width=.028,thick=.005,count=92,seed=4,fan=1,round=false}={}){
  // Volumetric two-dimensional bristle bundle, independently bent and tapered.
@@ -171,17 +185,21 @@ function waterShader({paint,mask,liner,materialTex,W,D,ground}){
  varying vec2 vUV;varying vec3 vWorld;
  float hash2(vec2 p){return fract(sin(dot(p,vec2(117.13,237.27)))*43758.5453);}
  float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),f.x),mix(hash2(i+vec2(0.,1.)),hash2(i+vec2(1.,1.)),f.x),f.y);}
- // Luminance-calibrated, fixed-world luminous panes. Soft borders are
- // intentional: rough mucilage is not an ideal mirror.
+ // Real rear window lies at z=-.35 m (same location as scene and PMREM source).
+ // Angular Fresnel from metal-free water, with soft aperture edges and crossbars.
  vec3 reflectedWindow(vec3 R){
-   float travel=(.52-vWorld.y)/max(.045,R.y);
-   vec2 P=(vWorld+R*travel).xz;
-   vec2 q=abs(vec2(abs(P.x)-.105,P.y+.39));
-   vec2 pane=1.-smoothstep(vec2(.075,.100),vec2(.106,.138),q);
-   float paneMask=pane.x*pane.y*step(.045,R.y);
-   float mullion=1.-.32*(1.-smoothstep(.004,.012,abs(P.y+.39)));
-   float ambient=.5+.5*R.z;
-   return mix(vec3(.105,.113,.108),vec3(.27,.29,.27),ambient)+vec3(2.4,2.39,2.28)*paneMask*mullion;
+   float tz=(-.350-vWorld.z)/min(-.0001,R.z);
+   vec3 P=vWorld+R*tz;
+   vec2 q=abs(vec2(P.x+.13,P.y-.288));
+   vec2 fade=1.-smoothstep(vec2(.143,.118),vec2(.181,.152),q);
+   float bars=smoothstep(.004,.014,abs(P.x+.13))*smoothstep(.004,.013,abs(P.y-.288));
+   float paneMask=fade.x*fade.y*mix(.18,1.,bars)*step(.01,tz)*step(.025,-R.z);
+   float ty=(.69-vWorld.y)/max(.0001,R.y);vec3 T=vWorld+R*ty;
+   vec2 cq=abs(vec2(T.x-.095,T.z-.04));
+   vec2 cf=1.-smoothstep(vec2(.18,.083),vec2(.25,.145),cq);
+   float ceiling=cf.x*cf.y*step(.025,R.y);
+   vec3 ambient=mix(vec3(.065,.069,.062),vec3(.19,.20,.195),clamp(.5+.5*R.y,0.,1.));
+   return ambient+vec3(3.25,3.58,3.72)*paneMask+vec3(1.2,1.08,.91)*ceiling;
  }
  // Four exact, unassociated linear samples. Interpolated alpha and
  // alpha-weighted pigment RGB avoid importing bath/transparent RGB into an edge.
@@ -213,11 +231,12 @@ function waterShader({paint,mask,liner,materialTex,W,D,ground}){
       // diffuse modulation plus dielectric reflection, not colour bleed.
       // Exact RGB contract at filmFinish=0.
       float grain=(noise2(vUV*vec2(520.,348.))-.5)*.022+(noise2(vUV*vec2(191.,129.)+17.)-.5)*.012;
-      glaze=mix(pigment,mix(pigment*(1.+grain*filmFinish),reflection,min(.034,F*.78)*filmFinish),1.-isTop*.65);
+      glaze=mix(pigment,mix(pigment*(1.+grain*filmFinish),min(reflection,vec3(2.25)),min(.028,F*.70)*filmFinish),1.-isTop*.65);
    }
    vec3 clearView=materialMode>.5?groundColor:raw;
    if(sampleColor.a<.99999){
-      vec2 ripple=vec2(sin(vUV.x*23.+sin(vUV.y*12.)),cos(vUV.y*25.+sin(vUV.x*9.)))*.0016;
+      vec2 Q=vWorld.xz*vec2(46.,57.);
+      vec2 ripple=vec2(sin(Q.x+sin(Q.y*.86))+sin(Q.x*2.7+Q.y*1.4)*.17,cos(Q.y+sin(Q.x*.77))+cos(Q.y*3.+Q.x*1.6)*.14)*.0031;
       N=normalize(N+vec3(ripple.x,0.,ripple.y));
       vec3 transmitted=refract(-view,N,1./1.333);
       float normalTravel=max(.45,-transmitted.y);
@@ -228,10 +247,10 @@ function waterShader({paint,mask,liner,materialTex,W,D,ground}){
       vec3 floorColor=texture2D(linerTex,floorUV).rgb*exp(-vec3(.032,.017,.009)/normalTravel);
       floorColor*=1.-.23*exp(-depEdge*70.)-.045*exp(-depEdge*18.);
       F=.0204+.9796*pow(1.-clamp(dot(N,view),0.,1.),5.);
-      vec3 water=mix(floorColor,reflectedWindow(reflect(-view,N)),min(.36,F*1.12));
+      vec3 water=mix(floorColor,reflectedWindow(reflect(-view,N)),min(.36,F));
       // Thin physical meniscus along tray only, not pigment borders.
       float glint=exp(-pow((edge-.0035)*340.,2.));
-      water=water*(1.-.10*exp(-edge*145.))+vec3(.012,.017,.018)*glint;
+      water=water*(1.-.12*exp(-edge*143.))+vec3(.018,.024,.025)*glint;
       clearView=mix(clearView,water,clarity);
    }
    gl_FragColor=vec4(mix(clearView,glaze,sampleColor.a),1.);
@@ -252,37 +271,46 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
- renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.07;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
  renderer.domElement.style.cssText='display:block;width:100%;height:100%;touch-action:none';renderer.domElement.setAttribute('role','img');renderer.domElement.setAttribute('aria-label','El ve kol olmadan, geleneksel ebru teknesi ve aletlerin üç boyutlu görünümü');
  container.appendChild(renderer.domElement);
- const envScene=new RoomEnvironment();
- // Real light panels used by our physically anchored water reflection.
- const cardMat=new THREE.MeshBasicMaterial({color:new THREE.Color(2.55,2.47,2.34),toneMapped:false,side:THREE.DoubleSide});
- for(const xx of [-.105,.105]){const o=new THREE.Mesh(new THREE.PlaneGeometry(.19,.238),cardMat);o.rotation.x=-Math.PI/2;o.position.set(xx,.52,-.39);envScene.add(o);}
- const pmrem=new THREE.PMREMGenerator(renderer),environment=pmrem.fromScene(envScene,.025);scene.environment=environment.texture;scene.environmentIntensity=.72;envScene.dispose();pmrem.dispose();
- const hemi=new THREE.HemisphereLight('#f2e4ce','#64736b',.46);scene.add(hemi);
- const key=new THREE.DirectionalLight('#fff0d9',2.65);key.position.set(-.70,.78,-.30);key.castShadow=true;Object.assign(key.shadow.camera,{left:-.6,right:.6,top:.58,bottom:-.58,near:.08,far:2.8});key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.00042;key.shadow.bias=-.00015;key.shadow.radius=5;scene.add(key);
- const fill=new THREE.DirectionalLight('#d6e5e5',.54);fill.position.set(.6,.56,.42);scene.add(fill);
- const woodMap=makeMap('wood',512),woodBump=makeBump('wood',256),linenMap=makeMap('linen',512),linenBump=makeBump('linen',256),steelMap=makeMap('steel',512),steelBump=makeBump('steel',256),liner=makeMap('liner',512),plaster=makeMap('plaster',256),shadow=shadowMap(),leather=makeMap('leather',256),glazeMap=glazedCeramicMap(),stoneFloor=makeMap('floor',512);
+ // Scale-consistent local IBL. RoomEnvironment was shifted downward by 3.5 m
+ // and hid the previously inserted window under the tabletop. Explicit PMREM
+ // aperture and Softbox share the exact world coordinates of the water shader.
+ const envScene=new THREE.Scene();envScene.background=new THREE.Color(.135,.143,.137);
+ function lightPanel(w,h,x,y,z,color,rx=0,ry=0){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(...color),side:THREE.DoubleSide,toneMapped:false}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);envScene.add(m);return m;
+ }
+ for(const x of [-.218,-.042])for(const y of [.221,.355])lightPanel(.164,.122,x,y,-.350,[3.25,3.58,3.72]);
+ lightPanel(.47,.235,.095,.69,.04,[1.2,1.08,.91],-Math.PI/2,0);
+ lightPanel(.33,.46,.65,.35,.13,[.55,.62,.66],0,-Math.PI/2);
+ const pmrem=new THREE.PMREMGenerator(renderer),environment=pmrem.fromScene(envScene,.015,.04,5);scene.environment=environment.texture;scene.environmentIntensity=1.05;
+ const envG=new Set(),envM=new Set();envScene.traverse(o=>{if(o.geometry)envG.add(o.geometry);if(o.material)envM.add(o.material)});envG.forEach(g=>g.dispose());envM.forEach(m=>m.dispose());pmrem.dispose();
+ const hemi=new THREE.HemisphereLight('#ebe9dc','#82725d',.57);scene.add(hemi);
+ const key=new THREE.DirectionalLight('#f8eddb',2.18);key.position.set(-.44,.63,-.44);key.castShadow=true;Object.assign(key.shadow.camera,{left:-.59,right:.59,top:.55,bottom:-.55,near:.05,far:2.5});key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.00038;key.shadow.bias=-.00013;key.shadow.radius=4;scene.add(key);
+ const fill=new THREE.DirectionalLight('#f7e8d0',.80);fill.position.set(.36,.58,.55);scene.add(fill);
+ const bounce=new THREE.DirectionalLight('#cec7b6',.23);bounce.position.set(-.6,.22,.35);scene.add(bounce);
+ const woodMap=makeMap('wood',768),linenMap=makeMap('linen',512),steelMap=makeMap('steel',512),liner=makeMap('liner',512),plaster=makeMap('plaster',384),shadow=shadowMap(),leather=makeMap('leather',256),glazeMap=glazedCeramicMap(),stoneFloor=makeMap('floor',512);
+ const woodBump=derivedMap(woodMap,'wood','height'),woodRough=derivedMap(woodMap,'wood','roughness'),linenBump=derivedMap(linenMap,'linen','height'),steelBump=derivedMap(steelMap,'steel','height'),steelRough=derivedMap(steelMap,'steel','roughness'),leatherBump=derivedMap(leather,'leather','height');
  stoneFloor.repeat.set(6,6);
- woodMap.repeat.set(1,1);woodBump.repeat.copy(woodMap.repeat);linenMap.repeat.set(5,4);linenBump.repeat.copy(linenMap.repeat);steelMap.repeat.set(2,1);steelBump.repeat.set(2,1);
+ woodMap.repeat.set(1,1);woodBump.repeat.copy(woodMap.repeat);woodRough.repeat.copy(woodMap.repeat);linenMap.repeat.set(5,4);linenBump.repeat.copy(linenMap.repeat);steelMap.repeat.set(2,1);steelBump.repeat.set(2,1);steelRough.repeat.set(2,1);
  const linerMaps=new Map([['metal',liner]]);
  function getLiner(id){if(!LINER_STYLES.includes(id))throw Error('Bilinmeyen tekne tabanı.');if(!linerMaps.has(id))linerMaps.set(id,makeMap(id,512));return linerMaps.get(id);}
  let linerId=LINER_STYLES.includes(linerStyle)?linerStyle:'metal';const currentLiner=getLiner(linerId);
  const mat={
-  wood:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:woodMap,bumpMap:woodBump,bumpScale:.00028,roughness:.47,clearcoat:.17,clearcoatRoughness:.53,anisotropy:.12}),
+  wood:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:woodMap,bumpMap:woodBump,bumpScale:.00022,roughness:1,roughnessMap:woodRough,clearcoat:.12,clearcoatRoughness:.57,anisotropy:.13,envMapIntensity:.48}),
   end:new THREE.MeshStandardMaterial({color:'#b9a18c',map:woodMap,bumpMap:woodBump,bumpScale:.0004,roughness:.64}),
-  darkWood:material('#3e2e24',.53),
+  darkWood:new THREE.MeshPhysicalMaterial({color:'#887762',map:woodMap,roughness:.94,roughnessMap:woodRough,bumpMap:woodBump,bumpScale:.00017,clearcoat:.16,clearcoatRoughness:.49}),
   linen:new THREE.MeshStandardMaterial({color:'#f1e4cd',map:linenMap,bumpMap:linenBump,bumpScale:.00018,roughness:.97}),
-  tray:new THREE.MeshPhysicalMaterial({color:'#8d8d82',map:steelMap,bumpMap:steelBump,bumpScale:.00023,roughness:.39,metalness:.91,anisotropy:.30,envMapIntensity:.85}),
-  rim:new THREE.MeshPhysicalMaterial({color:'#b59d79',map:steelMap,bumpMap:steelBump,bumpScale:.00012,roughness:.34,metalness:.94,anisotropy:.30,envMapIntensity:.79}),
+  tray:new THREE.MeshPhysicalMaterial({color:'#a6a59b',map:steelMap,bumpMap:steelBump,bumpScale:.00017,roughness:1,roughnessMap:steelRough,metalness:.83,anisotropy:.36,envMapIntensity:1.0}),
+  rim:new THREE.MeshPhysicalMaterial({color:'#ba925c',map:steelMap,bumpMap:steelBump,bumpScale:.00009,roughness:.76,roughnessMap:steelRough,metalness:.93,anisotropy:.30,envMapIntensity:1.1}),
   lip:material('#665c45',.40,.88),
-  bronze:new THREE.MeshPhysicalMaterial({color:'#9c7447',metalness:.88,roughness:.35,clearcoat:.09}),
-  steel:new THREE.MeshPhysicalMaterial({color:'#b6c1bb',metalness:.97,roughness:.24,anisotropy:.18}),
-  rubber:material('#242923',.85),rosewood:new THREE.MeshPhysicalMaterial({color:'#bda48d',map:woodMap,bumpMap:woodBump,bumpScale:.00018,roughness:.38,clearcoat:.27,clearcoatRoughness:.39}),pot:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:glazeMap,roughness:.25,clearcoat:.70,clearcoatRoughness:.24,ior:1.49}),
+  bronze:new THREE.MeshPhysicalMaterial({color:'#bd935c',metalness:.95,roughness:.31,clearcoat:.13}),
+  steel:new THREE.MeshPhysicalMaterial({color:'#c8d2d3',metalness:.99,roughness:.23,anisotropy:.22}),
+  rubber:material('#242923',.85),rosewood:new THREE.MeshPhysicalMaterial({color:'#a18b78',map:woodMap,bumpMap:woodBump,bumpScale:.00015,roughness:.86,roughnessMap:woodRough,clearcoat:.34,clearcoatRoughness:.31}),pot:new THREE.MeshPhysicalMaterial({color:'#ffffff',map:glazeMap,roughness:.25,clearcoat:.70,clearcoatRoughness:.24,ior:1.49}),
   cobalt:new THREE.MeshPhysicalMaterial({color:'#2b5775',roughness:.31,clearcoat:.49,clearcoatRoughness:.31}),
   paper:new THREE.MeshStandardMaterial({color:'#d8c9ab',bumpMap:linenBump,bumpScale:.000045,roughness:.96}),floor:new THREE.MeshStandardMaterial({color:'#ffffff',map:currentLiner,roughness:.69}),
-  wall:new THREE.MeshStandardMaterial({color:'#b1a79a',map:plaster,roughness:.97}),
+  wall:new THREE.MeshStandardMaterial({color:'#eee1ca',map:plaster,roughness:.94}),
   glass:new THREE.MeshPhysicalMaterial({color:'#b9d4cf',roughness:.18,opacity:.52,transparent:true,depthWrite:false,metalness:0,ior:1.47,clearcoat:.76}),
   shadow:new THREE.MeshBasicMaterial({map:shadow,transparent:true,opacity:.8,depthWrite:false,toneMapped:false}), tag:material('#b99d6e',.7,.17)
  };
@@ -293,32 +321,57 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  // Fine bevel and continuous lower brass inlay, natural layered cabinet joinery.
  rounded(set,.873,.0028,.572,0,-.0468,0,mat.darkWood,.0011);
  rounded(set,.871,.0012,.570,0,-.0482,0,mat.bronze,.0005);
- for(const x of [-.37,.37])for(const z of [-.24,.24])rounded(set,.043,.20,.043,x,-.164,z,mat.darkWood,.003);
+ for(const x of [-.37,.37])for(const z of [-.24,.24]){rounded(set,.045,.059,.045,x,-.091,z,mat.darkWood,.003);rod(set,[x,-.117,z],[x,-.255,z],.020,.015,mat.darkWood,8);rounded(set,.034,.012,.034,x,-.259,z,mat.end,.002);}
+ // Mortise-and-tenon aprons under real principal tabletop, beveled at edges.
+ for(const z of [-.249,.249])rounded(set,.74,.062,.027,0,-.089,z,mat.wood,.0035);
+ for(const x of [-.372,.372])rounded(set,.028,.062,.477,x,-.089,0,mat.wood,.0035);
+ rounded(set,.78,.0026,.013,0,-.068,.264,mat.bronze,.0008);
  rounded(set,.797,.0038,.404,-.010,-.008,.005,mat.linen,.006);
  // Woven selvage, not decorative motif under the drawing.
- for(const zz of [-.193,.203]){rounded(set,.790,.0015,.006,-.010,-.0054,zz,mat.darkWood,.0003);rounded(set,.790,.0007,.002,-.010,-.0046,zz+.0015,mat.tag,.0003);}
+ for(const zz of [-.193,.203]){rounded(set,.790,.0015,.006,-.010,-.0054,zz,mat.darkWood,.0003);rounded(set,.790,.0006,.0015,-.010,-.0046,zz+.0015,mat.tag,.00025);}
  // Pale plaster far back stays outside the working footprint.
  const roomGround=makeMesh(set,new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshStandardMaterial({color:'#8d8b7e',map:stoneFloor,roughness:.86}),0,-.266,0,false);roomGround.rotation.x=-Math.PI/2;
  const background=makeMesh(set,new THREE.PlaneGeometry(2.5,.96),mat.wall,0,.214,-.368,false);background.receiveShadow=true;
- const tile=canvasFor(128),tg=tile.getContext('2d');tg.fillStyle='#365568';tg.fillRect(0,0,128,128);
- // Original restrained eight-petal geometry, not a scanned decorative tile.
- tg.strokeStyle='#c0c9bb';tg.lineWidth=1.6;tg.strokeRect(3,3,122,122);tg.strokeStyle='#c4c7af';
- for(let i=0;i<8;i++){const a=i*Math.PI/4;tg.save();tg.translate(64,64);tg.rotate(a);tg.beginPath();tg.ellipse(25,0,23.5,8,0,0,TAU);tg.stroke();tg.restore();}
- tg.fillStyle='#243c50';tg.beginPath();tg.arc(64,64,10,0,TAU);tg.fill();tg.fillStyle='#cfb187';tg.beginPath();tg.arc(64,64,3.1,0,TAU);tg.fill();
- const tileTex=new THREE.CanvasTexture(tile);tileTex.colorSpace=THREE.SRGBColorSpace;tileTex.anisotropy=4;
- const tileMat=new THREE.MeshPhysicalMaterial({map:tileTex,color:'#ded9cb',roughness:.42,clearcoat:.39,clearcoatRoughness:.32});
- const grout=material('#5b5e53',.93);rounded(set,1.42,.104,.009,0,.019,-.359,grout,.001);
- for(let i=-13;i<=13;i++)for(let j=0;j<2;j++){
-  const tt=rounded(set,.050,.050,.006,i*.052,-.005+j*.052,-.350,tileMat,.00055);tt.castShadow=false;
+ // Handmade glazed wall tiles: original floral linework and organic underglaze,
+ // not a historical photograph. Individual tiles instanced in two rows.
+ const tile=canvasFor(256),tg=tile.getContext('2d'),tr=random(410);
+ const tileGradient=tg.createLinearGradient(0,0,256,256);tileGradient.addColorStop(0,'#d5cbb4');tileGradient.addColorStop(.50,'#e7e0ce');tileGradient.addColorStop(1,'#c9c1ac');tg.fillStyle=tileGradient;tg.fillRect(0,0,256,256);
+ tg.strokeStyle='#244e65';tg.lineWidth=8;tg.strokeRect(9,9,238,238);tg.lineWidth=2.1;tg.strokeRect(18,18,220,220);
+ for(let i=0;i<8;i++){
+  const a=i*TAU/8;tg.save();tg.translate(128,128);tg.rotate(a);
+  tg.beginPath();tg.moveTo(12,0);tg.bezierCurveTo(33,-18,57,-16,79,0);tg.bezierCurveTo(57,16,33,18,12,0);tg.fillStyle=i%2?'#225e75':'#436c63';tg.fill();tg.strokeStyle='#234a61';tg.lineWidth=2;tg.stroke();
+  tg.beginPath();tg.moveTo(25,0);tg.quadraticCurveTo(47,4,66,0);tg.strokeStyle='#d5ccb4';tg.lineWidth=1.5;tg.stroke();tg.restore();
  }
- const topTrim=rounded(set,1.42,.010,.015,0,.077,-.349,mat.darkWood,.0015);topTrim.castShadow=false;
- const backTrim=rounded(set,1.42,.018,.017,0,-.045,-.349,mat.end,.0018);backTrim.castShadow=false;
+ for(const x of [45,211])for(const y of [45,211]){tg.fillStyle='#a45c43';tg.beginPath();tg.arc(x,y,7,0,TAU);tg.fill();tg.strokeStyle='#244e65';tg.lineWidth=2;tg.stroke();}
+ tg.fillStyle='#254e64';tg.beginPath();tg.arc(128,128,14,0,TAU);tg.fill();tg.fillStyle='#bc814b';tg.beginPath();tg.arc(128,128,6,0,TAU);tg.fill();
+ for(let i=0;i<170;i++){tg.fillStyle=tr()>.45?'rgba(83,69,47,.035)':'rgba(255,255,255,.08)';tg.beginPath();tg.arc(tr()*256,tr()*256,.3+tr()*1.3,0,TAU);tg.fill();}
+ const tileTex=new THREE.CanvasTexture(tile);tileTex.colorSpace=THREE.SRGBColorSpace;tileTex.anisotropy=4;
+ const tileMat=new THREE.MeshPhysicalMaterial({map:tileTex,color:'#ddd6c4',roughness:.33,clearcoat:.62,clearcoatRoughness:.25});
+ const grout=material('#625d52',.93);rounded(set,1.42,.128,.009,0,.023,-.359,grout,.001);
+ const tiles=new THREE.InstancedMesh(new RoundedBoxGeometry(.050,.061,.006,2,.0008),tileMat,54),transform=new THREE.Object3D();let ti=0;
+ for(let i=-13;i<=13;i++)for(let j=0;j<2;j++){transform.position.set(i*.052,-.010+j*.063,-.350+(tr()-.5)*.00085);transform.updateMatrix();tiles.setMatrixAt(ti,transform.matrix);tiles.setColorAt(ti,new THREE.Color().setScalar(.94+tr()*.06));ti++;}tiles.instanceMatrix.needsUpdate=true;tiles.instanceColor.needsUpdate=true;tiles.receiveShadow=true;set.add(tiles);
+ const topTrim=rounded(set,1.42,.011,.019,0,.093,-.347,mat.darkWood,.0015);topTrim.castShadow=false;
+ const backTrim=rounded(set,1.42,.020,.017,0,-.049,-.349,mat.end,.0018);backTrim.castShadow=false;
+ // Recessed timber window aligned with shader/IBL aperture. The working tray,
+ // palette and tools remain entirely unobscured; architecture stays behind wall.
+ const windowGroup=new THREE.Group();windowGroup.position.set(-.13,.288,-.353);set.add(windowGroup);
+ rounded(windowGroup,.386,.318,.015,0,0,0,mat.darkWood,.0025);
+ const sky=canvasFor(64,128),sg=sky.getContext('2d'),grad=sg.createLinearGradient(0,0,0,128);grad.addColorStop(0,'#8faec7');grad.addColorStop(.45,'#bbcdd1');grad.addColorStop(1,'#ded6be');sg.fillStyle=grad;sg.fillRect(0,0,64,128);
+ const skyTex=new THREE.CanvasTexture(sky);skyTex.colorSpace=THREE.SRGBColorSpace;
+ const skyMat=new THREE.MeshBasicMaterial({map:skyTex,color:'#ffffff',toneMapped:false});
+ for(const x of [-.088,.088])for(const y of [-.067,.067]){const pane=makeMesh(windowGroup,new THREE.PlaneGeometry(.164,.122),skyMat,x,y,.0088,false);pane.receiveShadow=false;}
+ for(const x of [-.180,0,.180])rounded(windowGroup,.013,.295,.020,x,0,.009,mat.end,.0014);
+ for(const y of [-.143,0,.143])rounded(windowGroup,.368,.013,.020,0,y,.009,mat.end,.0014);
+ rounded(windowGroup,.418,.016,.061,0,-.165,.021,mat.wood,.003);
  const tray=new THREE.Group();tray.name='Shallow metal ebru tekne';set.add(tray);
  ovalShadow(tray,0,0,OUT_W+.045,OUT_D+.05,mat.shadow,-.0047);
  rounded(tray,OUT_W,.006,OUT_D,0,0,0,mat.darkWood,.003);
  rounded(tray,OUT_W-.008,.004,OUT_D-.008,0,.004,0,mat.tray,.002);
  makeMesh(tray,roundedRing(OUT_W,OUT_D,.0125,.012,.023,.0012),mat.tray,0,.004,0);
- makeMesh(tray,roundedRing(OUT_W+.002,OUT_D+.002,.0105,.013,.0016,.00115),mat.rim,0,.0272,0);
+ makeMesh(tray,roundedRing(OUT_W+.002,OUT_D+.002,.0088,.013,.0016,.00115),mat.rim,0,.0272,0);
+ // Folded rim: separate inner polished silver bead, dark seam and rolled lip.
+ makeMesh(tray,roundedRing(OUT_W-.014,OUT_D-.014,.0018,.010,.0010,.00055),mat.steel,0,.0277,0);
+ makeMesh(tray,roundedRing(OUT_W-.007,OUT_D-.007,.0013,.011,.0006,.00025),mat.lip,0,.0271,0);
  // Tight interior water line follows curved corners, sits in actual inner wall.
  makeMesh(tray,roundedRing(W+.002,D+.002,.0017,.0078,.00065,.0002),mat.lip,0,WATER_Y+.0001,0);
  const floorMesh=makeMesh(tray,surfaceGeometry(W,D,.0059),mat.floor,0,FLOOR_Y,0,false);
@@ -330,27 +383,33 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  let materialTex=materialTexture(new Uint8Array(4),1,1);
  const waterMat=waterShader({paint:paintTex,mask:maskTex,liner:currentLiner,materialTex,W,D,ground});const water=makeMesh(tray,surfaceGeometry(W,D,.0057),waterMat,0,WATER_Y,0,false);water.name='Raw Blood canvas over refracted clear liner';water.receiveShadow=false;
  const bowls=[],bowlMeshes=new THREE.Group();set.add(bowlMeshes);
- function bowl(x,z,color,rinse=false){
+ function bowl(x,z,color,rinse=false,index=0){
   const root=new THREE.Group();root.position.set(x,-.003,z);bowlMeshes.add(root);ovalShadow(root,0,0,.061,.057,mat.shadow,.0004);
-  const r=rinse?.024:.0215,h=rinse?.024:.0215;const profile=[
+  const r=rinse?.024:[.0215,.021,.022,.0216,.0208,.0222][index%6],h=rinse?.027:[.022,.024,.021,.023,.0224,.0214][index%6];const profile=[
     [0,0],[r*.48,0],[r*.56,.0008],[r*.57,.002],[r*.60,.0032],[r*.78,.006],[r*.87,h*.46],[r*.95,h*.67],[r*.99,h*.84],[r,h*.92],[r*.996,h*.97],[r*.965,h],[r*.926,h],[r*.905,h*.96],[r*.87,h*.85],[r*.78,h*.50],[r*.58,.006],[r*.42,.0045],[0,.0045]
   ].map(([a,b])=>new THREE.Vector2(a,b));
   const pottery=makeMesh(root,new THREE.LatheGeometry(profile,40),mat.pot,0,0,0);
   ring(root,r*.977,.00037,0,h-.0003,0,mat.cobalt);
-  const pigment=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).multiplyScalar(rinse?.85:.71),roughness:rinse?.15:.31,clearcoat:rinse?.65:.32,clearcoatRoughness:.29,metalness:0,ior:1.333,envMapIntensity:.48});
-  const disk=makeMesh(root,new THREE.CircleGeometry(r*.84,48),pigment,0,h*.76,0,false);disk.rotation.x=-Math.PI/2;disk.receiveShadow=false;
+  const pigment=new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).multiplyScalar(rinse?.85:.71),roughness:rinse?.16:.43,clearcoat:rinse?.60:.20,clearcoatRoughness:.32,metalness:0,ior:1.333,envMapIntensity:.46});
+  const fillH=h*(rinse?.69:[.65,.73,.71,.67,.76,.64][index%6]);const disk=makeMesh(root,new THREE.CircleGeometry(r*.82,48),pigment,0,fillH,0,false);disk.rotation.x=-Math.PI/2;disk.receiveShadow=false;
+  const wetRing=makeMesh(root,new THREE.TorusGeometry(r*.807,.00029,6,44),pigment,0,fillH+.00015,0,false);wetRing.rotation.x=-Math.PI/2;wetRing.receiveShadow=false;
   if(!rinse)bowls.push(pigment);
  }
- DEFAULT_PALETTE.forEach((v,i)=>bowl(-.282,-.138+i*.055,palette[i]??v));bowl(-.282,.204,0x839b93,true);
+ DEFAULT_PALETTE.forEach((v,i)=>bowl(-.282+Math.sin(i*1.8)*.0025,-.138+i*.055,palette[i]??v,false,i));bowl(-.282,.204,0x839b93,true);
  // Glazed rinse cup and folded cotton absorbent paper, out of the tray footprint.
  const paperGroup=new THREE.Group();paperGroup.position.set(-.13,-.004,.219);set.add(paperGroup);ovalShadow(paperGroup,0,0,.175,.082,mat.shadow,.0002);
- for(let i=0;i<5;i++){const o=rounded(paperGroup,.145,.0016,.069,(i%2?-.0015:.001),.0013+i*.0015,0,mat.paper,.00035);o.rotation.y=(i-2)*.006;}
+ for(let i=0;i<7;i++){const o=rounded(paperGroup,.145,.00095,.069,(i%3-1)*.0013,.0011+i*.00092,(i%2)*.0008,mat.paper,.00030);o.rotation.y=(i-3)*.009;}
+ // A subtle linen fold and real weighted brass paper strip, leaving sheets free.
+ rounded(paperGroup,.041,.004,.006,-.048,.009,.026,mat.bronze,.0015);
  // Brass handled cup rests on a folded woven pad; this is an actual empty utensil.
  rounded(set,.096,.0022,.075,.02,-.004,.221,mat.linen,.0014);
  const waterCup=new THREE.Group();waterCup.position.set(.041,-.001,.219);set.add(waterCup);
  const cupP=[[0,0],[.016,0],[.021,.002],[.022,.020],[.0225,.027],[.021,.027],[.0195,.0255],[.019,.003],[0,.003]].map(p=>new THREE.Vector2(...p));
  makeMesh(waterCup,new THREE.LatheGeometry(cupP,36),mat.bronze,0,0,0);
  const cupWater=makeMesh(waterCup,new THREE.CircleGeometry(.019,36),new THREE.MeshPhysicalMaterial({color:'#8e9e92',roughness:.15,clearcoat:.75,metalness:0}),0,.021,0,false);cupWater.rotation.x=-Math.PI/2;const cupHandle=makeMesh(waterCup,new THREE.TorusGeometry(.013,.0021,8,28),mat.bronze,.027,.015,0);cupHandle.rotation.y=0;
+ const folded=new THREE.Group();folded.position.set(.141,-.004,.222);folded.rotation.y=-.12;set.add(folded);ovalShadow(folded,0,0,.092,.069,mat.shadow,.0002);
+ for(let i=0;i<3;i++)clothSheet(folded,.074-i*.008,.050,0,.0016+i*.0028,.001*i,mat.linen,i*1.3);
+ for(const z of [-.019,.018])rounded(folded,.058,.0009,.0015,0,.0081,z,mat.tag,.00025);
  const toolRoot=new THREE.Group();toolRoot.name='Seven original craft utensils';set.add(toolRoot);
  const toolGroups=new Map();let bristleCount=0,combTeeth=0;
  function fineBiz(g,broad=false){
@@ -385,26 +444,31 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
   rod(g,[-.015,.010,0],[.008,.010,0],.0012,.0028,mat.bronze);
   ring(g,.021,.00095,-.037,.010,0,mat.steel);
  }};
- const restMat=new THREE.MeshStandardMaterial({color:'#d7cbc1',map:leather,roughness:.86,bumpMap:leather,bumpScale:.000065}),selectedMat=new THREE.MeshBasicMaterial({color:'#d6b982',toneMapped:false,transparent:true,opacity:.75,depthWrite:false});
+ const restMat=new THREE.MeshStandardMaterial({color:'#d7cbc1',map:leather,roughness:.89,bumpMap:leatherBump,bumpScale:.000085}),selectedMat=new THREE.MeshBasicMaterial({color:'#d6b982',toneMapped:false,transparent:true,opacity:.75,depthWrite:false});
+ // A continuous leather insert over one solid wooden rack, individual saddle
+ // supports elevate real handles. Less visual clutter and better scale.
+ rounded(toolRoot,.177,.008,.381,.320,-.001,-.002,mat.darkWood,.0035);
+ rounded(toolRoot,.161,.002,.363,.320,.004,-.002,restMat,.0025);
+ for(const x of [.237,.403])rounded(toolRoot,.0026,.0016,.365,x,.0049,-.002,mat.bronze,.0004);
  for(let i=0;i<TOOL_IDS.length;i++){
-  const id=TOOL_IDS[i],g=new THREE.Group();g.position.set(.320,-.0026,-.155+i*.052);g.rotation.y=(i%3-1)*.024;g.userData.tool=id;g.userData.label=TOOL_LABEL[id];toolRoot.add(g);toolGroups.set(id,g);
-  ovalShadow(g,0,0,.165,.045,mat.shadow,.0004);
-  // Individual shallow leather/wood rests with fine brass end markings.
-  rounded(g,.162,.003,.043,0,.0018,0,mat.darkWood,.0017);
-  rounded(g,.157,.0021,.039,0,.0041,0,restMat,.0017);
-  rounded(g,.153,.002,.002,0,.0051,-.016,mat.tag,.0004);
+  const id=TOOL_IDS[i],g=new THREE.Group();g.position.set(.320,.0008,-.155+i*.052);g.rotation.y=[.029,-.016,.035,-.020,.0,-.024,.022][i];g.userData.tool=id;g.userData.label=TOOL_LABEL[id];toolRoot.add(g);toolGroups.set(id,g);
+  ovalShadow(g,0,0,.157,.034,mat.shadow,.0053);
+  // Rounded, low saddles only, not fake large per-tool blocks.
+  rounded(g,.012,.007,.022,.042,.0055,0,mat.darkWood,.0018);
+  if(id!=='comb'&&id!=='ring')rounded(g,.010,.004,.019,-.025,.0046,0,mat.darkWood,.0011);
+  if(id==='comb')rounded(g,.087,.003,.010,0,.0056,-.016,mat.darkWood,.0011);
   makers[id](g);
   const mark=rounded(g,.003,.0009,.032,-.077,.0055,0,selectedMat,.0002);mark.visible=false;g.userData.selectedMarker=mark;
  }
  // A single folded textile strip and paper stack ground the palette, no hand/arm/character.
  let activeTool=null,disposed=false,view='perspective',clarityValue=1,filmFinishValue=0,lastMask={bareCount:0,paintedCount:0,method:'exact-ground'},drawCount=0;
  const camera=new THREE.PerspectiveCamera(43,1,.012,5),top=new THREE.OrthographicCamera(-.42,.42,.28,-.28,.01,5);
- const look=new THREE.Vector3(.018,.005,.015);
+ const look=new THREE.Vector3(.017,.010,.010);
  const points=[new THREE.Vector3(-.322,0,-.181),new THREE.Vector3(.409,0,-.181),new THREE.Vector3(.409,.028,.244),new THREE.Vector3(-.322,.028,.244)];
  const dir=new THREE.Vector3(),caster=new THREE.Raycaster(),ndc=new THREE.Vector2();
  function fit(w,h){let aspect=w/h;
   top.position.set(.038,.90,.022);top.up.set(0,0,-1);top.lookAt(.038,.020,.022);const tw=Math.max(.795,.517*aspect),th=tw/aspect;Object.assign(top,{left:-tw/2,right:tw/2,top:th/2,bottom:-th/2});top.updateProjectionMatrix();top.updateMatrixWorld(true);
-  camera.aspect=aspect;camera.position.set(.123,.741,.608);camera.lookAt(look);camera.fov=43;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+  camera.aspect=aspect;camera.position.set(.162,.595,.659);camera.lookAt(look);camera.fov=43;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
   let mx=.01;for(const p of points){const v=p.clone().project(camera);mx=Math.max(mx,Math.abs(v.x),Math.abs(v.y));}
   camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(43)/2)*mx/.88));camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
  }
@@ -449,7 +513,16 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  function setClarity(v){clarityValue=clamp(Number(v)||0,0,1);waterMat.uniforms.clarity.value=clarityValue;render();return clarityValue;}
  function setFilmFinish(v){filmFinishValue=clamp(Number(v)||0,0,1);waterMat.uniforms.filmFinish.value=filmFinishValue;render();return filmFinishValue;}
  function projectUV(u,v){let p=new THREE.Vector3((u-.5)*W,WATER_Y,(v-.5)*D).project(current()),r=renderer.domElement.getBoundingClientRect();return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};}
- function toolAt(p){caster.setFromCamera(p,current());const o=caster.intersectObjects([...toolGroups.values()],true)[0]?.object;if(!o)return null;for(let n=o;n;n=n.parent)if(n.userData.tool)return n.userData.tool;return null;}
+ function toolAt(p){
+  caster.setFromCamera(p,current());const o=caster.intersectObjects([...toolGroups.values()],true)[0]?.object;
+  for(let n=o;n;n=n.parent)if(n.userData.tool)return n.userData.tool;
+  // The shared rack no longer has bulky individual geometry. Keep each old
+  // rest's forgiving footprint as a raycast-only target at the actual pad
+  // plane. No invisible draw call, and no hit proxy overlaps the tray.
+  const q=caster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.0054),new THREE.Vector3());
+  if(q)for(const [id,g] of toolGroups){const local=g.worldToLocal(q.clone());if(Math.abs(local.x)<=.078&&Math.abs(local.z)<=.020)return id;}
+  return null;
+ }
  function pointerPos(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);return ndc;}
  function waterPoint(e,allowOutside=false){caster.setFromCamera(pointerPos(e),current());let hits=caster.intersectObject(water,false);if(hits.length){const uv=hits[0].uv;return {x:uv.x*aspect,y:1-uv.y,uvX:uv.x,uvY:1-uv.y};}if(allowOutside){const p=caster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-WATER_Y),new THREE.Vector3());if(p)return {x:clamp((p.x/W+.5)*aspect,0,aspect),y:clamp(p.z/D+.5,0,1),uvX:clamp(p.x/W+.5,0,1),uvY:clamp(p.z/D+.5,0,1)};}return null;}
  let down=null;
@@ -462,7 +535,7 @@ export function createAtelier({canvas,container,ground=0xeee4cc,coverageCanvas=n
  // not visually duplicated over the painting. No generated live or unsupported state.
  function stats(){return {view,activeTool,clarity:clarityValue,filmFinish:filmFinishValue,availableTools:[...toolSet].filter(id=>toolGroups.has(id)),displayTools:TOOL_IDS.map(id=>({id,label:TOOL_LABEL[id],active:toolSet.has(id)})),sourceWidth:canvas.width,sourceHeight:canvas.height,aspect,trayWidth:W,trayDepth:D,liner:linerId,partialCount:lastMask.partialCount??0,fullCount:lastMask.fullCount??lastMask.paintedCount,materialCoverage:lastMask.coverage??null,materialSampleWidth:lastMask.sampleWidth??canvas.width,materialSampleHeight:lastMask.sampleHeight??canvas.height,bareCount:lastMask.bareCount,paintedCount:lastMask.paintedCount,maskMethod:lastMask.method,bristles:bristleCount,combTeeth,drawCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,handMeshes:0};}
  function dispose(){
-  if(disposed)return;disposed=true;observer.disconnect();const geometry=new Set(),mats=new Set(),textures=new Set([paintTex,maskTex,materialTex,...linerMaps.values()]);scene.traverse(o=>{if(o.geometry)geometry.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m));});for(const m of mats)for(const k of Object.keys(m))if(m[k]?.isTexture)textures.add(m[k]);for(const t of [woodMap,woodBump,linenMap,linenBump,steelMap,steelBump,liner,plaster,shadow,leather,glazeMap,stoneFloor])textures.add(t);geometry.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();
+  if(disposed)return;disposed=true;observer.disconnect();const geometry=new Set(),mats=new Set(),textures=new Set([paintTex,maskTex,materialTex,...linerMaps.values()]);scene.traverse(o=>{if(o.geometry)geometry.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.add(m));});for(const m of mats)for(const k of Object.keys(m))if(m[k]?.isTexture)textures.add(m[k]);for(const t of [woodMap,woodBump,woodRough,linenMap,linenBump,steelMap,steelBump,steelRough,liner,plaster,shadow,leather,leatherBump,glazeMap,stoneFloor,skyTex,tileTex])textures.add(t);geometry.forEach(g=>g.dispose());mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();
  }
  update(materialSamples);resize();return {update,setView,setTool,setPalette,setClarity,setFilmFinish,setLiner,projectUV,stats,dispose,canvas:renderer.domElement,toolLabels:TOOL_LABEL};
 }

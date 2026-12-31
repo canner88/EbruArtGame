@@ -1,0 +1,22 @@
+{
+  "sha": "07a574d1621bfbfecf92831d8ad44000381af84d5187a3de14b59ba57e912170",
+  "invalidBoundaryRejected": [
+    "Geçersiz reçete · mevcut desen korunuyor.",
+    "Geçersiz reçete · mevcut desen korunuyor.",
+    "Geçersiz reçete · mevcut desen korunuyor."
+  ],
+  "exactBoundsReplay": true,
+  "ui12": {
+    "coldSec": 2.6543557590000546,
+    "warmRedoSec": 0.3126028229999065,
+    "rawHash": "9df8716e5558140a23901631a4aaa802490194d2dda5ae9fb05b6c298302dbe0"
+  },
+  "3dRawPreserved": true,
+  "responsive": [
+    1440,
+    1024,
+    390,
+    320
+  ],
+  "errors": []
+}

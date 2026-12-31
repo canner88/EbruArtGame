@@ -271,3 +271,39 @@ test "R5 cell proof rejects foldover" {
     m[2]=-0.04
     assert !r5_map_valid(m.items.slice(0,R5_CELLS),1.5)
 }
+
+// R6 prepared field validation. A cached grid is always bound to its
+// exact 8 event scalars + F32 aspect. Native rechecks shape, map safety,
+// finiteness and bounds even on cached paths; no output written yet.
+fn r6_maps_valid(ops:[f32],slots:[u32],keys:[f32],maps:[f32],a:f32)->bool {
+    let n=ops.len()/8
+    let count:u64=0
+    for i in 0..n {if ops[i*8]==13.0 {count+=1}}
+    if count==0 {return slots.len()==0 && keys.len()==0 && maps.len()==0}
+    if count>R5_CAP || slots.len()!=n || keys.len()!=count*9 || maps.len()!=count*R5_CELLS {return false}
+    let slot:u64=0
+    for i in 0..n {
+        if ops[i*8]!=13.0 {
+            if slots[i]!=0 {return false}
+            continue
+        }
+        let at=i*8
+        if slots[i]!=(slot+1).to_u32() || !r5_valid(ops[at..at+8],a) || keys[slot*9+8]!=a {return false}
+        for j in 0..8u64 {if keys[slot*9+j]!=ops[at+j] {return false}}
+        let start=slot*R5_CELLS
+        let grid=maps[start..start+R5_CELLS]
+        if !r5_map_valid(grid,a) {return false}
+        for y in 0..R5_MY {for x in 0..R5_MX {
+            let p=2*(y*R5_MX+x)
+            let u=grid[p]
+            let v=grid[p+1]
+            let px=x.to_f32()*a/(R5_MX-1).to_f32()+u
+            let py=y.to_f32()/(R5_MY-1).to_f32()+v
+            if !(px>=-0.000001 && px<=a+0.000001 && py>=-0.000001 && py<=1.000001) {return false}
+            if (x==0 || x+1==R5_MX) && std.f32.abs(u)>0.000001 {return false}
+            if (y==0 || y+1==R5_MY) && std.f32.abs(v)>0.000001 {return false}
+        }}
+        slot+=1
+    }
+    true
+}

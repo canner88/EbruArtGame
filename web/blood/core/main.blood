@@ -494,83 +494,15 @@ pub fn ebru_plan(mut out: [f32], style: u32, theme: u32, seed: u32, aspect: f32)
 }
 
 @export("ebru_render")
-pub fn ebru_render(ops: [f32], mut pixels: [u8], width: u32, height: u32, ground: u32) -> u32 {
-    if width == 0 || height == 0 || width > 2048 || height > 2048 || ops.len() % STRIDE != 0 || ops.len() / STRIDE > MAX_OPS { return 0 }
-    let w = width.to_u64()
-    let h = height.to_u64()
-    if pixels.len() != w * h * 4 { return 0 }
-    let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
-    if !prepared.valid {return 0}
-    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
-    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
-    for y in 0..h {
-        for x in 0..w {
-            let p = Point { x: (x.to_f32() + 0.5) / height.to_f32(), y: (y.to_f32() + 0.5) / height.to_f32() }
-            let c = sample_prepared(ops,p,ground,width.to_f32()/height.to_f32(),r5_slots,r5_grids)
-            let j = (y * w + x) * 4
-            pixels[j] = ((c >> 16) & 255).to_u8()
-            pixels[j + 1] = ((c >> 8) & 255).to_u8()
-            pixels[j + 2] = (c & 255).to_u8()
-            pixels[j + 3] = 255
-        }
-    }
-    1
+pub fn ebru_render(ops:[f32],mut pixels:[u8],width:u32,height:u32,ground:u32)->u32 {
+    ebru_render_rows(ops,mut pixels,width,height,0,height,ground)
 }
 
 // Only boundary pixels receive subpixel sampling. The first pass stays
 // available as a palette-exact diagnostic; antialiasing is optics, not dye mixing.
 @export("ebru_render_aa")
-pub fn ebru_render_aa(ops:[f32], mut pixels:[u8], width:u32,height:u32,ground:u32) -> u32 {
-    if ebru_render(ops,mut pixels,width,height,ground)!=1 { return 0 }
-    let w=width.to_u64()
-    let h=height.to_u64()
-    // Snapshot exact categorical color before output blending to avoid a
-    // scan-order-dependent edge test.
-    let raw = pixels.to_vec()
-    let prepared=r5_prepare(ops,width.to_f32()/height.to_f32())
-    if !prepared.valid {return 0}
-    let r5_slots=prepared.slots.items.slice(0,prepared.slots.len())
-    let r5_grids=prepared.grids.items.slice(0,prepared.grids.len())
-    for y in 0..h {
-        for x in 0..w {
-            let j=(y*w+x)*4
-            let c0=raw[j].to_u32()*65536+raw[j+1].to_u32()*256+raw[j+2].to_u32()
-            let edge=false
-            if x>0 {
-                let k=j-4
-                edge=raw[k]!=raw[j] || raw[k+1]!=raw[j+1] || raw[k+2]!=raw[j+2]
-            }
-            if !edge && x+1<w {
-                let k=j+4
-                edge=raw[k]!=raw[j] || raw[k+1]!=raw[j+1] || raw[k+2]!=raw[j+2]
-            }
-            if !edge && y>0 {
-                let k=j-w*4
-                edge=raw[k]!=raw[j] || raw[k+1]!=raw[j+1] || raw[k+2]!=raw[j+2]
-            }
-            if !edge && y+1<h {
-                let k=j+w*4
-                edge=raw[k]!=raw[j] || raw[k+1]!=raw[j+1] || raw[k+2]!=raw[j+2]
-            }
-            if !edge { continue }
-            let rs:u32 = (c0>>16)&255
-            let gs:u32 = (c0>>8)&255
-            let bs:u32 = c0&255
-            for sy in 0..2u64 {
-                for sx in 0..2u64 {
-                    let p=Point { x:(x.to_f32()+0.25+sx.to_f32()*0.5)/height.to_f32(),y:(y.to_f32()+0.25+sy.to_f32()*0.5)/height.to_f32() }
-                    let c=sample_prepared(ops,p,ground,width.to_f32()/height.to_f32(),r5_slots,r5_grids)
-                    rs+=(c>>16)&255
-                    gs+=(c>>8)&255
-                    bs+=c&255
-                }
-            }
-            pixels[j]=((rs+2)/5).to_u8()
-            pixels[j+1]=((gs+2)/5).to_u8()
-            pixels[j+2]=((bs+2)/5).to_u8()
-        }
-    }
-    1
+pub fn ebru_render_aa(ops:[f32],mut pixels:[u8],width:u32,height:u32,ground:u32)->u32 {
+    ebru_render_rows_aa(ops,mut pixels,width,height,0,height,ground)
 }
 
 pub fn main() {}

@@ -1,0 +1,20 @@
+{
+  "r5_defect_reproduced": true,
+  "canonical_invalid_import_rejected": true,
+  "real_native_fault_injection": 4,
+  "native_rejected_import_restored_ratio_settings_pixels_history": true,
+  "png_before_after_byte_exact": true,
+  "exact_f32_aspect_boundary": true,
+  "undo_redo_faults_safe": true,
+  "kind13_exact_lower_f32_boundary": true,
+  "invalid_edit_and_failed_native_edit_restored": true,
+  "pointercancel_restored": true,
+  "auto_clear_undo_preserved": true,
+  "compact_responsive": [
+    1440,
+    1024,
+    390,
+    320
+  ],
+  "errors": []
+}

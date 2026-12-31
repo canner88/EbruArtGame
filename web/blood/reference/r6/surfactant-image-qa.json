@@ -1,0 +1,748 @@
+{
+  "source": "https://sun-yue.com/assets/pdf/thesis/sun_phd_ch4.pdf#page=9",
+  "sourceFigure": "4.3A",
+  "dimensions": [
+    1233,
+    1595
+  ],
+  "fitOnlyThreshold35": 1.331,
+  "scope": "Normalized image morphology, not absolute measured surfactant dosage or physical coefficient; same still holdout spatial row only.",
+  "thresholds": [
+    {
+      "thresholdBR": 25,
+      "panels": [
+        {
+          "pitchX": 140.39904871673008,
+          "pitchY": 131.29002277133566,
+          "normalization": 135.76816380541263,
+          "deposits": [
+            {
+              "center": [
+                256.3147486299738,
+                655.6528472718609
+              ],
+              "areaPx": 4197,
+              "equivalentRadiusPx": 36.550603173044486,
+              "relativeRadius": 0.26921335715661593
+            },
+            {
+              "center": [
+                395.18431234611324,
+                641.5940907492086
+              ],
+              "areaPx": 2843,
+              "equivalentRadiusPx": 30.08247008509303,
+              "relativeRadius": 0.22157234245436366
+            },
+            {
+              "center": [
+                542.0515953835709,
+                644.9685449196651
+              ],
+              "areaPx": 4419,
+              "equivalentRadiusPx": 37.50481818441693,
+              "relativeRadius": 0.27624162493771415
+            },
+            {
+              "center": [
+                255.24849315068494,
+                782.2717808219178
+              ],
+              "areaPx": 3650,
+              "equivalentRadiusPx": 34.085643379153574,
+              "relativeRadius": 0.2510577032477675
+            },
+            {
+              "center": [
+                397.71683389074695,
+                783.5930880713489
+              ],
+              "areaPx": 3588,
+              "equivalentRadiusPx": 33.79490896018868,
+              "relativeRadius": 0.24891629976394647
+            },
+            {
+              "center": [
+                533.9686013320647,
+                775.6450999048525
+              ],
+              "areaPx": 3153,
+              "equivalentRadiusPx": 31.680136854778453,
+              "relativeRadius": 0.2333399522157747
+            },
+            {
+              "center": [
+                255.58432618480276,
+                914.1752713794017
+              ],
+              "areaPx": 3777,
+              "equivalentRadiusPx": 34.67356976309445,
+              "relativeRadius": 0.2553880732510292
+            },
+            {
+              "center": [
+                397.436844613918,
+                912.4711630123927
+              ],
+              "areaPx": 4196,
+              "equivalentRadiusPx": 36.54624854109086,
+              "relativeRadius": 0.26918128312812817
+            },
+            {
+              "center": [
+                536.3824236182629,
+                914.2238242361826
+              ],
+              "areaPx": 2913,
+              "equivalentRadiusPx": 30.450561545780765,
+              "relativeRadius": 0.22428351899509746
+            }
+          ]
+        },
+        {
+          "pitchX": 140.790716711188,
+          "pitchY": 128.8210995147174,
+          "normalization": 134.6729925716375,
+          "deposits": [
+            {
+              "center": [
+                719.7464250318561,
+                656.6709613478691
+              ],
+              "areaPx": 7063,
+              "equivalentRadiusPx": 47.41542708988409,
+              "relativeRadius": 0.35207821690501223
+            },
+            {
+              "center": [
+                856.0841474944847,
+                657.9884966908289
+              ],
+              "areaPx": 6346,
+              "equivalentRadiusPx": 44.94434934140593,
+              "relativeRadius": 0.3337294915868034
+            },
+            {
+              "center": [
+                998.3807120085016,
+                657.9693145589798
+              ],
+              "areaPx": 7528,
+              "equivalentRadiusPx": 48.95137202562944,
+              "relativeRadius": 0.36348321286163154
+            },
+            {
+              "center": [
+                719.7031055900621,
+                786.7483584738243
+              ],
+              "areaPx": 5635,
+              "equivalentRadiusPx": 42.35181470309933,
+              "relativeRadius": 0.3144789010355647
+            },
+            {
+              "center": [
+                859.5029519706399,
+                783.4043401946705
+              ],
+              "areaPx": 6267,
+              "equivalentRadiusPx": 44.66372193082229,
+              "relativeRadius": 0.33164572256062413
+            },
+            {
+              "center": [
+                1003.389687235841,
+                789.9109044801353
+              ],
+              "areaPx": 5915,
+              "equivalentRadiusPx": 43.391277657809546,
+              "relativeRadius": 0.32219732278339425
+            },
+            {
+              "center": [
+                719.9908883826879,
+                911.8624974114723
+              ],
+              "areaPx": 4829,
+              "equivalentRadiusPx": 39.20610208094558,
+              "relativeRadius": 0.2911207461294841
+            },
+            {
+              "center": [
+                861.7724754244862,
+                914.4398570151922
+              ],
+              "areaPx": 5595,
+              "equivalentRadiusPx": 42.20122999627272,
+              "relativeRadius": 0.3133607502916692
+            },
+            {
+              "center": [
+                1000.4224846763343,
+                917.4757063836149
+              ],
+              "areaPx": 6689,
+              "equivalentRadiusPx": 46.14298244244054,
+              "relativeRadius": 0.34262981434748613
+            }
+          ]
+        }
+      ],
+      "fitRowsRatio": 1.3308196228991498,
+      "heldoutBottomRowRatio": 1.2269983727221936,
+      "allMedianRatio": 1.3209940116170216
+    },
+    {
+      "thresholdBR": 35,
+      "panels": [
+        {
+          "pitchX": 140.40782548162747,
+          "pitchY": 131.27839357224815,
+          "normalization": 135.7663941268259,
+          "deposits": [
+            {
+              "center": [
+                256.3160905840286,
+                655.6622169249106
+              ],
+              "areaPx": 4195,
+              "equivalentRadiusPx": 36.541893390203555,
+              "relativeRadius": 0.2691527135652437
+            },
+            {
+              "center": [
+                395.18928445541064,
+                641.6203736341206
+              ],
+              "areaPx": 2837,
+              "equivalentRadiusPx": 30.05070959400816,
+              "relativeRadius": 0.22134129574021352
+            },
+            {
+              "center": [
+                542.0439212134934,
+                644.9836993434458
+              ],
+              "areaPx": 4417,
+              "equivalentRadiusPx": 37.496330050737015,
+              "relativeRadius": 0.27618270553543534
+            },
+            {
+              "center": [
+                255.24849315068494,
+                782.2717808219178
+              ],
+              "areaPx": 3650,
+              "equivalentRadiusPx": 34.085643379153574,
+              "relativeRadius": 0.25106097571769154
+            },
+            {
+              "center": [
+                397.7248396989127,
+                783.587956509618
+              ],
+              "areaPx": 3587,
+              "equivalentRadiusPx": 33.79019919653119,
+              "relativeRadius": 0.2488848541190992
+            },
+            {
+              "center": [
+                533.9673223350254,
+                775.6551395939086
+              ],
+              "areaPx": 3152,
+              "equivalentRadiusPx": 31.675112647807715,
+              "relativeRadius": 0.2333059874759469
+            },
+            {
+              "center": [
+                255.56677265500795,
+                914.1571277159512
+              ],
+              "areaPx": 3774,
+              "equivalentRadiusPx": 34.65979674576333,
+              "relativeRadius": 0.2552899557263482
+            },
+            {
+              "center": [
+                397.4461942257218,
+                912.4376043903603
+              ],
+              "areaPx": 4191,
+              "equivalentRadiusPx": 36.52446759360452,
+              "relativeRadius": 0.2690243622400788
+            },
+            {
+              "center": [
+                536.3824236182629,
+                914.2238242361826
+              ],
+              "areaPx": 2913,
+              "equivalentRadiusPx": 30.450561545780765,
+              "relativeRadius": 0.22428644247070034
+            }
+          ]
+        },
+        {
+          "pitchX": 140.7875205278752,
+          "pitchY": 128.81993561703143,
+          "normalization": 134.67085553334238,
+          "deposits": [
+            {
+              "center": [
+                719.7517700368168,
+                656.666808269612
+              ],
+              "areaPx": 7062,
+              "equivalentRadiusPx": 47.41207036430628,
+              "relativeRadius": 0.352058878489621
+            },
+            {
+              "center": [
+                856.0852639873916,
+                657.9815602836879
+              ],
+              "areaPx": 6345,
+              "equivalentRadiusPx": 44.94080804609717,
+              "relativeRadius": 0.33370849147810255
+            },
+            {
+              "center": [
+                998.3807120085016,
+                657.9693145589798
+              ],
+              "areaPx": 7528,
+              "equivalentRadiusPx": 48.95137202562944,
+              "relativeRadius": 0.36348898083230674
+            },
+            {
+              "center": [
+                719.7080227192048,
+                786.7426340078098
+              ],
+              "areaPx": 5634,
+              "equivalentRadiusPx": 42.348056611366204,
+              "relativeRadius": 0.31445598562252763
+            },
+            {
+              "center": [
+                859.5054261091606,
+                783.3975422917332
+              ],
+              "areaPx": 6266,
+              "equivalentRadiusPx": 44.660158383369314,
+              "relativeRadius": 0.3316245241518657
+            },
+            {
+              "center": [
+                1003.3761204126502,
+                789.9052934212751
+              ],
+              "areaPx": 5913,
+              "equivalentRadiusPx": 43.38394123411051,
+              "relativeRadius": 0.322147958905402
+            },
+            {
+              "center": [
+                719.9956503728251,
+                911.8558409279204
+              ],
+              "areaPx": 4828,
+              "equivalentRadiusPx": 39.202042427599885,
+              "relativeRadius": 0.29109522080591577
+            },
+            {
+              "center": [
+                861.7732880386197,
+                914.4257107098158
+              ],
+              "areaPx": 5593,
+              "equivalentRadiusPx": 42.19368665364454,
+              "relativeRadius": 0.3133097097107106
+            },
+            {
+              "center": [
+                1000.4338917140293,
+                917.4693389171402
+              ],
+              "areaPx": 6686,
+              "equivalentRadiusPx": 46.13263377507103,
+              "relativeRadius": 0.34255840725426534
+            }
+          ]
+        }
+      ],
+      "fitRowsRatio": 1.3308102116726703,
+      "heldoutBottomRowRatio": 1.227270022509445,
+      "allMedianRatio": 1.3208923577384835
+    },
+    {
+      "thresholdBR": 45,
+      "panels": [
+        {
+          "pitchX": 140.36168092674347,
+          "pitchY": 131.28971934864848,
+          "normalization": 135.7499381074507,
+          "deposits": [
+            {
+              "center": [
+                256.3604012419393,
+                655.6610938619536
+              ],
+              "areaPx": 4187,
+              "equivalentRadiusPx": 36.5070334792014,
+              "relativeRadius": 0.26892854603222605
+            },
+            {
+              "center": [
+                395.1950354609929,
+                641.6177304964539
+              ],
+              "areaPx": 2820,
+              "equivalentRadiusPx": 29.96053869739811,
+              "relativeRadius": 0.22070388476850222
+            },
+            {
+              "center": [
+                542.0197862178758,
+                645.0159199454173
+              ],
+              "areaPx": 4397,
+              "equivalentRadiusPx": 37.411342792662865,
+              "relativeRadius": 0.275590127805808
+            },
+            {
+              "center": [
+                255.2630422844591,
+                782.2589236683141
+              ],
+              "areaPx": 3642,
+              "equivalentRadiusPx": 34.04826875894523,
+              "relativeRadius": 0.25081609047950254
+            },
+            {
+              "center": [
+                397.7576944599888,
+                783.5803021824287
+              ],
+              "areaPx": 3574,
+              "equivalentRadiusPx": 33.728912422740045,
+              "relativeRadius": 0.24846355654352092
+            },
+            {
+              "center": [
+                533.9252306713331,
+                775.7072860324531
+              ],
+              "areaPx": 3143,
+              "equivalentRadiusPx": 31.62985887220577,
+              "relativeRadius": 0.23300090823739203
+            },
+            {
+              "center": [
+                255.60260499734184,
+                914.1469962785752
+              ],
+              "areaPx": 3762,
+              "equivalentRadiusPx": 34.604649858413836,
+              "relativeRadius": 0.2549146639832946
+            },
+            {
+              "center": [
+                397.4221370388117,
+                912.4187829420221
+              ],
+              "areaPx": 4174,
+              "equivalentRadiusPx": 36.45031501827031,
+              "relativeRadius": 0.2685107302915943
+            },
+            {
+              "center": [
+                536.3259668508288,
+                914.2161602209944
+              ],
+              "areaPx": 2896,
+              "equivalentRadiusPx": 30.361578193306386,
+              "relativeRadius": 0.2236581365456989
+            }
+          ]
+        },
+        {
+          "pitchX": 140.7735053860349,
+          "pitchY": 128.79433514146973,
+          "normalization": 134.65077063176605,
+          "deposits": [
+            {
+              "center": [
+                719.774737737454,
+                656.6923731216331
+              ],
+              "areaPx": 7054,
+              "equivalentRadiusPx": 47.3852079993373,
+              "relativeRadius": 0.35191189606276524
+            },
+            {
+              "center": [
+                856.0801261829653,
+                657.9812302839117
+              ],
+              "areaPx": 6340,
+              "equivalentRadiusPx": 44.92309738213999,
+              "relativeRadius": 0.33362673805256327
+            },
+            {
+              "center": [
+                998.3726038338658,
+                657.9576677316294
+              ],
+              "areaPx": 7512,
+              "equivalentRadiusPx": 48.899323768459574,
+              "relativeRadius": 0.36315665732197094
+            },
+            {
+              "center": [
+                719.7459526774595,
+                786.7242483543853
+              ],
+              "areaPx": 5621,
+              "equivalentRadiusPx": 42.29917103489249,
+              "relativeRadius": 0.31413983623286823
+            },
+            {
+              "center": [
+                859.5463406839245,
+                783.3932566315117
+              ],
+              "areaPx": 6258,
+              "equivalentRadiusPx": 44.63163976080379,
+              "relativeRadius": 0.3314621932826469
+            },
+            {
+              "center": [
+                1003.376696065129,
+                789.8972184531885
+              ],
+              "areaPx": 5896,
+              "equivalentRadiusPx": 43.32153147038583,
+              "relativeRadius": 0.32173251788405033
+            },
+            {
+              "center": [
+                720.0168084664869,
+                911.8196721311475
+              ],
+              "areaPx": 4819,
+              "equivalentRadiusPx": 39.16548661155236,
+              "relativeRadius": 0.2908671552921113
+            },
+            {
+              "center": [
+                861.7634312320916,
+                914.3891475644699
+              ],
+              "areaPx": 5584,
+              "equivalentRadiusPx": 42.15972490956609,
+              "relativeRadius": 0.3131042229595677
+            },
+            {
+              "center": [
+                1000.4613653413353,
+                917.4540135033758
+              ],
+              "areaPx": 6665,
+              "equivalentRadiusPx": 46.060128000418814,
+              "relativeRadius": 0.34207103148619167
+            }
+          ]
+        }
+      ],
+      "fitRowsRatio": 1.332097022782386,
+      "heldoutBottomRowRatio": 1.2282707399684407,
+      "allMedianRatio": 1.3215348052390403
+    },
+    {
+      "thresholdBR": 55,
+      "panels": [
+        {
+          "pitchX": 140.399341820752,
+          "pitchY": 131.29834120550862,
+          "normalization": 135.7726065427409,
+          "deposits": [
+            {
+              "center": [
+                256.39696677900815,
+                655.6646605681271
+              ],
+              "areaPx": 4154,
+              "equivalentRadiusPx": 36.36288309811897,
+              "relativeRadius": 0.2678219415834226
+            },
+            {
+              "center": [
+                395.2040889526542,
+                641.6230272596844
+              ],
+              "areaPx": 2788,
+              "equivalentRadiusPx": 29.790064831759068,
+              "relativeRadius": 0.21941145265102666
+            },
+            {
+              "center": [
+                542.0405498281787,
+                644.9642611683848
+              ],
+              "areaPx": 4365,
+              "equivalentRadiusPx": 37.274960136695604,
+              "relativeRadius": 0.27453962243084384
+            },
+            {
+              "center": [
+                255.2961527816219,
+                782.216163852754
+              ],
+              "areaPx": 3613,
+              "equivalentRadiusPx": 33.912440472222514,
+              "relativeRadius": 0.2497738044201645
+            },
+            {
+              "center": [
+                397.7953133822699,
+                783.5612648221344
+              ],
+              "areaPx": 3542,
+              "equivalentRadiusPx": 33.57757610166324,
+              "relativeRadius": 0.24730744261798565
+            },
+            {
+              "center": [
+                533.8846401028278,
+                775.7021208226221
+              ],
+              "areaPx": 3112,
+              "equivalentRadiusPx": 31.473486711896992,
+              "relativeRadius": 0.23181028569256504
+            },
+            {
+              "center": [
+                255.61408677021961,
+                914.074986609534
+              ],
+              "areaPx": 3734,
+              "equivalentRadiusPx": 34.47563074129717,
+              "relativeRadius": 0.25392184490797354
+            },
+            {
+              "center": [
+                397.41808996872743,
+                912.4140004811162
+              ],
+              "areaPx": 4157,
+              "equivalentRadiusPx": 36.37601128306975,
+              "relativeRadius": 0.2679186340259194
+            },
+            {
+              "center": [
+                536.4127704117236,
+                914.1957431960922
+              ],
+              "areaPx": 2866,
+              "equivalentRadiusPx": 30.203909247028673,
+              "relativeRadius": 0.22245952269849478
+            }
+          ]
+        },
+        {
+          "pitchX": 140.75193343459307,
+          "pitchY": 128.81074148253686,
+          "normalization": 134.6490286292872,
+          "deposits": [
+            {
+              "center": [
+                719.8271780978183,
+                656.6743191216312
+              ],
+              "areaPx": 7013,
+              "equivalentRadiusPx": 47.24729867206086,
+              "relativeRadius": 0.35089223556258325
+            },
+            {
+              "center": [
+                856.1176377454085,
+                657.9719759341356
+              ],
+              "areaPx": 6316,
+              "equivalentRadiusPx": 44.83798881681494,
+              "relativeRadius": 0.33299897721699817
+            },
+            {
+              "center": [
+                998.3470124314931,
+                658.0065499264804
+              ],
+              "areaPx": 7481,
+              "equivalentRadiusPx": 48.798322292277,
+              "relativeRadius": 0.3624112464013943
+            },
+            {
+              "center": [
+                719.764211655345,
+                786.7622452627816
+              ],
+              "areaPx": 5594,
+              "equivalentRadiusPx": 42.197458493517416,
+              "relativeRadius": 0.3133885102854663
+            },
+            {
+              "center": [
+                859.5217391304348,
+                783.3715706722285
+              ],
+              "areaPx": 6233,
+              "equivalentRadiusPx": 44.542401378726396,
+              "relativeRadius": 0.33080373347036596
+            },
+            {
+              "center": [
+                1003.3339006126616,
+                789.888869979578
+              ],
+              "areaPx": 5876,
+              "equivalentRadiusPx": 43.247992915463186,
+              "relativeRadius": 0.32119053034190564
+            },
+            {
+              "center": [
+                720.0346627688452,
+                911.7625809145959
+              ],
+              "areaPx": 4789,
+              "equivalentRadiusPx": 39.04338669908354,
+              "relativeRadius": 0.28996411705707104
+            },
+            {
+              "center": [
+                861.7810021629416,
+                914.3507570295602
+              ],
+              "areaPx": 5548,
+              "equivalentRadiusPx": 42.023603469332215,
+              "relativeRadius": 0.31209733851872556
+            },
+            {
+              "center": [
+                1000.4924539692122,
+                917.4224268035014
+              ],
+              "areaPx": 6626,
+              "equivalentRadiusPx": 45.92517072209745,
+              "relativeRadius": 0.34107316769835483
+            }
+          ]
+        }
+      ],
+      "fitRowsRatio": 1.3354008316399397,
+      "heldoutBottomRowRatio": 1.2291078722739905,
+      "allMedianRatio": 1.324413239564124
+    }
+  ]
+}

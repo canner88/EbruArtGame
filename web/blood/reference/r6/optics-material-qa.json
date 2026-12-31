@@ -1,0 +1,258 @@
+{
+  "actual_webgl": true,
+  "exact_linear_alpha_expected": [
+    [
+      238,
+      228,
+      204
+    ],
+    [
+      210,
+      202,
+      183
+    ],
+    [
+      175,
+      170,
+      159
+    ],
+    [
+      18,
+      52,
+      86
+    ],
+    [
+      238,
+      228,
+      204
+    ]
+  ],
+  "actual": [
+    [
+      238,
+      228,
+      204
+    ],
+    [
+      210,
+      202,
+      183
+    ],
+    [
+      175,
+      170,
+      159
+    ],
+    [
+      18,
+      52,
+      86
+    ],
+    [
+      238,
+      228,
+      204
+    ]
+  ],
+  "water": [
+    [
+      143,
+      144,
+      135
+    ],
+    [
+      133,
+      136,
+      131
+    ],
+    [
+      108,
+      113,
+      116
+    ],
+    [
+      18,
+      52,
+      86
+    ],
+    [
+      238,
+      228,
+      204
+    ]
+  ],
+  "distinct_liners": {
+    "metal": [
+      143,
+      144,
+      135
+    ],
+    "copper": [
+      160,
+      108,
+      77
+    ],
+    "stone": [
+      194,
+      190,
+      177
+    ],
+    "wood": [
+      65,
+      47,
+      32
+    ],
+    "black": [
+      34,
+      37,
+      35
+    ]
+  },
+  "stats": {
+    "view": "top",
+    "activeTool": null,
+    "clarity": 0,
+    "filmFinish": 0,
+    "availableTools": [
+      "drop",
+      "spray",
+      "comb"
+    ],
+    "displayTools": [
+      {
+        "id": "drop",
+        "label": "Biz \u00b7 damla ve \u00e7eki\u015f",
+        "active": true
+      },
+      {
+        "id": "pipette",
+        "label": "Cam pipet",
+        "active": false
+      },
+      {
+        "id": "spray",
+        "label": "At k\u0131l\u0131 serpme f\u0131r\u00e7as\u0131",
+        "active": true
+      },
+      {
+        "id": "broad",
+        "label": "Yass\u0131 f\u0131r\u00e7a",
+        "active": false
+      },
+      {
+        "id": "comb",
+        "label": "\u0130nce tarak",
+        "active": true
+      },
+      {
+        "id": "air",
+        "label": "\u00dcfleme borusu",
+        "active": false
+      },
+      {
+        "id": "ring",
+        "label": "Halka",
+        "active": false
+      }
+    ],
+    "sourceWidth": 300,
+    "sourceHeight": 200,
+    "aspect": 1.5,
+    "trayWidth": 0.44999999999999996,
+    "trayDepth": 0.3,
+    "liner": "metal",
+    "partialCount": 24000,
+    "fullCount": 24000,
+    "materialCoverage": 0.5505882352940231,
+    "materialSampleWidth": 300,
+    "materialSampleHeight": 200,
+    "bareCount": 12000,
+    "paintedCount": 48000,
+    "maskMethod": "material-alpha",
+    "bristles": 338,
+    "combTeeth": 19,
+    "drawCount": 5,
+    "drawCalls": 195,
+    "triangles": 108022,
+    "handMeshes": 0
+  },
+  "ratios": [
+    {
+      "width": 300,
+      "height": 200,
+      "aspect": 1.5,
+      "tray": [
+        0.44999999999999996,
+        0.3
+      ]
+    },
+    {
+      "width": 200,
+      "height": 300,
+      "aspect": 0.6666666666666666,
+      "tray": [
+        0.19999999999999998,
+        0.3
+      ]
+    },
+    {
+      "width": 320,
+      "height": 180,
+      "aspect": 1.7777777777777777,
+      "tray": [
+        0.45,
+        0.25312500000000004
+      ]
+    },
+    {
+      "width": 180,
+      "height": 320,
+      "aspect": 0.5625,
+      "tray": [
+        0.16874999999999998,
+        0.3
+      ]
+    },
+    {
+      "width": 200,
+      "height": 200,
+      "aspect": 1,
+      "tray": [
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "width": 300,
+      "height": 225,
+      "aspect": 1.3333333333333333,
+      "tray": [
+        0.39999999999999997,
+        0.3
+      ]
+    },
+    {
+      "width": 297,
+      "height": 210,
+      "aspect": 1.4142857142857144,
+      "tray": [
+        0.4242857142857143,
+        0.3
+      ]
+    },
+    {
+      "width": 210,
+      "height": 297,
+      "aspect": 0.7070707070707071,
+      "tray": [
+        0.21212121212121213,
+        0.3
+      ]
+    }
+  ],
+  "projection": "16 real pointer events, tolerance 1e-4",
+  "raw_and_material_immutable": true,
+  "replaced_lower_resolution": true,
+  "disposed": true,
+  "errors": []
+}

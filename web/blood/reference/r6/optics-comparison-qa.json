@@ -1,0 +1,21 @@
+{
+  "actual_chromium_webgl": true,
+  "same_280_op_recipe": true,
+  "raw_unchanged": true,
+  "records": [
+    {
+      "name": "r5",
+      "raw_hash": "757b09cc8a629c7026ea510c8bfab6ed9baa7b4e6c366f8851ab5ed69c91127e",
+      "blank_open_secs": 3.08,
+      "painted_open_secs": 6.02,
+      "errors": []
+    },
+    {
+      "name": "r6",
+      "raw_hash": "757b09cc8a629c7026ea510c8bfab6ed9baa7b4e6c366f8851ab5ed69c91127e",
+      "blank_open_secs": 4.51,
+      "painted_open_secs": 6.49,
+      "errors": []
+    }
+  ]
+}

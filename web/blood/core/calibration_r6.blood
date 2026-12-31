@@ -1,0 +1,22 @@
+namespace core
+
+// Relative surfactant-span candidate from segmented blue pigment of
+// Sun thesis Fig.4.3A. Fit on two untitled rows, third row held out.
+// No dose, chemical identity, absolute viscosity, or equilibrium is inferred.
+// Neutral 0.5 exactly preserves the R5 dimensionless radius.
+@export("ebru_observed_material_radius")
+pub fn ebru_observed_material_radius(radius:f32,kitre:f32,od:f32,density:f32)->f32 {
+    let k=std.num.clamp(kitre,0.0,1.0)
+    let o=std.num.clamp(od,0.0,1.0)
+    let d=std.num.clamp(density,0.0,1.0)
+    let surf=std.f32.pow(1.331,o-0.5)
+    radius*surf/(0.85+0.30*k)/(0.90+0.20*d)
+}
+test "observation span is retained at neutral and bounded independent knobs" {
+    let lo=ebru_observed_material_radius(1.0,0.5,0.0,0.5)
+    let hi=ebru_observed_material_radius(1.0,0.5,1.0,0.5)
+    assert std.f32.abs(hi/lo-1.331)<0.00001
+    assert std.f32.abs(ebru_observed_material_radius(0.2,0.5,0.5,0.5)-ebru_material_radius(0.2,0.5,0.5,0.5))<0.00001
+    assert ebru_observed_material_radius(1.0,0.9,0.5,0.5)<ebru_observed_material_radius(1.0,0.2,0.5,0.5)
+    assert ebru_observed_material_radius(1.0,0.5,0.5,0.9)<ebru_observed_material_radius(1.0,0.5,0.5,0.2)
+}

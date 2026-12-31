@@ -1,0 +1,35 @@
+{
+  "sha": "2e23802d99b596b157a04e0b526ef9028747c65a32872f976596a538d9f71a41",
+  "actualEmptyRestClicks": [
+    [
+      "drop",
+      "drop"
+    ],
+    [
+      "pipette",
+      "pipette"
+    ],
+    [
+      "spray",
+      "spray"
+    ],
+    [
+      "broad",
+      "broad"
+    ],
+    [
+      "comb",
+      "comb"
+    ],
+    [
+      "air",
+      "air"
+    ],
+    [
+      "ring",
+      "ring"
+    ]
+  ],
+  "rawPreserved": true,
+  "errors": []
+}

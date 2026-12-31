@@ -1,0 +1,10 @@
+{
+  "fileURL": true,
+  "coldRecipeCanceled": true,
+  "clearNoStaleResult": true,
+  "recipeRecovery": true,
+  "paperExportCanceledNoDownload": true,
+  "paperRecoveredExact": true,
+  "sourceCanvasUnchanged": true,
+  "pageErrors": []
+}
